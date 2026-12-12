@@ -8,3 +8,4 @@ Every page in this folder becomes a wiki page.
 - [Tasks](Tasks) – tasks, ticking off, offline use and installing the app
 - [API](API) – JSON API for the PWA and native apps
 - [Operations](Operations) – environment variables and deployment
+- [SEO settings](SEO) – titles, preview image, sitemap, robots.txt and llms.txt in the admin area
