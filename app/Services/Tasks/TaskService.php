@@ -9,6 +9,7 @@ use App\Models\Member;
 use App\Models\Subtask;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\Family\FamilyLimits;
 use App\Services\Family\FamilyService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
@@ -83,6 +84,7 @@ class TaskService
             }
         }
 
+        app(FamilyLimits::class)->assertCanAddTask($me->family_id);
         $assignees = $this->assignees($me, $data['assignee_ids'] ?? []);
 
         $task = new Task([

@@ -50,6 +50,7 @@ class FamilyService
     public function addMember(User $actor, array $data): Member
     {
         $family = $this->parentOf($actor)->family;
+        app(FamilyLimits::class)->assertCanAddMember($family->id);
 
         $member = new Member(['name' => $data['name']]);
         $member->forceFill([
