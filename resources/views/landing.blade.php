@@ -5,14 +5,19 @@
     Only promise what exists or is planned in an issue.
 --}}
 @php
+    use App\Services\Seo\SeoSettings;
     use App\Support\LandingPage;
 
     $app = config('app.name');
     $locale = app()->getLocale();
     $urls = LandingPage::urls();
-    $pageTitle = __('The open source family organiser');
-    $title = $app.' – '.$pageTitle;
-    $description = __(':app helps families share tasks, tick them off and stay in the loop. Open source, works offline.', ['app' => $app]);
+    // Title, description, image and indexed languages: admin settings (SeoSettings) with defaults from the code.
+    $seo = app(SeoSettings::class);
+    $title = $seo->title($locale);
+    $description = $seo->description($locale);
+    $ogImage = $seo->ogImageUrl();
+    $indexed = $seo->isIndexed($locale);
+    $alternates = $seo->indexedUrls();
 
     // Features of the platform itself, independent of a module (fixed markup for the icons).
     $features = [
@@ -42,7 +47,7 @@
         'applicationCategory' => 'LifestyleApplication',
         'operatingSystem' => 'Web browser (installable PWA)',
         'inLanguage' => array_keys($urls),
-        'image' => url('/icons/icon-512.png'),
+        'image' => $ogImage,
         'isAccessibleForFree' => true,
         'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
         'license' => 'https://www.gnu.org/licenses/agpl-3.0.html',
@@ -53,26 +58,30 @@
         'sameAs' => $sourceUrl ? [$sourceUrl] : null,
     ]);
 @endphp
-<x-layouts.app :title="$pageTitle" :description="$description" indexable wide>
+<x-layouts.app :document-title="$title" :description="$description" :indexable="$indexed" wide>
     <x-slot:head>
-        <link rel="canonical" href="{{ $urls[$locale] ?? url('/') }}">
-        @foreach ($urls as $code => $href)
-            <link rel="alternate" hreflang="{{ $code }}" href="{{ $href }}">
-        @endforeach
-        <link rel="alternate" hreflang="x-default" href="{{ url('/') }}">
+        @if ($indexed)
+            <link rel="canonical" href="{{ $urls[$locale] ?? url('/') }}">
+            @foreach ($alternates as $code => $href)
+                <link rel="alternate" hreflang="{{ $code }}" href="{{ $href }}">
+            @endforeach
+            @if (in_array(url('/'), $alternates, true))
+                <link rel="alternate" hreflang="x-default" href="{{ url('/') }}">
+            @endif
+        @endif
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="{{ $app }}">
         <meta property="og:title" content="{{ $title }}">
         <meta property="og:description" content="{{ $description }}">
         <meta property="og:url" content="{{ $urls[$locale] ?? url('/') }}">
-        <meta property="og:image" content="{{ url('/icons/icon-512.png') }}">
+        <meta property="og:image" content="{{ $ogImage }}">
         <meta property="og:locale" content="{{ LandingPage::ogLocale($locale) }}">
-        @foreach (array_keys($urls) as $code)
+        @foreach (array_keys($alternates) as $code)
             @if ($code !== $locale)
                 <meta property="og:locale:alternate" content="{{ LandingPage::ogLocale($code) }}">
             @endif
         @endforeach
-        <meta name="twitter:card" content="summary">
+        <meta name="twitter:card" content="{{ $seo->hasCustomOgImage() ? 'summary_large_image' : 'summary' }}">
         <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
     </x-slot:head>
 

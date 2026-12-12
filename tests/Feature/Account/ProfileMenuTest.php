@@ -21,6 +21,12 @@ it('shows the profile menu with family, passkeys and sign-out', function () {
         ->assertDontSee(AdminArea::url(), false);
 });
 
+it('links the family page only from the profile menu, not from the main navigation', function () {
+    $html = $this->actingAs(parentUser())->get('/tasks')->assertOk()->getContent();
+
+    expect(substr_count($html, 'href="'.route('family.show').'"'))->toBe(1);
+});
+
 it('shows the admin area in the profile menu only to admins', function () {
     $erika = parentUser();
     $erika->forceFill(['is_admin' => true])->save();

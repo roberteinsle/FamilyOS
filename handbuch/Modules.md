@@ -5,7 +5,7 @@ FamilyOS is one app with several modules. Today there is **Tasks**; a shopping l
 ## For families
 
 - **Home** (`/`): guests see the public landing page with the modules; signed in: a greeting, the notification card and one card per module (e.g. the next open tasks).
-- **Navigation:** on phones a tab bar at the bottom (Home, one tab per module, Family); on larger screens the same entries at the top. The logo goes home. The round profile button at the top right (your initial) opens a menu with Family, Admin area (admins only), Passkeys and Sign out; it works with the keyboard and closes with Escape or a click outside.
+- **Navigation:** on phones a tab bar at the bottom (Home and one tab per module); on larger screens the same entries at the top. The logo goes home. The round profile button at the top right (your initial) opens a menu with Family, Admin area (admins only), Passkeys and Sign out; it works with the keyboard and closes with Escape or a click outside.
 - All modules are on for every family.
 
 ## For operators

@@ -44,6 +44,7 @@ const PAGE_ONLY_ROUTES = [
     'seo.robots',   // public files for crawlers, no user flow
     'seo.sitemap',
     'seo.llms',
+    'seo.og-image',
 ];
 
 /**

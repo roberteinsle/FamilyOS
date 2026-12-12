@@ -27,6 +27,8 @@ class SecurityHeaders
             "img-src 'self' data: blob:",
             "font-src 'self' data:".$vite,
             "connect-src 'self'".$vite,
+            // FilePond (Filament uploads) reads image metadata in a blob: worker.
+            "worker-src 'self' blob:",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
