@@ -26,6 +26,10 @@ const API_COUNTERPARTS = [
     'family.members.store' => 'api.members.store',
     'family.members.destroy' => 'api.members.destroy',
     'family.members.invite' => 'api.members.invite',
+    'account.export' => 'api.family.export',
+    'account.destroy' => 'api.me.destroy',
+    'family.deletion.store' => 'api.family.deletion.store',
+    'family.deletion.destroy' => 'api.family.deletion.destroy',
     'account.passkeys' => 'api.passkeys.index',
 ];
 
@@ -38,6 +42,8 @@ const PAGE_ONLY_ROUTES = [
     'account.passkey-prompt',
     'account.passkey-prompt.dismiss', // browser-only hint to set up a passkey
     'password.confirm',
+    'account.data',
+    'account.deletion-info', // public explanation for app stores
     'password.reauthenticate',
     'seo.robots',   // public files for crawlers, no user flow
     'seo.sitemap',

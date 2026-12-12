@@ -11,6 +11,12 @@
             @endswitch
         </p>
     @endif
+    @if ($family->deletion_requested_at)
+        <p class="error" role="alert">
+            {{ __(':family and everything in it will be deleted for good on :date.', ['family' => $family->name, 'date' => $family->deletionDueAt()->timezone('Europe/Berlin')->locale(app()->getLocale())->isoFormat('LL')]) }}
+            <a href="{{ route('account.data') }}" class="underline">{{ __('Your data') }}</a>
+        </p>
+    @endif
     @error('member')<p class="error" role="alert">{{ $message }}</p>@enderror
     @error('email')<p class="error" role="alert">{{ $message }}</p>@enderror
 

@@ -4,6 +4,7 @@ namespace App\Services\Tasks;
 
 use App\Events\TaskAssigned;
 use App\Events\TaskCompleted;
+use App\Models\Family;
 use App\Models\Member;
 use App\Models\Subtask;
 use App\Models\Task;
@@ -40,6 +41,17 @@ class TaskService
         $member = $this->families->memberOf($user);
 
         return Task::query()->where('family_id', $member->family_id);
+    }
+
+    /**
+     * Every current task of a family, oldest first, for the family export.
+     * Rights are checked by the caller (FamilyDataService: parents only).
+     *
+     * @return Collection<int, Task>
+     */
+    public function forExport(Family $family): Collection
+    {
+        return Task::query()->where('family_id', $family->id)->with(['assignees', 'subtasks'])->orderBy('created_at')->get();
     }
 
     /**

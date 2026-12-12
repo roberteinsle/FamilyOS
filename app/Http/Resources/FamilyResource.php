@@ -17,6 +17,8 @@ class FamilyResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'deletion_requested_at' => $this->deletion_requested_at?->toIso8601String(),
+            'deletion_due_at' => $this->deletionDueAt()?->toIso8601String(),
             'updated_at' => $this->updated_at->toIso8601String(),
         ];
     }

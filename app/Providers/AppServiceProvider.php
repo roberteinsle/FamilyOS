@@ -61,6 +61,8 @@ class AppServiceProvider extends ServiceProvider
         // Generous: an offline client replays its whole queue at once.
         RateLimiter::for('task-write', fn (Request $request) => Limit::perMinute(60)->by('task:'.($request->user()->id ?? $request->ip())));
         RateLimiter::for('push-subscription', fn (Request $request) => Limit::perMinute(10)->by('push:'.($request->user()->id ?? $request->ip())));
+        // Export builds the whole family's data: a few per hour are plenty.
+        RateLimiter::for('export', fn (Request $request) => Limit::perHour(10)->by('export:'.($request->user()->id ?? $request->ip())));
         RateLimiter::for('family-write', fn (Request $request) => Limit::perMinute(30)->by('family:'.($request->user()->id ?? $request->ip())));
 
         // Invitations send mail: per user per minute and per day.

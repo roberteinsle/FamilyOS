@@ -2,14 +2,18 @@
 
 namespace App\Modules\Tasks;
 
+use App\Http\Resources\TaskResource;
+use App\Models\Family;
+use App\Modules\Contracts\HasFamilyData;
 use App\Modules\Contracts\Module;
+use App\Services\Tasks\TaskService;
 
 /**
  * The first module: family tasks. The task logic stays in
  * App\Services\Tasks\TaskService; this class only describes the module for
  * the registry.
  */
-class TasksModule implements Module
+class TasksModule implements HasFamilyData, Module
 {
     public function key(): string
     {
@@ -49,5 +53,15 @@ class TasksModule implements Module
     public function homeWidgets(): array
     {
         return [new OpenTasksWidget];
+    }
+
+    public function exportFamilyData(Family $family): array
+    {
+        return ['tasks' => TaskResource::collection(app(TaskService::class)->forExport($family))->resolve()];
+    }
+
+    public function purgeFamilyData(Family $family): void
+    {
+        // Tasks cascade with the family row; nothing else to remove.
     }
 }

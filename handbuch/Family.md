@@ -13,3 +13,15 @@ After the first sign-in you create your family (family name and your first name)
 ## Invitations
 
 A parent can invite an email address into any member without an account. The invitation link is valid for 7 days. Opening it shows the family; pressing "Accept invitation" sends a sign-in link to the invited address. Signing in with it links the account to the member – even while registration is closed. An account that already belongs to a family cannot join a second one.
+
+## Your data: export and deletion
+
+Everyone finds **Your data** in the profile menu at the top right.
+
+- **Export (parents):** downloads everything the family stored as one JSON file: the family, its members (with the email address of each account), invitations and the data of every module (for example all tasks). Never included: passkeys, sign-in or invitation tokens, push keys.
+- **Delete family (parents):** type the family name to confirm. The family is deleted for good after **30 days**; until then every member sees the date and any parent can press "Keep the family". Deleting removes members, invitations and the data of every module. Accounts stay; their owners can delete them or start a new family.
+- **Delete account (everyone):** type your email address to confirm. The account, its passkeys, push subscriptions and app tokens are deleted right away. The name stays in the family as a member without an account. The last parent with an account cannot leave others behind: make someone else a parent or delete the family. If nobody else in the family has an account, the family is deleted together with the account.
+
+`/delete-account` is a public page that explains these steps; it is the deletion URL for the app stores.
+
+The same actions exist in the API: `GET /api/family/export`, `POST`/`DELETE /api/family/deletion`, `DELETE /api/me` (see [API](API)).

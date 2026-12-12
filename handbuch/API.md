@@ -8,9 +8,13 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | GET | `/api/me` | Signed-in account, its member and family |
 | GET | `/api/passkeys` | The signed-in account's passkeys (`id`, `name`, `created_at`, `last_used_at`; never the credential) |
 | GET | `/api/modules` | Active modules in navigation order: `key`, translated `label`, `web_path`, `api_prefix` |
-| GET | `/api/family` | Family |
+| GET | `/api/family` | Family (`id`, `name`, `deletion_requested_at`, `deletion_due_at`, `updated_at`) |
 | POST | `/api/family` | Create a family (`family_name`, `name`) |
 | PATCH | `/api/family` | Rename (`name`, parents only) |
+| GET | `/api/family/export` | Export of the whole family (parents only): `family`, `members` (with account email), `invitations`, `modules.<key>` from every module with family data. No secrets. Rate-limited (10 per hour). |
+| POST | `/api/family/deletion` | Ask to delete the family (parents only, `confirmation` = family name). The family shows `deletion_requested_at` and `deletion_due_at` (30 days later). |
+| DELETE | `/api/family/deletion` | Keep the family (parents only) |
+| DELETE | `/api/me` | Delete the own account right away (`confirmation` = own email address). 422 for the last parent with an account while others still have one. |
 | GET | `/api/members` | Members; `?since=<ISO 8601>` returns changes since then, including removed members (`deleted_at`) |
 | POST | `/api/members` | Add (`name`, `role`: `parent`/`child`, optional `id` as UUID for offline creation) |
 | PATCH | `/api/members/{id}` | Change `name`/`role` |
