@@ -23,7 +23,8 @@ class OpenTasksWidget implements HomeWidget
         return [
             'me' => $me,
             'openCount' => (clone $open)->count(),
-            'tasks' => (clone $open)->with('assignee')
+            'tasks' => (clone $open)->with('assignees')
+                ->orderByRaw('pinned_at is null')->orderBy('pinned_at')
                 ->orderByRaw('due_on is null')->orderBy('due_on')->orderBy('created_at')
                 ->limit(self::LIMIT)->get(),
         ];

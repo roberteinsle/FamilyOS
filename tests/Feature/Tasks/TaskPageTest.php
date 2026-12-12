@@ -24,10 +24,10 @@ it('shows open and recently done tasks on the task page', function () {
 it('works without JavaScript: create, tick off, reopen and delete', function () {
     $erika = parentUser();
 
-    $this->actingAs($erika)->post('/tasks', ['title' => 'Water the plants', 'assignee_id' => '', 'due_on' => ''])
+    $this->actingAs($erika)->post('/tasks', ['title' => 'Water the plants', 'due_on' => '', 'notes' => '', 'subtasks_text' => ''])
         ->assertRedirect(route('tasks.index'));
     $task = Task::where('title', 'Water the plants')->firstOrFail();
-    expect($task->assignee_id)->toBeNull()->and($task->due_on)->toBeNull();
+    expect($task->assignees)->toBeEmpty()->and($task->due_on)->toBeNull()->and($task->subtasks)->toBeEmpty();
 
     $this->actingAs($erika)->put("/tasks/{$task->id}/done")->assertRedirect(route('tasks.index'));
     expect($task->fresh()->isDone())->toBeTrue();

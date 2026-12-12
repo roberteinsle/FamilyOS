@@ -27,7 +27,7 @@ class TaskController extends Controller
 
         /** @var User $user */
         $user = $request->user();
-        $query = $this->tasks->visibleTo($user)->orderBy('created_at');
+        $query = $this->tasks->visibleTo($user)->with(['assignees', 'subtasks'])->orderBy('created_at');
 
         if (isset($data['since'])) {
             $query->withTrashed()->where('updated_at', '>', $data['since']);
@@ -41,9 +41,7 @@ class TaskController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{title: string, notes?: string|null, due_on?: string|null, assignee_id?: string|null, id?: string|null} $data */
-        $data = $request->validated();
-        $task = $this->tasks->create($user, $data);
+        $task = $this->tasks->create($user, $request->taskData());
 
         return (new TaskResource($task))->response()->setStatusCode($task->wasRecentlyCreated ? 201 : 200);
     }
@@ -52,10 +50,8 @@ class TaskController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{title?: string, notes?: string|null, due_on?: string|null, assignee_id?: string|null} $data */
-        $data = $request->validated();
 
-        return new TaskResource($this->tasks->update($user, $task, $data));
+        return new TaskResource($this->tasks->update($user, $task, $request->taskData()));
     }
 
     public function destroy(Request $request, Task $task): Response
