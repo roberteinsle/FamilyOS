@@ -27,6 +27,7 @@ FROM serversideup/php:${PHP_VERSION}-fpm-nginx-alpine
 
 # Kurzer Commit-Hash für die Versionsanzeige (wird von der GitHub Action gesetzt)
 ARG GIT_SHA=unknown
+ENV GIT_SHA=${GIT_SHA}
 
 ENV AUTORUN_ENABLED=true \
     AUTORUN_LARAVEL_MIGRATION=true \

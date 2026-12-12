@@ -38,6 +38,7 @@ const PAGE_ONLY_ROUTES = [
     'seo.robots',   // public files for crawlers, no user flow
     'seo.sitemap',
     'seo.llms',
+    'legal.show',   // public text; GET /api/instance lists the URLs
 ];
 
 /**
