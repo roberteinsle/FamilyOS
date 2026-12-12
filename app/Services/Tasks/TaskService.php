@@ -43,6 +43,16 @@ class TaskService
     }
 
     /**
+     * Tasks of the user's family, searched, filtered and sorted (task page and API).
+     *
+     * @return Builder<Task>
+     */
+    public function list(User $user, TaskFilter $filter): Builder
+    {
+        return $filter->apply($this->visibleTo($user));
+    }
+
+    /**
      * @param  TaskInput  $data
      */
     public function create(User $actor, array $data): Task

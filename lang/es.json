@@ -180,5 +180,19 @@
     "for :names": "para :names",
     ":name assigned you a task": ":name te ha asignado una tarea",
     "A task can have at most :count subtasks.": "Una tarea puede tener como máximo :count subtareas.",
-    "for you and :names": "para ti y :names"
+    "for you and :names": "para ti y :names",
+    "Cancel": "Cancelar",
+    "Search tasks": "Buscar tareas",
+    "Show tasks for": "Mostrar tareas de",
+    "All members": "Todos los miembros",
+    "Only tasks for everyone": "Solo tareas para todos",
+    "Sort": "Orden",
+    "By due date": "Por fecha límite",
+    "Newest first": "Más recientes primero",
+    "Oldest first": "Más antiguas primero",
+    "A to Z": "De la A a la Z",
+    "Apply": "Aplicar",
+    "Reset": "Restablecer",
+    "No open tasks match.": "Ninguna tarea abierta coincide.",
+    "Pinned first": "Fijadas arriba"
 }

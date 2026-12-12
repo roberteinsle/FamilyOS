@@ -180,5 +180,19 @@
     "for :names": "pour :names",
     ":name assigned you a task": ":name t’a confié une tâche",
     "A task can have at most :count subtasks.": "Une tâche peut avoir au plus :count sous-tâches.",
-    "for you and :names": "pour toi et :names"
+    "for you and :names": "pour toi et :names",
+    "Cancel": "Annuler",
+    "Search tasks": "Rechercher des tâches",
+    "Show tasks for": "Afficher les tâches de",
+    "All members": "Tous les membres",
+    "Only tasks for everyone": "Seulement les tâches pour tous",
+    "Sort": "Tri",
+    "By due date": "Par échéance",
+    "Newest first": "Plus récentes d’abord",
+    "Oldest first": "Plus anciennes d’abord",
+    "A to Z": "De A à Z",
+    "Apply": "Appliquer",
+    "Reset": "Réinitialiser",
+    "No open tasks match.": "Aucune tâche ouverte ne correspond.",
+    "Pinned first": "Épinglées en haut"
 }

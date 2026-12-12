@@ -1,14 +1,27 @@
 <x-layouts.app :title="__('Tasks')">
-    <div>
-        <p class="text-sm text-muted">{{ $family->name }}</p>
-        <h1 class="text-2xl font-semibold">{{ __('Tasks') }}</h1>
+    <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+            <p class="text-sm text-muted">{{ $family->name }}</p>
+            <h1 class="text-2xl font-semibold">{{ __('Tasks') }}</h1>
+        </div>
+        {{-- Main action next to the title. Without JavaScript the link opens the form inline. --}}
+        <a href="{{ route('tasks.index', ['new' => 1]) }}#new-task" class="btn-add" data-open-new-task aria-controls="new-task" title="{{ __('New task') }}">
+            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="sr-only">{{ __('New task') }}</span>
+        </a>
     </div>
 
     <p id="offline-notice" class="notice" role="status" hidden>{{ __('You are offline. Your changes are saved on this device and sent as soon as you are back online.') }}</p>
     <p id="sync-error" class="error" role="alert" hidden></p>
 
-    <section class="card">
-        <h2 class="text-lg font-semibold">{{ __('New task') }}</h2>
+    <dialog id="new-task" class="sheet" aria-labelledby="new-task-title" @if ($formOpen) open @endif>
+        <div class="flex items-center justify-between gap-3">
+            <h2 id="new-task-title" class="text-lg font-semibold">{{ __('New task') }}</h2>
+            <a href="{{ route('tasks.index') }}" class="btn-link text-muted p-1" data-close-new-task>
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                <span class="sr-only">{{ __('Cancel') }}</span>
+            </a>
+        </div>
         <form method="POST" action="{{ route('tasks.store') }}" class="mt-3 flex flex-col gap-4" data-task-action="create">
             @csrf
             <input type="hidden" name="id" value="">
@@ -66,26 +79,68 @@
 
             <button type="submit" class="btn-primary">{{ __('Add task') }}</button>
         </form>
-    </section>
+    </dialog>
 
-    <section class="card">
-        <h2 class="text-lg font-semibold">{{ __('To do') }}</h2>
+    <form method="GET" action="{{ route('tasks.index') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_auto]" role="search" data-task-filter>
+        <div class="col-span-2 sm:col-span-1">
+            <label for="task-search" class="sr-only">{{ __('Search tasks') }}</label>
+            <input id="task-search" name="q" type="search" maxlength="{{ \App\Services\Tasks\TaskFilter::MAX_SEARCH }}" class="input py-2.5" placeholder="{{ __('Search tasks') }}" value="{{ $filter->search }}">
+        </div>
+        <div>
+            <label for="task-assignee" class="sr-only">{{ __('Show tasks for') }}</label>
+            <select id="task-assignee" name="assignee" class="input py-2.5 pr-8 pl-3 text-sm">
+                <option value="">{{ __('All members') }}</option>
+                @foreach ($members as $member)
+                    <option value="{{ $member->id }}" @selected($filter->assignee === $member->id)>{{ $member->is($me) ? __('Me') : $member->name }}</option>
+                @endforeach
+                <option value="{{ \App\Services\Tasks\TaskFilter::EVERYONE }}" @selected($filter->assignee === \App\Services\Tasks\TaskFilter::EVERYONE)>{{ __('Only tasks for everyone') }}</option>
+            </select>
+        </div>
+        <div>
+            <label for="task-sort" class="sr-only">{{ __('Sort') }}</label>
+            <select id="task-sort" name="sort" class="input py-2.5 pr-8 pl-3 text-sm">
+                @foreach ([
+                    'smart' => __('Pinned first'),
+                    'due' => __('By due date'),
+                    'newest' => __('Newest first'),
+                    'oldest' => __('Oldest first'),
+                    'title' => __('A to Z'),
+                ] as $value => $label)
+                    <option value="{{ $value }}" @selected($filter->sort === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-span-2 flex items-center gap-4 sm:col-span-3" data-filter-actions>
+            {{-- Without JavaScript the list updates with this button; with it, on every change. --}}
+            <button type="submit" class="btn-link" data-filter-submit>{{ __('Apply') }}</button>
+            @if ($filter->narrows() || $filter->sort !== 'smart')
+                <a href="{{ route('tasks.index') }}" class="btn-link">{{ __('Reset') }}</a>
+            @endif
+        </div>
+    </form>
+
+    <section class="card" aria-labelledby="open-tasks-title">
+        <h2 id="open-tasks-title" class="text-lg font-semibold">{{ __('To do') }}</h2>
         <ul id="open-tasks" class="mt-1 divide-y divide-line">
             @foreach ($openTasks as $task)
                 @include('tasks.item', ['task' => $task, 'me' => $me])
             @endforeach
         </ul>
-        <p id="no-open-tasks" class="mt-2 text-muted" @if ($openTasks->isNotEmpty()) hidden @endif>{{ __('Nothing to do. Enjoy the day!') }}</p>
+        <p id="no-open-tasks" class="mt-2 text-muted" @if ($openTasks->isNotEmpty()) hidden @endif>{{ $filter->narrows() ? __('No open tasks match.') : __('Nothing to do. Enjoy the day!') }}</p>
     </section>
 
-    <section class="card">
-        <h2 class="text-lg font-semibold">{{ __('Done recently') }}</h2>
+    {{-- Done tasks stay folded away until someone wants to see them. --}}
+    <details id="done-section" class="card fold">
+        <summary class="flex cursor-pointer items-center justify-between gap-3">
+            <h2 class="text-lg font-semibold">{{ __('Done recently') }} <span class="font-normal text-muted">(<span data-done-count>{{ $doneTasks->count() }}</span>)</span></h2>
+            <svg class="fold-icon size-5 text-muted transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
         <ul id="done-tasks" class="mt-1 divide-y divide-line">
             @foreach ($doneTasks as $task)
                 @include('tasks.item', ['task' => $task, 'me' => $me])
             @endforeach
         </ul>
-    </section>
+    </details>
 
     {{-- Shown for tasks created on this device that the server has not confirmed yet. --}}
     <template id="pending-task">

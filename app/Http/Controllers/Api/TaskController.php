@@ -7,6 +7,7 @@ use App\Http\Requests\TaskRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\Tasks\TaskFilter;
 use App\Services\Tasks\TaskService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,14 +21,17 @@ class TaskController extends Controller
     /**
      * Tasks of the own family. With ?since=<ISO 8601> only changes since
      * then, including deleted tasks (deleted_at set), for offline sync.
+     * Optional: ?q= (search in title, note and subtasks), ?assignee=<member id>|everyone,
+     * ?status=open|done|all, ?sort=smart|due|newest|oldest|title (default oldest).
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $data = $request->validate(['since' => ['sometimes', 'date']]);
+        $data = $request->validate(['since' => ['sometimes', 'date'], ...TaskFilter::rules()]);
 
         /** @var User $user */
         $user = $request->user();
-        $query = $this->tasks->visibleTo($user)->with(['assignees', 'subtasks'])->orderBy('created_at');
+        $filter = TaskFilter::fromArray($data, TaskFilter::SORT_OLDEST);
+        $query = $this->tasks->list($user, $filter)->with(['assignees', 'subtasks']);
 
         if (isset($data['since'])) {
             $query->withTrashed()->where('updated_at', '>', $data['since']);

@@ -2,7 +2,7 @@
 // offline. Pages in OFFLINE_PAGES: network first, the last copy as fallback. Built assets and
 // icons: cache first (file names carry a hash). The API is never cached;
 // offline changes wait in IndexedDB (resources/js/offline-queue.js).
-const VERSION = 'v4';
+const VERSION = 'v5';
 // Signed-in pages kept for offline use (home and the module pages).
 const OFFLINE_PAGES = ['/', '/tasks'];
 const PAGES = `pages-${VERSION}`;
@@ -53,11 +53,14 @@ self.addEventListener('fetch', (event) => {
 });
 
 async function offlinePage(request) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
+    // Searched, filtered or sorted lists are not kept: the offline copy is always the full page.
+    const keep = url.search === '';
     const cache = await caches.open(PAGES);
     try {
         const response = await fetch(request);
-        if (response.ok && !response.redirected) {
+        if (response.ok && !response.redirected && keep) {
             await cache.put(path, response.clone());
         } else if (response.redirected) {
             // Signed out or no family: forget the old page.

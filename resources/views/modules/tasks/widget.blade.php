@@ -26,5 +26,5 @@
             @endforeach
         </ul>
     @endif
-    <a href="{{ route('tasks.index') }}" class="btn-secondary mt-4">{{ __('Add task') }}</a>
+    <a href="{{ route('tasks.index', ['new' => 1]) }}#new-task" class="btn-secondary mt-4">{{ __('Add task') }}</a>
 </section>

@@ -85,6 +85,10 @@ function updateEmptyState() {
     if (empty) {
         empty.hidden = list.open().children.length > 0;
     }
+    const count = document.querySelector('[data-done-count]');
+    if (count && list.done()) {
+        count.textContent = String(list.done().children.length);
+    }
 }
 
 /** Flips a subtask's check box and its form. */
@@ -184,6 +188,7 @@ function onSubmit(event) {
         }
         applyCreate(body.id, body.title);
         form.reset();
+        document.getElementById('new-task')?.close();
         enqueue({ kind: 'create', method: 'POST', url: '/api/tasks', body });
     } else if (action === 'toggle') {
         const done = item.dataset.done !== '1';
@@ -242,11 +247,67 @@ function initFormHelpers() {
     }
 }
 
+/** The "+" next to the title opens the task form as a modal sheet. */
+function initNewTaskDialog() {
+    const dialog = document.getElementById('new-task');
+    if (!dialog || typeof dialog.showModal !== 'function') {
+        return; // No <dialog> support: the link opens the form inline.
+    }
+    const open = () => {
+        if (!dialog.open) {
+            dialog.showModal();
+        }
+        dialog.querySelector('input[name="title"]')?.focus();
+    };
+    document.querySelector('[data-open-new-task]')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        open();
+    });
+    dialog.querySelector('[data-close-new-task]')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        dialog.close();
+    });
+    // Opened by the server (after "+" without JavaScript or a failed submit): show it as a sheet.
+    if (dialog.hasAttribute('open')) {
+        dialog.close();
+        open();
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('new')) {
+            url.searchParams.delete('new');
+            url.hash = '';
+            history.replaceState(null, '', url);
+        }
+    }
+}
+
+/** Search, filter and sort apply right away; the "Apply" button is only needed without JavaScript. */
+function initFilter() {
+    const form = document.querySelector('form[data-task-filter]');
+    if (!form) {
+        return;
+    }
+    const submit = form.querySelector('[data-filter-submit]');
+    if (submit) {
+        submit.hidden = true;
+        const actions = form.querySelector('[data-filter-actions]');
+        if (actions && actions.querySelectorAll(':scope > :not([hidden])').length === 0) {
+            actions.hidden = true;
+        }
+    }
+    for (const select of form.querySelectorAll('select')) {
+        select.addEventListener('change', () => form.requestSubmit());
+    }
+    // The clear button of the search field.
+    form.querySelector('input[type="search"]')?.addEventListener('search', () => form.requestSubmit());
+}
+
 export async function initTasks() {
     if (!list.open()) {
         return; // Not the task page.
     }
     initFormHelpers();
+    initNewTaskDialog();
+    initFilter();
     if (!('indexedDB' in window)) {
         return; // Browser without IndexedDB: plain forms.
     }
