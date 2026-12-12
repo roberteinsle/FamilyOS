@@ -122,7 +122,7 @@
     "Show all": "Tout afficher",
     "Main navigation": "Navigation principale",
     "{0} Nothing to do. Enjoy the day!|{1} One open task|[2,*] :count open tasks": "{0} Rien à faire. Profitez de la journée !|{1} Une tâche ouverte|[2,*] :count tâches ouvertes",
-    "Create tasks, assign them to anyone in the family, children included, and tick them off. Whoever created a task gets a push notification when it is done.": "Créez des tâches, attribuez-les à n’importe qui dans la famille, enfants compris, et cochez-les. La personne qui a créé une tâche reçoit une notification push quand elle est faite.",
+    "Create tasks with a due date, a note and subtasks, assign them to one or more people in the family, children included, pin the important ones and tick them off. Assigned members and the creator get push notifications.": "Créez des tâches avec une échéance, une note et des sous-tâches, confiez-les à une ou plusieurs personnes de la famille, enfants compris, épinglez les plus importantes et cochez-les. Les personnes concernées et l’auteur de la tâche reçoivent des notifications push.",
     "The open source family organiser": "L’organiseur familial open source",
     "In your language": "Dans votre langue",
     "Available in English, German, French and Spanish, matching each person’s browser language.": "Disponible en anglais, allemand, français et espagnol, selon la langue du navigateur de chacun.",
