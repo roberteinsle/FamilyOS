@@ -1,0 +1,48 @@
+# SEO settings
+
+Admins find **SEO** in the navigation of the admin area (`/verwaltung/seo`). The page controls how the public landing page appears in search engines, link previews and AI assistants. Every field is optional: whatever stays empty uses the default from the code, so a fresh instance needs no setup.
+
+The dashboard of the admin area shows a short SEO overview (indexed languages, own texts, preview image, llms.txt and robots.txt); each tile opens this page.
+
+## Landing page per language
+
+One tab per UI language (English, German, French, Spanish):
+
+- **Meta title**: the whole `<title>` of the landing page in that language, also used as `og:title`. Default: "The open source family organiser · <app name>", translated. Up to 120 characters; search engines show about 60.
+- **Meta description**: `<meta name="description">`, `og:description` and the JSON-LD description. Up to 320 characters; search engines show about 160.
+
+Below the fields a preview shows how the result might look in a search engine.
+
+## Preview image
+
+The Open Graph image appears when someone shares the landing page in a messenger or social network. PNG, JPG or WebP, at most 2 MB, ideally 1200 × 630 pixels. It is stored privately in `storage/app/private/seo/` (keep `storage` on a volume) and served at `/og-image`. Without an image the landing page uses the app icon.
+
+## Sitemap
+
+Choose which language versions of the landing page search engines may index. A language that is turned off:
+
+- disappears from `sitemap.xml`, from the `hreflang` links and from the links in the generated `llms.txt`,
+- gets `<meta name="robots" content="noindex, nofollow">` and no canonical link.
+
+The landing page is the only public page. Admin area, `/admin`, API, sign-in links, invitations, account pages and the page of every active module are **always** excluded; the page lists them and no setting can change that. On top, every response outside the landing page and the crawler files carries `X-Robots-Tag: noindex, nofollow`.
+
+## robots.txt
+
+The rules for the protected areas always come first. Below them you can add your own rules, for example to keep a certain crawler out:
+
+```
+User-agent: ExampleBot
+Disallow: /
+```
+
+Allowed are comments (`#`) and the directives `User-agent`, `Allow`, `Disallow`, `Crawl-delay` and `Sitemap`. An `Allow` rule may not open a protected area and may not contain wildcards (`*`); such input is rejected when saving.
+
+## llms.txt
+
+`/llms.txt` is a Markdown summary for AI assistants ([llmstxt.org](https://llmstxt.org)). By default it is generated in English from the active and planned modules. Enter your own text to replace it; empty the field to go back to the generated version.
+
+## For developers
+
+- Settings live in the `settings` table under the key `seo` and are read and written only through `App\Services\Seo\SeoSettings` (cached, validated, defaults included).
+- The admin page is `App\Filament\Pages\SeoSettingsPage`, the dashboard tile `App\Filament\Widgets\SeoOverviewWidget`.
+- New modules need nothing extra: their page is excluded automatically through the module registry.

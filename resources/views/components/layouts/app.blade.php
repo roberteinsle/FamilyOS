@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'indexable' => false, 'wide' => false])
+@props(['title' => null, 'documentTitle' => null, 'description' => null, 'indexable' => false, 'wide' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -21,7 +21,7 @@
             <meta name="vapid-public-key" content="{{ config('familyos.push.public_key') }}">
         @endif
     @endauth
-    <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
+    <title>{{ $documentTitle ?? ($title ? $title.' · ' : '').config('app.name') }}</title>
     {{ $head ?? '' }}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
