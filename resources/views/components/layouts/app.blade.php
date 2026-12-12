@@ -48,10 +48,15 @@
                         <a href="{{ route($item['route']) }}" @class(['font-semibold text-brand' => $item['active'], 'text-muted hover:text-ink' => ! $item['active']]) @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
                     @endforeach
                 </nav>
-                <form method="POST" action="{{ route('logout') }}" data-logout>
-                    @csrf
-                    <button type="submit" class="text-sm text-muted hover:text-ink">{{ __('Sign out') }}</button>
-                </form>
+                <div class="flex items-center gap-4">
+                    @if (auth()->user()->is_admin)
+                        <a href="{{ \App\Support\AdminArea::url() }}" class="text-sm text-muted hover:text-ink">{{ __('Admin area') }}</a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}" data-logout>
+                        @csrf
+                        <button type="submit" class="text-sm text-muted hover:text-ink">{{ __('Sign out') }}</button>
+                    </form>
+                </div>
             @endauth
             @guest
                 @unless (request()->routeIs('login'))

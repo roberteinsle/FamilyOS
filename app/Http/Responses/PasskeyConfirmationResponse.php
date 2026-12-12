@@ -2,6 +2,7 @@
 
 namespace App\Http\Responses;
 
+use App\Support\AdminArea;
 use App\Support\SafeRedirect;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ class PasskeyConfirmationResponse implements Contract
     public function toResponse($request): Response
     {
         $request->session()->passwordConfirmed();
+        $request->session()->put(AdminArea::PASSKEY_VERIFIED, true);
         $target = SafeRedirect::fromIntendedUrl($request->session()->pull('url.intended')) ?? route('home', absolute: false);
 
         return $request->wantsJson()

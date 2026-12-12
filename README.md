@@ -16,7 +16,7 @@ Details are in the manual (`handbuch/`, source of the wiki).
 
 ## Stack
 
-Laravel 13, Filament 5 (admin under `/admin`), PostgreSQL 18, Blade + Tailwind 4, Sanctum (JSON API for the PWA and future native apps), passkeys and magic links (no passwords).
+Laravel 13, Filament 5 (admin under `/verwaltung`, passkey required), PostgreSQL 18, Blade + Tailwind 4, Sanctum (JSON API for the PWA and future native apps), passkeys and magic links (no passwords).
 
 ## Operations
 
