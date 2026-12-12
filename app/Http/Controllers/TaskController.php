@@ -59,10 +59,10 @@ class TaskController extends Controller
         $task = $this->tasks->create($user, $request->taskData());
 
         // Plain form: photos come with the task (with JavaScript they are uploaded one by one).
-        foreach ($request->file('images', []) as $file) {
-            if ($file instanceof UploadedFile) {
-                $this->images->add($user, $task, $file);
-            }
+        /** @var list<UploadedFile> $files validated as images.* */
+        $files = $request->file('images', []);
+        foreach ($files as $file) {
+            $this->images->add($user, $task, $file);
         }
 
         return redirect()->route('tasks.index');
