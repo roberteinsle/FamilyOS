@@ -6,15 +6,20 @@
     /* System fonts only: no external resources (privacy standard). */
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
 
-    --color-brand: #4338ca;
-    --color-brand-strong: #3730a3;
-    --color-brand-soft: #e0e7ff;
-    --color-ink: #1c1917;
-    --color-muted: #78716c;
-    --color-line: #e7e5e4;
-    --color-surface: #ffffff;
-    --color-canvas: #fafaf9;
+    /* Kivo palette: 60 % cream (canvas), 30 % plum (brand), 10 % spring green (done only). */
+    --color-brand: #4a2343; /* plum: buttons, links, focus (13:1 on white) */
+    --color-brand-strong: #3a1b34; /* hover */
+    --color-brand-soft: #e6e0e5; /* .notice background (brand-strong text: 11.7:1) */
+    --color-ink: #2a1427; /* body text */
+    --color-muted: #79696e; /* secondary text (4.7:1 on canvas) */
+    --color-line: #e2d9cc; /* borders, dividers */
+    --color-surface: #ffffff; /* cards */
+    --color-canvas: #fbf4e2; /* page background, cream */
     --color-danger: #b91c1c;
+    /* Spring green marks "done" only: as a fill with dark ink on it (7.8:1),
+       never white on green (2.3:1) and never as text on cream (2:1). */
+    --color-done: #22c55e;
+    --color-done-text: #178841; /* green as text, if ever needed (>= 4.5:1 on white) */
 }
 
 @layer base {
@@ -37,7 +42,7 @@
     }
 
     .btn-primary {
-        @apply inline-flex w-full items-center justify-center rounded-xl bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-strong focus:ring-2 focus:ring-brand/40 focus:ring-offset-2 focus:outline-none disabled:opacity-50;
+        @apply inline-flex w-full items-center justify-center rounded-xl bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-strong focus:ring-2 focus:ring-brand focus:ring-offset-2 focus:outline-none disabled:opacity-50;
     }
 
     .btn-secondary {
@@ -63,7 +68,7 @@
     }
 
     .task-check[aria-pressed='true'] {
-        @apply border-brand bg-brand text-white;
+        @apply border-done bg-done text-ink;
     }
 
     .task[data-done='1'] .task-title {
