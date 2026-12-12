@@ -2,7 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\RequirePasskey;
 use App\Modules\ModuleRegistry;
+use App\Support\AdminArea;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -26,8 +28,9 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
-            // No Filament login (it would use passwords): /admin redirects to the app's /login.
+            ->path(AdminArea::path())
+            // No Filament login (it would use passwords): guests go to the app's /login.
+            // Admins additionally need a passkey (RequirePasskey).
             ->colors([
                 'primary' => Color::Indigo,
             ])
@@ -52,9 +55,12 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
+                // Filament routes do not run the web group: same rate limit as the app.
+                'throttle:global',
             ])
             ->authMiddleware([
                 Authenticate::class,
+                RequirePasskey::class,
             ]);
     }
 }

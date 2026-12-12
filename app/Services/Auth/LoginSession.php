@@ -3,6 +3,7 @@
 namespace App\Services\Auth;
 
 use App\Models\User;
+use App\Support\AdminArea;
 use App\Support\SafeRedirect;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,6 +35,9 @@ class LoginSession
         if ($method === self::METHOD_PASSKEY || ! $user->passkeys()->exists()) {
             $request->session()->passwordConfirmed();
         }
+
+        // The admin area (RequirePasskey) only opens for sessions proven with a passkey.
+        $request->session()->put(AdminArea::PASSKEY_VERIFIED, $method === self::METHOD_PASSKEY);
 
         $user->forceFill(['last_login_at' => now()])->save();
     }

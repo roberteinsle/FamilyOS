@@ -99,6 +99,7 @@ it('serves robots.txt with the sitemap and the private areas disallowed', functi
         ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
         ->assertSee('Sitemap: '.url('/sitemap.xml'))
         ->assertSee('Disallow: /admin')
+        ->assertSee('Disallow: /verwaltung')
         ->assertSee('Disallow: /api/')
         ->assertSee('Disallow: /login/')
         ->assertHeaderMissing('X-Robots-Tag');

@@ -22,9 +22,15 @@ return [
     ],
 
     /*
-    | First admin account (Filament under /admin). Never hard-coded.
+    | First admin account. Never hard-coded.
     */
     'admin_email' => env('ADMIN_EMAIL'),
+
+    /*
+    | Path of the admin area (Filament). /admin redirects there. Admins need a
+    | passkey: the area asks for one on every new session.
+    */
+    'admin_path' => trim((string) env('ADMIN_PATH', 'verwaltung'), '/') ?: 'verwaltung',
 
     /*
     | Public registration. When off, only the admin and invited people can

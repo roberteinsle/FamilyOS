@@ -11,6 +11,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TaskController;
 use App\Http\Middleware\NoReferrer;
+use App\Support\AdminArea;
 use App\Support\SecureToken;
 use Illuminate\Support\Facades\Route;
 
@@ -76,3 +77,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/confirm', [ConfirmIdentityController::class, 'show'])->name('password.confirm');
     Route::post('/account/confirm/sign-in-again', [ConfirmIdentityController::class, 'reauthenticate'])->name('password.reauthenticate');
 });
+
+// The admin area moved to config('familyos.admin_path'); old bookmarks still work.
+if (AdminArea::path() !== 'admin') {
+    Route::redirect('/admin', '/'.AdminArea::path());
+    Route::redirect('/admin/{rest}', '/'.AdminArea::path().'/{rest}')->where('rest', '.*');
+}

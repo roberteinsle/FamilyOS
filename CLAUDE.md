@@ -12,7 +12,7 @@ The shared standards above apply in full. This file only lists what this project
 - Domain: `familyos.einsle.app` (only via `APP_URL`, never hard-coded); the old `familytask.einsle.app` only redirects (301, outside the app)
 - UI languages: English (default and fallback), German, French, Spanish – see deviations
 - Registration: open to every family once `REGISTRATION_OPEN=true`; until then only `ADMIN_EMAIL` and invited people can create an account
-- Reachability: public → admin area `/admin` behind Cloudflare Access
+- Reachability: public → admin area `/verwaltung` (`ADMIN_PATH`, `/admin` redirects) behind Cloudflare Access
 - Deploy: automatic via webhook (`AUTO_DEPLOY=true`)
 - Queue and scheduler: none at launch (`QUEUE_CONNECTION=sync`)
 
@@ -45,7 +45,7 @@ Slash commands: `/login-audit` audits and hardens the sign-in flow.
 - **API-first:** all logic lives in services (`app/Services`); web controllers, API controllers and Filament only call them. The PWA and a later native app use the same JSON API under `/api` (Sanctum: session cookie for the PWA, tokens for native apps).
 - **Offline sync:** families, members and tasks use UUID primary keys, `updated_at` and soft deletes, so clients can create records offline and sync changes and deletions later.
 - **Notifications** go through Laravel Notifications, so APNs can be added later as another channel.
-- **Accounts:** passwordless only – magic link (`App\Services\Auth\MagicLinkService`, tokens via `App\Support\SecureToken`, hash only, 15 minutes, single use, atomic consume) or passkey (`laravel/passkeys`). After a magic-link sign-in without a passkey the app offers to set one up. Redirects only via `App\Support\SafeRedirect`. The first admin comes from `ADMIN_EMAIL`.
+- **Accounts:** passwordless only – magic link (`App\Services\Auth\MagicLinkService`, tokens via `App\Support\SecureToken`, hash only, 15 minutes, single use, atomic consume) or passkey (`laravel/passkeys`). After a magic-link sign-in without a passkey the app offers to set one up. Redirects only via `App\Support\SafeRedirect`. The first admin comes from `ADMIN_EMAIL`. The admin panel (path from `App\Support\AdminArea`) runs `RequirePasskey`: the account needs a passkey and the session must be proven by one (`AdminArea::PASSKEY_VERIFIED`, set by passkey sign-in, passkey confirmation or registering a passkey; a magic-link sign-in clears it). Recovery: `php artisan account:reset-passkeys`.
 - **Families:** `App\Services\Family\FamilyService` (create family, members), `InvitationService` (invite an email address into a member slot; accepting signs in via magic link and links the account). A user belongs to at most one family through `members.user_id`. Roles: `parent` (manages members and invitations) and `child`.
 - **Tasks:** `App\Services\Tasks\TaskService` (every member creates and ticks off; changing/deleting only creator or parents). All writes are idempotent (client UUID on create, atomic `completed_at` update) so the offline queue can replay. `TaskCompleted` fires once when someone other than the creator ticks a task off; `NotifyTaskCreator` sends `TaskCompletedNotification` after the response (`defer`).
 - **Push:** notifications implement `HasWebPush` and use the channel `WebPushChannel` → `PushSender` (`WebPushSender`, VAPID keys from `VAPID_*`; tests bind `Tests\Support\FakePushSender`). Subscriptions only through `PushSubscriptionService`, endpoints only from the allowlist `familyos.push.allowed_hosts` (no SSRF). APNs for a native app comes later as another channel.
@@ -67,4 +67,4 @@ Update in the same commit, where affected:
 ## Deviations from the standards
 
 - **Language:** multilingual UI with English as the default instead of German, because the app is open to families everywhere. Documentation (`handbuch/`, README, CLAUDE.md, `docs/`, wiki) is in English too.
-- **URLs:** English paths (`/login`, `/family`) instead of German slugs, because the paths apply in all four languages.
+- **URLs:** English paths (`/login`, `/family`) instead of German slugs, because the paths apply in all four languages. Exception: the admin area defaults to `/verwaltung` at the maintainer's request; self-hosters change it with `ADMIN_PATH`.

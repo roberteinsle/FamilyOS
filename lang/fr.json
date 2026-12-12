@@ -149,5 +149,7 @@
     "Ready to plan less and do more?": "Moins planifier, plus avancer ?",
     "Enter your email and create your family in a minute.": "Saisissez votre e-mail et créez votre famille en une minute.",
     "Got an invitation? Sign in with the email address it was sent to.": "Vous avez reçu une invitation ? Connectez-vous avec l’adresse e-mail à laquelle elle a été envoyée.",
-    "Language": "Langue"
+    "Language": "Langue",
+    "The admin area needs a passkey.": "L'espace d'administration nécessite une clé d’accès.",
+    "Admin area": "Administration"
 }

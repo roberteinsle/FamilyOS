@@ -10,6 +10,7 @@ FamilyOS follows the shared deployment standard: GitHub Actions builds the image
 | `APP_NAME` | Name shown in the app, mails and notifications (default `FamilyOS`). The session cookie name derives from it, so changing it signs everyone out once. |
 | `APP_KEY` | Never change in production. |
 | `ADMIN_EMAIL` | First admin account. |
+| `ADMIN_PATH` | Path of the admin area, default `verwaltung`. `/admin` redirects there. |
 | `REGISTRATION_OPEN` | `true`: anyone can create an account. `false`: only `ADMIN_EMAIL` and invited people. |
 | `SOURCE_URL` | Optional `https://` link to the source code, shown on the landing page (AGPL-3.0). Empty: no link. |
 | `TRUST_CLOUDFLARE` | `true` only when the server is reachable through Cloudflare alone (uses `CF-Connecting-IP`). |
@@ -18,13 +19,13 @@ FamilyOS follows the shared deployment standard: GitHub Actions builds the image
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Web Push key pair. Generate once with `php artisan push:vapid-keys` and never change it (every browser would have to turn notifications on again). Without keys the app works without push. |
 | `VAPID_SUBJECT` | Contact for the push services, `mailto:` address or `https://` URL. Defaults to `APP_URL`. |
 
-The admin area `/admin` should additionally sit behind Cloudflare Access.
+The admin area (`/verwaltung`, or `ADMIN_PATH`) should additionally sit behind Cloudflare Access. Protect `/admin` too, since it only redirects.
 
 ## Landing page and search engines
 
 Guests on `/` see the public landing page; signed-in people get the home page of the app. The landing page exists in every UI language (`/` in English, `/?lang=de|fr|es` for the others) with canonical and `hreflang` links, Open Graph tags and JSON-LD (`SoftwareApplication`).
 
-- `/robots.txt` allows the landing page and keeps crawlers out of `/admin`, `/api/`, `/tasks`, `/family`, `/account`, `/invite/` and `/login/…`, and points to the sitemap.
+- `/robots.txt` allows the landing page and keeps crawlers out of the admin area, `/admin`, `/api/`, `/tasks`, `/family`, `/account`, `/invite/` and `/login/…`, and points to the sitemap.
 - `/sitemap.xml` lists the landing page in every language.
 - `/llms.txt` is a short English summary for AI crawlers.
 - Every other response carries `X-Robots-Tag: noindex, nofollow`, so the app, sign-in, API and admin never end up in a search index.
@@ -42,7 +43,7 @@ The app was renamed from FamilyTask to FamilyOS. An instance that already runs u
 1. Before the move: open the app on every device while online, so the offline queue is empty.
 2. Set `APP_URL` (and `APP_NAME`) in Coolify to the new values, add the new domain to the `app` service and redeploy.
 3. Redirect the old domain with **301** to the same path on the new one, for at least 12 months (Cloudflare redirect rule, not in the app).
-4. Move the Cloudflare Access application for `/admin` to the new hostname.
+4. Move the Cloudflare Access application for the admin area to the new hostname.
 
 What users notice:
 

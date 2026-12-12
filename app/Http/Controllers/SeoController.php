@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Modules\ModuleRegistry;
 use App\Modules\PlannedModules;
+use App\Support\AdminArea;
 use App\Support\LandingPage;
 use Illuminate\Http\Response;
 
@@ -20,7 +21,7 @@ class SeoController extends Controller
     public function robots(): Response
     {
         $lines = ['User-agent: *', 'Allow: /$'];
-        foreach (self::DISALLOWED as $path) {
+        foreach (array_unique([...self::DISALLOWED, '/'.AdminArea::path()]) as $path) {
             $lines[] = 'Disallow: '.$path;
         }
         $lines[] = '';
