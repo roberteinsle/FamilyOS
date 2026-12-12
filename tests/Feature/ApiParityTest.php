@@ -23,6 +23,7 @@ const API_COUNTERPARTS = [
     'family.members.store' => 'api.members.store',
     'family.members.destroy' => 'api.members.destroy',
     'family.members.invite' => 'api.members.invite',
+    'account.passkeys' => 'api.passkeys.index',
 ];
 
 /** Pages that only show a form or a confirmation; their action has its own entry. */

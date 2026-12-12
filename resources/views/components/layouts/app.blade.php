@@ -10,7 +10,7 @@
         <meta name="robots" content="noindex, nofollow">
     @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#4338ca">
+    <meta name="theme-color" content="#4a2343">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -48,15 +48,30 @@
                         <a href="{{ route($item['route']) }}" @class(['font-semibold text-brand' => $item['active'], 'text-muted hover:text-ink' => ! $item['active']]) @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
                     @endforeach
                 </nav>
-                <div class="flex items-center gap-4">
-                    @if (auth()->user()->is_admin)
-                        <a href="{{ \App\Support\AdminArea::url() }}" class="text-sm text-muted hover:text-ink">{{ __('Admin area') }}</a>
-                    @endif
-                    <form method="POST" action="{{ route('logout') }}" data-logout>
-                        @csrf
-                        <button type="submit" class="text-sm text-muted hover:text-ink">{{ __('Sign out') }}</button>
-                    </form>
-                </div>
+                @php
+                    $me = auth()->user();
+                    $initial = mb_strtoupper(mb_substr(trim((string) ($me->name ?: $me->email)), 0, 1));
+                @endphp
+                {{-- Profile menu: native <details>, works without JavaScript and with the keyboard. --}}
+                <details class="profile-menu" data-profile-menu>
+                    <summary class="profile-button" aria-label="{{ __('Profile menu') }}" title="{{ $me->name ?: $me->email }}">
+                        <span aria-hidden="true">{{ $initial }}</span>
+                    </summary>
+                    <div class="profile-panel">
+                        <p class="truncate px-4 pt-3 pb-2 text-sm text-muted">{{ $me->name ?: $me->email }}</p>
+                        <nav aria-label="{{ __('Profile menu') }}">
+                            <a href="{{ route('family.show') }}" class="profile-item">{{ __('Family') }}</a>
+                            @if ($me->is_admin)
+                                <a href="{{ \App\Support\AdminArea::url() }}" class="profile-item">{{ __('Admin area') }}</a>
+                            @endif
+                            <a href="{{ route('account.passkeys') }}" class="profile-item">{{ __('Passkeys') }}</a>
+                            <form method="POST" action="{{ route('logout') }}" data-logout class="border-t border-line">
+                                @csrf
+                                <button type="submit" class="profile-item w-full text-left">{{ __('Sign out') }}</button>
+                            </form>
+                        </nav>
+                    </div>
+                </details>
             @endauth
             @guest
                 @unless (request()->routeIs('login'))
