@@ -58,6 +58,9 @@ Route::middleware('auth')->group(function () {
         Route::put('/tasks/{task}/done', [TaskController::class, 'complete'])->name('tasks.complete');
         Route::delete('/tasks/{task}/done', [TaskController::class, 'reopen'])->name('tasks.reopen');
         Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+        Route::match(['put', 'delete'], '/tasks/{task}/pin', [TaskController::class, 'pin'])->name('tasks.pin');
+        Route::put('/tasks/{task}/subtasks/{subtask}/done', [TaskController::class, 'completeSubtask'])->name('tasks.subtasks.complete');
+        Route::delete('/tasks/{task}/subtasks/{subtask}/done', [TaskController::class, 'reopenSubtask'])->name('tasks.subtasks.reopen');
     });
 
     Route::get('/family/new', [FamilyController::class, 'create'])->name('family.create');

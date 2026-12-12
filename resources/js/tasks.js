@@ -87,6 +87,16 @@ function updateEmptyState() {
     }
 }
 
+/** Flips a subtask's check box and its form. */
+function applySubtaskToggle(item, done) {
+    item.dataset.done = done ? '1' : '0';
+    const form = item.querySelector('[data-task-action="subtask-toggle"]');
+    const button = form.querySelector('button');
+    form.querySelector('input[name="_method"]').value = done ? 'DELETE' : 'PUT';
+    button.setAttribute('aria-pressed', done ? 'true' : 'false');
+    button.setAttribute('aria-label', done ? button.dataset.labelDone : button.dataset.labelOpen);
+}
+
 /** Moves a task between "to do" and "done" and flips its form. */
 function applyToggle(item, done) {
     item.dataset.done = done ? '1' : '0';
@@ -126,6 +136,11 @@ function applyQueued(entries) {
             applyToggle(item, false);
         } else if (item && entry.kind === 'delete') {
             applyDelete(item);
+        } else if (entry.kind === 'subtask-complete' || entry.kind === 'subtask-reopen') {
+            const subtask = document.querySelector(`[data-subtask-id="${entry.subtaskId}"]`);
+            if (subtask) {
+                applySubtaskToggle(subtask, entry.kind === 'subtask-complete');
+            }
         }
     }
 }
@@ -154,8 +169,15 @@ function onSubmit(event) {
         const body = {
             id: crypto.randomUUID(),
             title: String(data.get('title') || '').trim(),
-            assignee_id: data.get('assignee_id') || null,
+            assignee_ids: data.getAll('assignee_ids[]').map(String),
             due_on: data.get('due_on') || null,
+            notes: String(data.get('notes') || '').trim() || null,
+            pinned: data.get('pinned') === '1',
+            subtasks: String(data.get('subtasks_text') || '')
+                .split(/\r?\n/)
+                .map((line) => line.trim())
+                .filter(Boolean)
+                .map((title) => ({ id: crypto.randomUUID(), title })),
         };
         if (!body.title) {
             return;
@@ -170,12 +192,63 @@ function onSubmit(event) {
     } else if (action === 'delete') {
         applyDelete(item);
         enqueue({ kind: 'delete', taskId: item.dataset.taskId, method: 'DELETE', url: `/api/tasks/${item.dataset.taskId}` });
+    } else if (action === 'subtask-toggle') {
+        const subtask = form.closest('[data-subtask-id]');
+        const done = subtask.dataset.done !== '1';
+        applySubtaskToggle(subtask, done);
+        enqueue({
+            kind: done ? 'subtask-complete' : 'subtask-reopen',
+            taskId: item.dataset.taskId,
+            subtaskId: subtask.dataset.subtaskId,
+            method: done ? 'PUT' : 'DELETE',
+            url: `/api/tasks/${item.dataset.taskId}/subtasks/${subtask.dataset.subtaskId}/done`,
+        });
+    } else if (action === 'pin') {
+        // Pinning changes the order: reload once the server has it.
+        const pinned = form.querySelector('input[name="_method"]').value === 'PUT';
+        needsReload = true;
+        enqueue({ kind: 'pin', taskId: item.dataset.taskId, method: 'PATCH', url: `/api/tasks/${item.dataset.taskId}`, body: { pinned } });
+    }
+}
+
+/** Date of today plus some days on this device, as Y-m-d. */
+function localDate(offsetDays) {
+    const date = new Date();
+    date.setDate(date.getDate() + offsetDays);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Quick picks "Today"/"Tomorrow" and "All" members; they only exist with JavaScript. */
+function initFormHelpers() {
+    const form = document.querySelector('form[data-task-action="create"]');
+    if (!form) {
+        return;
+    }
+    for (const button of form.querySelectorAll('[data-due-offset]')) {
+        button.hidden = false;
+        button.addEventListener('click', () => {
+            form.querySelector('input[name="due_on"]').value = localDate(Number(button.dataset.dueOffset));
+        });
+    }
+    const all = form.querySelector('[data-assign-all]');
+    if (all) {
+        all.hidden = false;
+        all.addEventListener('click', () => {
+            const boxes = [...form.querySelectorAll('input[name="assignee_ids[]"]')];
+            const select = boxes.some((box) => !box.checked);
+            boxes.forEach((box) => (box.checked = select));
+        });
     }
 }
 
 export async function initTasks() {
-    if (!list.open() || !('indexedDB' in window)) {
-        return; // Not the task page, or a browser without IndexedDB: plain forms.
+    if (!list.open()) {
+        return; // Not the task page.
+    }
+    initFormHelpers();
+    if (!('indexedDB' in window)) {
+        return; // Browser without IndexedDB: plain forms.
     }
 
     document.addEventListener('submit', onSubmit);

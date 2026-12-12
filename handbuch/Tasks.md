@@ -8,11 +8,25 @@ Tasks is the first module. The tab "Tasks" (`/tasks`) holds a form for new tasks
 |---|---|---|---|
 | Create a task | yes | yes | – |
 | Tick off / reopen any task of the family | yes | yes | yes |
-| Change or delete a task | yes | only their own | yes |
+| Change or delete a task, pin it, add or remove subtasks | yes | only their own | yes |
+| Tick off / reopen subtasks | yes | yes | yes |
 
-A task is for one member or for everyone, and can have a due date. Overdue tasks show their date in red.
+## A new task
+
+| Field | What it does |
+|---|---|
+| Title | Required, up to 200 characters. |
+| Due | Optional date. "Today" and "Tomorrow" fill in the date with one tap (device date). Overdue tasks show their date in red. |
+| For | Tap the members the task is for; "All" selects everyone (tap again to clear). Nobody chosen means "for everyone". |
+| Note | Optional, up to 2000 characters. Web addresses (`https://…`) become links that open in a new tab without a referrer; everything else is shown as plain text. |
+| Subtasks | Optional steps, one per line (up to 50). Every member can tick them off one by one; the list shows "2 of 3 steps". |
+| Pin to the top | Pinned open tasks stay at the top of the task list and the home card, in the order they were pinned. The pin button next to a task pins or unpins it later. |
+
+Example: Family Mustermann adds "Pack the swimming bags" for tomorrow, for Max and Moritz, with the pool's timetable link as a note and the steps "Towel", "Swimsuit", "Goggles", pinned to the top.
 
 ## Notifications
+
+When someone assigns a task to members, each newly assigned member with an account gets a push notification ("Erika assigned you a task" with the title, in their language). The person who assigns gets none, and a change only notifies members who were added.
 
 When someone other than the creator ticks a task off, the creator gets a push notification on every device where they turned notifications on ("Max finished a task" with the task's title, in the creator's language). Tapping it opens the task page.
 
@@ -27,8 +41,8 @@ FamilyOS is an installable web app (PWA):
 
 - **Install:** iPhone/iPad: Safari → Share → "Add to Home Screen". Android/Chrome: menu → "Install app".
 - The service worker (`public/sw.js`) keeps the last loaded home page, the task page and the app's files on the device. Without a network they open from there.
-- Ticking off, reopening, creating and deleting work offline. The change shows immediately and waits in a queue on the device (IndexedDB). As soon as the device is online again, the queue is sent in order and the list reloads with the server's state.
+- Ticking tasks and subtasks off, reopening, creating (with all fields), pinning and deleting work offline. The change shows immediately and waits in a queue on the device (IndexedDB). As soon as the device is online again, the queue is sent in order and the list reloads with the server's state.
 - The API is never cached. Signing out deletes the stored list and the queue.
 - Without JavaScript the page still works with plain forms (online only).
 
-Conflicts are simple: ticking off is first come, first served; the last change to a title or assignee wins; a change to a task someone deleted meanwhile is dropped.
+Conflicts are simple: ticking off is first come, first served; the last change to a title, the assignees or the pin wins; a change to a task someone deleted meanwhile is dropped.
