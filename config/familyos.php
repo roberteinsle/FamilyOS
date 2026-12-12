@@ -33,6 +33,12 @@ return [
     'registration_open' => (bool) env('REGISTRATION_OPEN', false),
 
     /*
+    | Public link to the source code (AGPL-3.0), shown on the landing page.
+    | Empty: no link.
+    */
+    'source_url' => env('SOURCE_URL'),
+
+    /*
     | Magic links: lifetime in minutes (standard: at most 15).
     */
     'magic_link_ttl' => 15,

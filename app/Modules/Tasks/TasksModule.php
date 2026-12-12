@@ -21,6 +21,11 @@ class TasksModule implements Module
         return __('Tasks');
     }
 
+    public function description(): string
+    {
+        return __('Create tasks, assign them to anyone in the family, children included, and tick them off. Whoever created a task gets a push notification when it is done.');
+    }
+
     public function icon(): string
     {
         return 'modules.tasks.icon';
