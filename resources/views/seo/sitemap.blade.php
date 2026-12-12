@@ -6,7 +6,9 @@
 @foreach ($urls as $code => $href)
         <xhtml:link rel="alternate" hreflang="{{ $code }}" href="{{ $href }}"/>
 @endforeach
-        <xhtml:link rel="alternate" hreflang="x-default" href="{{ url('/') }}"/>
+@if (in_array($defaultUrl, $urls, true))
+        <xhtml:link rel="alternate" hreflang="x-default" href="{{ $defaultUrl }}"/>
+@endif
     </url>
 @endforeach
 </urlset>

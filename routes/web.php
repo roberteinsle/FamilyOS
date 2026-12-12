@@ -50,6 +50,7 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/llms.txt', [SeoController::class, 'llms'])->name('seo.llms');
+Route::get('/og-image', [SeoController::class, 'ogImage'])->name('seo.og-image');
 
 // Imprint, privacy policy and terms of this instance (written in the admin area or an external URL).
 Route::get('/legal/{type}', [LegalPageController::class, 'show'])

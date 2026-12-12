@@ -43,6 +43,7 @@ const PAGE_ONLY_ROUTES = [
     'seo.sitemap',
     'seo.llms',
     'legal.show',   // public text; GET /api/instance lists the URLs
+    'seo.og-image',
 ];
 
 /**
