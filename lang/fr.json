@@ -161,7 +161,7 @@
     "never used": "jamais utilisée",
     "Add passkey": "Ajouter une clé d’accès",
     "Setting up a passkey needs JavaScript.": "La configuration d’une clé d’accès nécessite JavaScript.",
-    "Create tasks with a due date, a note and subtasks, assign them to one or more people in the family, children included, pin the important ones and tick them off. Assigned members and the creator get push notifications.": "Créez des tâches avec une échéance, une note et des sous-tâches, confiez-les à une ou plusieurs personnes de la famille, enfants compris, épinglez les plus importantes et cochez-les. Les personnes concernées et l’auteur de la tâche reçoivent des notifications push.",
+    "Create tasks with a due date, a note, photos and subtasks, assign them to one or more people in the family, children included, pin the important ones and tick them off. Assigned members and the creator get push notifications.": "Créez des tâches avec une échéance, une note, des photos et des sous-tâches, confiez-les à une ou plusieurs personnes de la famille, enfants compris, épinglez les plus importantes et cochez-les. Les personnes concernées et l’auteur de la tâche reçoivent des notifications push.",
     "Today": "Aujourd’hui",
     "Tomorrow": "Demain",
     "All": "Tous",
@@ -180,5 +180,15 @@
     "for :names": "pour :names",
     ":name assigned you a task": ":name t’a confié une tâche",
     "A task can have at most :count subtasks.": "Une tâche peut avoir au plus :count sous-tâches.",
-    "for you and :names": "pour toi et :names"
+    "for you and :names": "pour toi et :names",
+    "Photos (optional)": "Photos (facultatif)",
+    "Gallery": "Galerie",
+    "Camera": "Appareil photo",
+    ":count photo(s) chosen": ":count photo(s) choisie(s)",
+    "Up to :count photos, :size MB each. Location and camera data are removed.": "Jusqu’à :count photos, :size Mo chacune. Les données de lieu et d’appareil sont supprimées.",
+    "Photo :number of :title": "Photo :number de :title",
+    "Delete photo :number of :title": "Supprimer la photo :number de :title",
+    "This photo is too large.": "Cette photo est trop grande.",
+    "Choose a photo (JPEG, PNG or WebP).": "Choisis une photo (JPEG, PNG ou WebP).",
+    "A task can have at most :count photos.": "Une tâche peut avoir au plus :count photos."
 }

@@ -21,6 +21,12 @@ FamilyOS follows the shared deployment standard: GitHub Actions builds the image
 
 The admin area (`/verwaltung`, or `ADMIN_PATH`) should additionally sit behind Cloudflare Access. Protect `/admin` too, since it only redirects.
 
+## Photos of tasks
+
+Photos that families attach to tasks are stored on the private disk `task-images` (`storage/app/private/task-images/{family}/{task}/{photo}.webp`), never under `public/`. The app only serves them to signed-in members of the same family (`Cache-Control: private`). Keep `storage/` on a persistent volume (the Coolify compose file mounts `app-storage`) and include it in backups.
+
+Limits live in `config/familyos.php` (`task_images`): 10 photos per task, 10 MB per upload, longest side 2048 px. PHP's upload limits in the image (`PHP_UPLOAD_MAX_FILE_SIZE=25M`, `PHP_POST_MAX_SIZE=30M`) are above that. Every photo is decoded and saved again as WebP, which drops EXIF/GPS data; the image needs the PHP extensions `gd` (with WebP) and `exif`.
+
 ## Landing page and search engines
 
 Guests on `/` see the public landing page; signed-in people get the home page of the app. The landing page exists in every UI language (`/` in English, `/?lang=de|fr|es` for the others) with canonical and `hreflang` links, Open Graph tags and JSON-LD (`SoftwareApplication`).

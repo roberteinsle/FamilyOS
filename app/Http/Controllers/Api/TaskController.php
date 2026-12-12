@@ -27,7 +27,7 @@ class TaskController extends Controller
 
         /** @var User $user */
         $user = $request->user();
-        $query = $this->tasks->visibleTo($user)->with(['assignees', 'subtasks'])->orderBy('created_at');
+        $query = $this->tasks->visibleTo($user)->with(['assignees', 'subtasks', 'images'])->orderBy('created_at');
 
         if (isset($data['since'])) {
             $query->withTrashed()->where('updated_at', '>', $data['since']);

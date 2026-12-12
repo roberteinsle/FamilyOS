@@ -142,8 +142,11 @@ class TaskService
     {
         $this->mayChange($actor, $task);
 
-        // Soft delete keeps a tombstone for offline clients.
-        $task->delete();
+        // Soft delete keeps a tombstone for offline clients; photos go for good.
+        DB::transaction(function () use ($task) {
+            $task->delete();
+            app(TaskImageService::class)->deleteAllOf($task);
+        });
     }
 
     public function complete(User $actor, Task $task): Task

@@ -161,7 +161,7 @@
     "never used": "nunca usada",
     "Add passkey": "Añadir llave de acceso",
     "Setting up a passkey needs JavaScript.": "Para configurar una llave de acceso se necesita JavaScript.",
-    "Create tasks with a due date, a note and subtasks, assign them to one or more people in the family, children included, pin the important ones and tick them off. Assigned members and the creator get push notifications.": "Crea tareas con fecha límite, nota y subtareas, asígnalas a una o varias personas de la familia, también a los niños, fija las importantes arriba y márcalas como hechas. Las personas asignadas y quien creó la tarea reciben notificaciones push.",
+    "Create tasks with a due date, a note, photos and subtasks, assign them to one or more people in the family, children included, pin the important ones and tick them off. Assigned members and the creator get push notifications.": "Crea tareas con fecha límite, nota, fotos y subtareas, asígnalas a una o varias personas de la familia, también a los niños, fija las importantes arriba y márcalas como hechas. Las personas asignadas y quien creó la tarea reciben notificaciones push.",
     "Today": "Hoy",
     "Tomorrow": "Mañana",
     "All": "Todos",
@@ -180,5 +180,15 @@
     "for :names": "para :names",
     ":name assigned you a task": ":name te ha asignado una tarea",
     "A task can have at most :count subtasks.": "Una tarea puede tener como máximo :count subtareas.",
-    "for you and :names": "para ti y :names"
+    "for you and :names": "para ti y :names",
+    "Photos (optional)": "Fotos (opcional)",
+    "Gallery": "Galería",
+    "Camera": "Cámara",
+    ":count photo(s) chosen": ":count foto(s) elegida(s)",
+    "Up to :count photos, :size MB each. Location and camera data are removed.": "Hasta :count fotos, de :size MB cada una. Se eliminan los datos de ubicación y de la cámara.",
+    "Photo :number of :title": "Foto :number de :title",
+    "Delete photo :number of :title": "Eliminar la foto :number de :title",
+    "This photo is too large.": "Esta foto es demasiado grande.",
+    "Choose a photo (JPEG, PNG or WebP).": "Elige una foto (JPEG, PNG o WebP).",
+    "A task can have at most :count photos.": "Una tarea puede tener como máximo :count fotos."
 }
