@@ -4,7 +4,12 @@ A small, offline-capable app for families, built from modules. The first module 
 
 Languages: English, German, French, Spanish.
 
-## Quick start
+## Use it
+
+- **Hosted:** use an instance someone runs for families (free, no setup).
+- **Self-hosted:** run your own with Docker on a server, NAS or Raspberry Pi (amd64/arm64): `deploy/docker-compose.selfhost.yml` and the [Self-hosting](handbuch/Self-hosting.md) page.
+
+## Development quick start
 
 1. Open a Codespace (Code → Codespaces → Create codespace on main).
 2. `cp .env.example .env && php artisan key:generate && php artisan migrate`
