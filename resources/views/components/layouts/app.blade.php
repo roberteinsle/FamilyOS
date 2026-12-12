@@ -80,8 +80,26 @@
         </div>
     </header>
 
+    @php($instance = app(\App\Services\Instance\InstanceService::class))
+    @if ($notice = $instance->notice())
+        <div class="border-b border-line bg-brand-soft" role="status">
+            <p class="mx-auto {{ $wide ? 'max-w-5xl' : 'max-w-2xl' }} px-4 py-2 text-sm">{{ $notice }}</p>
+        </div>
+    @endif
+
     <main class="mx-auto flex {{ $wide ? 'max-w-5xl' : 'max-w-2xl' }} flex-col gap-6 px-4 pt-6 @auth pb-28 sm:pb-16 @else pb-16 @endauth">
         {{ $slot }}
+
+        {{-- Legal pages of this instance (config or admin area); nothing when none exist. --}}
+        @if ($legalLinks = $instance->legalLinks())
+            <footer class="text-center text-xs text-muted">
+                <nav aria-label="{{ __('Legal') }}" class="flex flex-wrap justify-center gap-4">
+                    @foreach ($legalLinks as $link)
+                        <a href="{{ $link['url'] }}" class="hover:text-ink">{{ $link['label'] }}</a>
+                    @endforeach
+                </nav>
+            </footer>
+        @endif
     </main>
 
     @auth

@@ -9,9 +9,11 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\MagicLinkController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TaskController;
 use App\Http\Middleware\NoReferrer;
+use App\Services\Instance\InstanceService;
 use App\Support\AdminArea;
 use App\Support\SecureToken;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +51,11 @@ Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/llms.txt', [SeoController::class, 'llms'])->name('seo.llms');
 Route::get('/og-image', [SeoController::class, 'ogImage'])->name('seo.og-image');
+
+// Imprint, privacy policy and terms of this instance (written in the admin area or an external URL).
+Route::get('/legal/{type}', [LegalPageController::class, 'show'])
+    ->whereIn('type', InstanceService::LEGAL_TYPES)
+    ->name('legal.show');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', LogoutController::class)->name('logout');
