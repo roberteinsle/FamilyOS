@@ -198,3 +198,30 @@
         @apply rotate-180;
     }
 }
+
+@layer components {
+    /* Imprint, privacy policy, terms: Markdown from the admin area. */
+    .legal-text {
+        @apply space-y-3 text-sm leading-relaxed;
+    }
+
+    .legal-text h2 {
+        @apply pt-3 text-lg font-semibold;
+    }
+
+    .legal-text h3 {
+        @apply pt-2 font-semibold;
+    }
+
+    .legal-text ul {
+        @apply list-disc space-y-1 pl-5;
+    }
+
+    .legal-text ol {
+        @apply list-decimal space-y-1 pl-5;
+    }
+
+    .legal-text a {
+        @apply text-brand underline;
+    }
+}

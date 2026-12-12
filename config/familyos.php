@@ -45,6 +45,27 @@ return [
     'source_url' => env('SOURCE_URL'),
 
     /*
+    | This instance: who runs it and its legal pages. Every value is optional
+    | and only set through the environment, so the code never holds anything
+    | specific to one instance. Legal pages can also be written in the admin
+    | area; an external URL here takes precedence over such a page.
+    */
+    'instance' => [
+        'operator' => env('INSTANCE_OPERATOR'),
+        'contact_email' => env('INSTANCE_CONTACT_EMAIL'),
+        'imprint_url' => env('INSTANCE_IMPRINT_URL'),
+        'privacy_url' => env('INSTANCE_PRIVACY_URL'),
+        'terms_url' => env('INSTANCE_TERMS_URL'),
+        // Banner on every page, e.g. planned maintenance. Empty: no banner.
+        'notice' => env('INSTANCE_NOTICE'),
+    ],
+
+    /*
+    | Version shown to clients (GET /api/instance). The image sets GIT_SHA.
+    */
+    'version' => env('APP_VERSION', env('GIT_SHA', 'dev')),
+
+    /*
     | Magic links: lifetime in minutes (standard: at most 15).
     */
     'magic_link_ttl' => 15,
