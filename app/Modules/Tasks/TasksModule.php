@@ -5,6 +5,7 @@ namespace App\Modules\Tasks;
 use App\Http\Resources\TaskResource;
 use App\Models\Family;
 use App\Modules\Contracts\HasFamilyData;
+use App\Modules\Contracts\HasNotificationTypes;
 use App\Modules\Contracts\Module;
 use App\Services\Tasks\TaskImageService;
 use App\Services\Tasks\TaskService;
@@ -14,7 +15,7 @@ use App\Services\Tasks\TaskService;
  * App\Services\Tasks\TaskService; this class only describes the module for
  * the registry.
  */
-class TasksModule implements HasFamilyData, Module
+class TasksModule implements HasFamilyData, HasNotificationTypes, Module
 {
     public function key(): string
     {
@@ -65,5 +66,13 @@ class TasksModule implements HasFamilyData, Module
     {
         // Task rows cascade with the family row; photo files live on a disk.
         app(TaskImageService::class)->deleteAllOfFamily($family);
+    }
+
+    public function notificationTypes(): array
+    {
+        return [
+            'task_completed' => __('Someone ticked off a task you created'),
+            'task_assigned' => __('Someone assigned you a task'),
+        ];
     }
 }

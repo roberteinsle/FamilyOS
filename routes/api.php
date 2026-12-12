@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Api\DataController;
 use App\Http\Controllers\Api\FamilyController;
+use App\Http\Controllers\Api\FamilyMailController;
 use App\Http\Controllers\Api\InstanceController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\ModuleController;
+use App\Http\Controllers\Api\NotificationPreferenceController;
 use App\Http\Controllers\Api\PasskeyController;
 use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\SubtaskController;
@@ -33,6 +35,17 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::delete('/family/deletion', [DataController::class, 'cancelFamilyDeletion'])->name('api.family.deletion.destroy');
         Route::delete('/me', [DataController::class, 'destroyAccount'])->name('api.me.destroy');
     });
+
+    // The family's own SMTP account for family notifications (parents only; password never returned).
+    Route::get('/family/mail', [FamilyMailController::class, 'show'])->name('api.family.mail.show');
+    Route::middleware('throttle:family-write')->group(function () {
+        Route::put('/family/mail', [FamilyMailController::class, 'update'])->name('api.family.mail.update');
+        Route::delete('/family/mail', [FamilyMailController::class, 'destroy'])->name('api.family.mail.destroy');
+    });
+    Route::post('/family/mail/test', [FamilyMailController::class, 'test'])->middleware('throttle:mail-test')->name('api.family.mail.test');
+
+    Route::get('/me/notifications', [NotificationPreferenceController::class, 'show'])->name('api.notifications.show');
+    Route::put('/me/notifications', [NotificationPreferenceController::class, 'update'])->middleware('throttle:family-write')->name('api.notifications.update');
 
     Route::get('/members', [MemberController::class, 'index'])->name('api.members.index');
     Route::middleware('throttle:family-write')->group(function () {

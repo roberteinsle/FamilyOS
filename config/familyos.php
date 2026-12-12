@@ -79,6 +79,15 @@ return [
     ],
 
     /*
+    | Optional SMTP account per family for family notifications (never for
+    | system mail). Hosts must resolve to public addresses unless a
+    | self-hoster allows private ones (e.g. a mail server in the same LAN).
+    */
+    'family_mail' => [
+        'allow_private_hosts' => (bool) env('FAMILY_MAIL_ALLOW_PRIVATE_HOSTS', false),
+    ],
+
+    /*
     | Version shown to clients (GET /api/instance). The image sets GIT_SHA.
     */
     'version' => env('APP_VERSION', env('GIT_SHA', 'dev')),

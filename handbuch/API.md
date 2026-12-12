@@ -15,6 +15,12 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | POST | `/api/family/deletion` | Ask to delete the family (parents only, `confirmation` = family name). The family shows `deletion_requested_at` and `deletion_due_at` (30 days later). |
 | DELETE | `/api/family/deletion` | Keep the family (parents only) |
 | DELETE | `/api/me` | Delete the own account right away (`confirmation` = own email address). 422 for the last parent with an account while others still have one. |
+| GET | `/api/family/mail` | The family's mail account for family notifications (parents only) or `null`: `host`, `port`, `encryption`, `username`, `has_password`, `from_address`, `from_name`, `enabled`, `daily_limit`, `sent_today`, `last_verified_at`, `last_failure_at`. The password is never returned. |
+| PUT | `/api/family/mail` | Save it (parents only): `host`, `port` (587 or 465), `username`, `password` (required the first time, empty keeps it), `from_address`, optional `from_name`, `enabled`, `daily_limit` (1–500). Hosts in private networks are refused. |
+| DELETE | `/api/family/mail` | Remove it (parents only) |
+| POST | `/api/family/mail/test` | Send a test mail to the requesting parent (5 per hour) |
+| GET | `/api/me/notifications` | Notification types with translated `label` and the chosen `channel` (`push`, `mail`, `both`, `none`) |
+| PUT | `/api/me/notifications` | Change them: `preferences` = `{ "<type>": "<channel>" }` |
 | GET | `/api/members` | Members; `?since=<ISO 8601>` returns changes since then, including removed members (`deleted_at`) |
 | POST | `/api/members` | Add (`name`, `role`: `parent`/`child`, optional `id` as UUID for offline creation) |
 | PATCH | `/api/members/{id}` | Change `name`/`role` |

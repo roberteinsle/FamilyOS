@@ -44,6 +44,7 @@ All settings come from `.env`. Nothing instance-specific is in the code.
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | | Web Push; without them the app works without notifications |
 | `TRUST_CLOUDFLARE` | | `true` only when the server is reachable through Cloudflare alone |
 | `FAMILY_MAX_MEMBERS`, `FAMILY_MAX_OPEN_TASKS` | | Limits per family (default 12 and 500, `0` = no limit) |
+| `FAMILY_MAIL_ALLOW_PRIVATE_HOSTS` | | `true` lets families use a mail server in your private network for their notifications (off by default against SSRF) |
 | `INSTANCE_*` | | Operator, contact, external legal pages, notice banner (see [Operations](Operations)) |
 | `FAMILYOS_BIND`, `FAMILYOS_PORT` | | Where the app listens on the host (default `127.0.0.1:8080`) |
 

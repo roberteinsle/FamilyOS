@@ -10,6 +10,7 @@
 - **Family:** the family name, the names and roles of its members (including children, who may have no account of their own), invitations.
 - **Content:** tasks and everything else your family enters in the app's modules.
 - **Notifications:** if you turn on push notifications, the address of your browser's push service and its keys.
+- **Family email (optional):** if parents set up a mail account for family notifications, its server, user name and password (stored encrypted), and each member's choice of push or email.
 - **Technical data:** IP address, time and requested address in the server logs; a session cookie that keeps you signed in.
 
 We use this data only to run the app for your family (Art. 6(1)(b) GDPR) and to keep it secure (Art. 6(1)(f) GDPR). There is no tracking, no advertising, no analytics, and no cookies other than the technically necessary session cookie. Fonts and scripts are served by the app itself, not by third parties.
@@ -22,6 +23,7 @@ Parents create their children in the family and are responsible for entering the
 
 - **Hosting:** [HOSTING PROVIDER, COUNTRY] runs the server and the database.
 - **Email:** sign-in and invitation mails are sent through [MAIL PROVIDER, e.g. Amazon Web Services EMEA SARL, Amazon SES, region EU (Frankfurt)]. It receives the recipient address and the content of the mail.
+- **Family email (optional):** notifications a family chose to receive by email go through that family's own mail provider.
 - **Push notifications:** a notification goes through the push service of your browser (Apple, Google, Mozilla or Microsoft). It is encrypted end to end; the service only sees that a message is delivered.
 - **[Cloudflare, Inc.: protects the instance against attacks and sees every request, including your IP address.]**
 

@@ -64,6 +64,7 @@
                                 <a href="{{ \App\Support\AdminArea::url() }}" class="profile-item">{{ __('Admin area') }}</a>
                             @endif
                             <a href="{{ route('account.passkeys') }}" class="profile-item">{{ __('Passkeys') }}</a>
+                            <a href="{{ route('account.notifications') }}" class="profile-item">{{ __('Notifications') }}</a>
                             <a href="{{ route('account.data') }}" class="profile-item">{{ __('Your data') }}</a>
                             <form method="POST" action="{{ route('logout') }}" data-logout class="border-t border-line">
                                 @csrf

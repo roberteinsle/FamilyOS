@@ -9,6 +9,7 @@ use App\Models\Member;
 use App\Models\User;
 use App\Services\Family\FamilyService;
 use App\Services\Family\InvitationService;
+use App\Services\Mail\FamilyMailService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -49,6 +50,7 @@ class FamilyController extends Controller
             'me' => $me,
             'family' => $me->family,
             'members' => $me->family->members()->with('invitations')->orderBy('name')->get(),
+            'mailSettings' => $me->isParent() ? app(FamilyMailService::class)->settingsFor($user) : null,
         ]);
     }
 
