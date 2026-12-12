@@ -13,6 +13,9 @@ FamilyOS follows the shared deployment standard: GitHub Actions builds the image
 | `ADMIN_PATH` | Path of the admin area, default `verwaltung`. `/admin` redirects there. |
 | `REGISTRATION_OPEN` | `true`: anyone can create an account. `false`: only `ADMIN_EMAIL` and invited people. |
 | `SOURCE_URL` | Optional `https://` link to the source code, shown on the landing page (AGPL-3.0). Empty: no link. |
+| `INSTANCE_OPERATOR`, `INSTANCE_CONTACT_EMAIL` | Optional: who runs this instance. Shown to apps through `GET /api/instance`. |
+| `INSTANCE_IMPRINT_URL`, `INSTANCE_PRIVACY_URL`, `INSTANCE_TERMS_URL` | Optional `https://` links to legal pages hosted elsewhere. They win over pages written in the admin area. |
+| `INSTANCE_NOTICE` | Optional banner text on every page, e.g. planned maintenance. Empty: no banner. |
 | `TRUST_CLOUDFLARE` | `true` only when the server is reachable through Cloudflare alone (uses `CF-Connecting-IP`). |
 | `DB_*` | PostgreSQL resource in Coolify. |
 | `MAIL_*` | SMTP for sign-in and invitation mails. |
@@ -26,6 +29,17 @@ The admin area (`/verwaltung`, or `ADMIN_PATH`) should additionally sit behind C
 Photos that families attach to tasks are stored on the private disk `task-images` (`storage/app/private/task-images/{family}/{task}/{photo}.webp`), never under `public/`. The app only serves them to signed-in members of the same family (`Cache-Control: private`). Keep `storage/` on a persistent volume (the Coolify compose file mounts `app-storage`) and include it in backups.
 
 Limits live in `config/familyos.php` (`task_images`): 10 photos per task, 10 MB per upload, longest side 2048 px. PHP's upload limits in the image (`PHP_UPLOAD_MAX_FILE_SIZE=25M`, `PHP_POST_MAX_SIZE=30M`) are above that. Every photo is decoded and saved again as WebP, which drops EXIF/GPS data; the image needs the PHP extensions `gd` (with WebP) and `exif`.
+
+## Legal pages
+
+An instance that other families use needs an imprint, a privacy policy and terms of use (in the EU at least). FamilyOS keeps them out of the repository: the operator writes them in the admin area under **Legal pages**, one page per type and language. A new page starts from a template with `[PLACEHOLDERS]` (English and German in `resources/legal/`; other languages start from English). Replace every placeholder and delete what does not apply. The templates are a starting point, not legal advice.
+
+- Pages are Markdown; HTML is escaped.
+- Visitors get their language, else English, else any language that exists.
+- `/legal/imprint`, `/legal/privacy` and `/legal/terms` show them. The footer of every page and every mail links the pages that exist; without any, nothing is shown.
+- Pages hosted elsewhere: set `INSTANCE_IMPRINT_URL` etc. instead; `/legal/<type>` then redirects there.
+
+Write the legal pages before you set `REGISTRATION_OPEN=true`.
 
 ## Landing page and search engines
 

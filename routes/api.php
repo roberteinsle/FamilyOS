@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\FamilyController;
+use App\Http\Controllers\Api\InstanceController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\ModuleController;
@@ -10,6 +11,9 @@ use App\Http\Controllers\Api\SubtaskController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TaskImageController;
 use Illuminate\Support\Facades\Route;
+
+// Public: what a client needs to know about this instance before sign-in.
+Route::get('/instance', InstanceController::class)->middleware('throttle:api')->name('api.instance');
 
 // JSON API for the PWA (session cookie via Sanctum) and later native apps (tokens).
 Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
