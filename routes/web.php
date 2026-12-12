@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\ConfirmIdentityController;
+use App\Http\Controllers\Account\PasskeyController;
 use App\Http\Controllers\Account\PasskeyPromptController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
@@ -70,6 +71,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:invite')
         ->name('family.members.invite');
 
+    Route::get('/account/passkeys', [PasskeyController::class, 'index'])->name('account.passkeys');
     Route::get('/account/passkey', [PasskeyPromptController::class, 'show'])->name('account.passkey-prompt');
     Route::post('/account/passkey/dismiss', [PasskeyPromptController::class, 'dismiss'])->name('account.passkey-prompt.dismiss');
 
