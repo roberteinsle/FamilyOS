@@ -24,12 +24,12 @@ it('creates a task with a client UUID and assigns it', function () {
     $this->actingAs($erika)->postJson('/api/tasks', [
         'id' => $id,
         'title' => '  Empty the dishwasher ',
-        'assignee_id' => $max->member->id,
+        'assignee_ids' => [$max->member->id],
         'due_on' => '2026-12-05',
     ])->assertCreated()
         ->assertJsonPath('data.id', $id)
         ->assertJsonPath('data.title', 'Empty the dishwasher')
-        ->assertJsonPath('data.assignee_id', $max->member->id)
+        ->assertJsonPath('data.assignee_ids', [$max->member->id])
         ->assertJsonPath('data.created_by_id', $erika->member->id)
         ->assertJsonPath('data.due_on', '2026-12-05');
 
@@ -72,8 +72,9 @@ it('only assigns tasks to members of the own family', function () {
     $erika = parentUser();
     $stranger = Member::factory()->create();
 
-    $this->actingAs($erika)->postJson('/api/tasks', ['title' => 'Mow the lawn', 'assignee_id' => $stranger->id])
-        ->assertUnprocessable()->assertJsonValidationErrors('assignee_id');
+    $this->actingAs($erika)->postJson('/api/tasks', ['title' => 'Mow the lawn', 'assignee_ids' => [$erika->member->id, $stranger->id]])
+        ->assertUnprocessable()->assertJsonValidationErrors('assignee_ids');
+    expect(Task::count())->toBe(0);
 });
 
 it('lists only the own family\'s tasks', function () {
@@ -149,10 +150,10 @@ it('lets the creator and parents change or delete a task, but not other children
     $this->actingAs($moritz)->patchJson("/api/tasks/{$task->id}", ['title' => 'Hacked'])->assertForbidden();
     $this->actingAs($moritz)->deleteJson("/api/tasks/{$task->id}")->assertForbidden();
 
-    $this->actingAs($max)->patchJson("/api/tasks/{$task->id}", ['title' => 'Tidy my room', 'assignee_id' => null])
+    $this->actingAs($max)->patchJson("/api/tasks/{$task->id}", ['title' => 'Tidy my room', 'assignee_ids' => []])
         ->assertOk()->assertJsonPath('data.title', 'Tidy my room');
-    $this->actingAs($erika)->patchJson("/api/tasks/{$task->id}", ['assignee_id' => $moritz->member->id])
-        ->assertOk()->assertJsonPath('data.assignee_id', $moritz->member->id);
+    $this->actingAs($erika)->patchJson("/api/tasks/{$task->id}", ['assignee_ids' => [$moritz->member->id]])
+        ->assertOk()->assertJsonPath('data.assignee_ids', [$moritz->member->id]);
 
     $this->actingAs($erika)->deleteJson("/api/tasks/{$task->id}")->assertNoContent();
     expect(Task::withTrashed()->find($task->id)->trashed())->toBeTrue();

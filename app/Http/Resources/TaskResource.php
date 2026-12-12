@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Member;
 use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -19,7 +20,10 @@ class TaskResource extends JsonResource
             'title' => $this->title,
             'notes' => $this->notes,
             'due_on' => $this->due_on?->toDateString(),
-            'assignee_id' => $this->assignee_id,
+            // Empty: for everyone.
+            'assignee_ids' => $this->assignees->map(fn (Member $member) => $member->id)->values(),
+            'pinned_at' => $this->pinned_at?->toIso8601String(),
+            'subtasks' => SubtaskResource::collection($this->subtasks),
             'created_by_id' => $this->created_by_id,
             'completed_at' => $this->completed_at?->toIso8601String(),
             'completed_by_id' => $this->completed_by_id,

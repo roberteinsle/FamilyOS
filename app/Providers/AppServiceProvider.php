@@ -39,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
 
         Route::pattern('member', self::UUID_PATTERN);
         Route::pattern('task', self::UUID_PATTERN);
+        Route::pattern('subtask', self::UUID_PATTERN);
 
         $this->configureRateLimits();
     }

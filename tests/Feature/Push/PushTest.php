@@ -136,6 +136,29 @@ it('does not push when the creator ticks off their own task or has no account', 
     expect($push->sent)->toBe([]);
 });
 
+it('pushes to newly assigned members with an account, in their language', function () {
+    $push = fakePush();
+    $erika = parentUser();
+    $max = User::factory()->create(['locale' => 'fr']);
+    $maxMember = Member::factory()->child()->withUser($max)->create(['family_id' => $erika->member->family_id, 'name' => 'Max']);
+    $baby = Member::factory()->child()->create(['family_id' => $erika->member->family_id]);
+    $this->actingAs($max)->postJson('/api/push-subscriptions', subscriptionPayload())->assertNoContent();
+    $this->actingAs($erika)->postJson('/api/push-subscriptions', subscriptionPayload('https://web.push.apple.com/erika'))->assertNoContent();
+
+    $this->actingAs($erika)->postJson('/api/tasks', [
+        'title' => 'Ranger la chambre',
+        'assignee_ids' => [$erika->member->id, $maxMember->id, $baby->id],
+    ])->assertCreated();
+
+    expect($push->sent)->toHaveCount(1);
+    /** @var PushMessage $message */
+    $message = $push->sent[0]['message'];
+    expect($push->sent[0]['endpoints'])->toBe(['https://fcm.googleapis.com/fcm/send/abc123'])
+        ->and($message->title)->toBe('Erika t’a confié une tâche')
+        ->and($message->body)->toBe('Ranger la chambre')
+        ->and($message->url)->toBe('/tasks');
+});
+
 it('never pushes to devices of other accounts', function () {
     $push = fakePush();
     $erika = parentUser();

@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\PushSubscriptionController;
+use App\Http\Controllers\Api\SubtaskController;
 use App\Http\Controllers\Api\TaskController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,12 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('api.tasks.destroy');
         Route::put('/tasks/{task}/done', [TaskController::class, 'complete'])->name('api.tasks.complete');
         Route::delete('/tasks/{task}/done', [TaskController::class, 'reopen'])->name('api.tasks.reopen');
+
+        Route::post('/tasks/{task}/subtasks', [SubtaskController::class, 'store'])->name('api.subtasks.store');
+        Route::patch('/tasks/{task}/subtasks/{subtask}', [SubtaskController::class, 'update'])->name('api.subtasks.update');
+        Route::delete('/tasks/{task}/subtasks/{subtask}', [SubtaskController::class, 'destroy'])->name('api.subtasks.destroy');
+        Route::put('/tasks/{task}/subtasks/{subtask}/done', [SubtaskController::class, 'complete'])->name('api.subtasks.complete');
+        Route::delete('/tasks/{task}/subtasks/{subtask}/done', [SubtaskController::class, 'reopen'])->name('api.subtasks.reopen');
     });
 
     Route::middleware('throttle:push-subscription')->group(function () {
