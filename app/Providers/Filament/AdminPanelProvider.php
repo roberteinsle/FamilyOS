@@ -35,7 +35,7 @@ class AdminPanelProvider extends PanelProvider
             // No Filament login (it would use passwords): guests go to the app's /login.
             // Admins additionally need a passkey (RequirePasskey).
             ->colors([
-                'primary' => Color::Indigo,
+                'primary' => Color::hex('#4a2343'),
             ])
             // Initials as inline SVG: no request to ui-avatars.com (CSP, privacy).
             ->defaultAvatarProvider(InitialsAvatarProvider::class)

@@ -2,7 +2,7 @@
 // offline. Pages in OFFLINE_PAGES: network first, the last copy as fallback. Built assets and
 // icons: cache first (file names carry a hash). The API is never cached;
 // offline changes wait in IndexedDB (resources/js/offline-queue.js).
-const VERSION = 'v3';
+const VERSION = 'v4';
 // Signed-in pages kept for offline use (home and the module pages).
 const OFFLINE_PAGES = ['/', '/tasks'];
 const PAGES = `pages-${VERSION}`;

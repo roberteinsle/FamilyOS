@@ -10,7 +10,7 @@
         <meta name="robots" content="noindex, nofollow">
     @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#4338ca">
+    <meta name="theme-color" content="#4a2343">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
