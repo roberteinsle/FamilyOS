@@ -22,3 +22,16 @@ document.querySelectorAll('form[data-logout]').forEach((form) => {
         form.submit();
     });
 });
+
+// Profile menu: close on a click outside or on Escape (it is a plain <details>).
+document.querySelectorAll('details[data-profile-menu]').forEach((menu) => {
+    document.addEventListener('click', (event) => {
+        if (menu.open && !menu.contains(event.target)) menu.open = false;
+    });
+    menu.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu.open) {
+            menu.open = false;
+            menu.querySelector('summary')?.focus();
+        }
+    });
+});

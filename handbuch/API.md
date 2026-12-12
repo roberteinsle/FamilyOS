@@ -5,6 +5,7 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/me` | Signed-in account, its member and family |
+| GET | `/api/passkeys` | The signed-in account's passkeys (`id`, `name`, `created_at`, `last_used_at`; never the credential) |
 | GET | `/api/modules` | Active modules in navigation order: `key`, translated `label`, `web_path`, `api_prefix` |
 | GET | `/api/family` | Family |
 | POST | `/api/family` | Create a family (`family_name`, `name`) |
