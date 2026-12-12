@@ -302,8 +302,12 @@ class SeoSettings
     private function stored(): array
     {
         if ($this->stored === null) {
-            $value = Cache::rememberForever(self::CACHE_KEY, fn () => Setting::query()->find(self::KEY)?->value ?? []);
-            $this->stored = is_array($value) ? $value : [];
+            $value = Cache::rememberForever(self::CACHE_KEY, function (): array {
+                $setting = Setting::query()->find(self::KEY);
+
+                return $setting === null ? [] : $setting->value;
+            });
+            $this->stored = (array) $value;
         }
 
         return $this->stored;
