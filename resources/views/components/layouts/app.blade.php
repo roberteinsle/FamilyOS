@@ -28,12 +28,11 @@
 <body class="min-h-dvh">
     @auth
         @php
-            // Navigation built from the module registry (App\Modules\ModuleRegistry): home, the active modules, family.
+            // Navigation built from the module registry (App\Modules\ModuleRegistry): home and the active modules. Family lives in the profile menu.
             $nav = [['route' => 'home', 'label' => __('Home'), 'icon' => 'components.icons.home', 'active' => request()->routeIs('home')]];
             foreach ($modules ?? [] as $module) {
                 $nav[] = ['route' => $module->routeName(), 'label' => $module->label(), 'icon' => $module->icon(), 'active' => request()->routeIs($module->routeName())];
             }
-            $nav[] = ['route' => 'family.show', 'label' => __('Family'), 'icon' => 'components.icons.family', 'active' => request()->routeIs('family.*')];
         @endphp
     @endauth
     <header class="border-b border-line bg-surface">
