@@ -151,5 +151,15 @@
     "Got an invitation? Sign in with the email address it was sent to.": "Vous avez reçu une invitation ? Connectez-vous avec l’adresse e-mail à laquelle elle a été envoyée.",
     "Language": "Langue",
     "The admin area needs a passkey.": "L'espace d'administration nécessite une clé d’accès.",
-    "Admin area": "Administration"
+    "Admin area": "Administration",
+    "Profile menu": "Menu du profil",
+    "Passkeys": "Clés d’accès",
+    "Sign in with your fingerprint, face or device PIN. Add a passkey on every device you use.": "Connecte-toi avec ton empreinte, ton visage ou le code de ton appareil. Ajoute une clé d’accès sur chaque appareil que tu utilises.",
+    "Your passkeys": "Tes clés d’accès",
+    "No passkey yet.": "Pas encore de clé d’accès.",
+    "added :date": "ajoutée le :date",
+    "last used :date": "utilisée le :date",
+    "never used": "jamais utilisée",
+    "Add passkey": "Ajouter une clé d’accès",
+    "Setting up a passkey needs JavaScript.": "La configuration d’une clé d’accès nécessite JavaScript."
 }
