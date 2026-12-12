@@ -3,31 +3,36 @@
 namespace App\Models;
 
 use Database\Factories\TaskFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
- * A task of a family. family_id, created_by_id and the completion fields are
- * internal and only set by TaskService (forceFill).
+ * A task of a family. family_id, created_by_id, pinned_at and the completion
+ * fields are internal and only set by TaskService (forceFill). No assignees
+ * means "for everyone".
  *
  * @property string $id
  * @property string $family_id
  * @property string $title
  * @property string|null $notes
- * @property string|null $assignee_id
  * @property string|null $created_by_id
  * @property Carbon|null $due_on
+ * @property Carbon|null $pinned_at
  * @property Carbon|null $completed_at
  * @property string|null $completed_by_id
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
  * @property-read Family $family
- * @property-read Member|null $assignee
+ * @property-read Collection<int, Member> $assignees
+ * @property-read Collection<int, Subtask> $subtasks
  * @property-read Member|null $creator
  * @property-read Member|null $completer
  */
@@ -43,6 +48,7 @@ class Task extends Model
         return [
             'due_on' => 'date',
             'completed_at' => 'datetime',
+            'pinned_at' => 'datetime',
         ];
     }
 
@@ -59,12 +65,25 @@ class Task extends Model
         return $this->belongsTo(Family::class);
     }
 
-    /**
-     * @return BelongsTo<Member, $this>
-     */
-    public function assignee(): BelongsTo
+    public function isPinned(): bool
     {
-        return $this->belongsTo(Member::class, 'assignee_id')->withTrashed();
+        return $this->pinned_at !== null;
+    }
+
+    /**
+     * @return BelongsToMany<Member, $this>
+     */
+    public function assignees(): BelongsToMany
+    {
+        return $this->belongsToMany(Member::class, 'task_assignees')->withTimestamps()->withTrashed()->orderBy('name');
+    }
+
+    /**
+     * @return HasMany<Subtask, $this>
+     */
+    public function subtasks(): HasMany
+    {
+        return $this->hasMany(Subtask::class)->orderBy('position')->orderBy('created_at');
     }
 
     /**

@@ -2,13 +2,16 @@
 
 namespace App\Services\Tasks;
 
+use App\Events\TaskAssigned;
 use App\Events\TaskCompleted;
 use App\Models\Member;
+use App\Models\Subtask;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\Family\FamilyService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -17,9 +20,14 @@ use Illuminate\Validation\ValidationException;
  * any task off or reopens it; changing or deleting a task is up to its
  * creator and the parents. All writes are idempotent, so an offline client
  * can safely replay its queue.
+ *
+ * @phpstan-type TaskInput array{title?: string, notes?: string|null, due_on?: string|null, assignee_ids?: list<string>|null, pinned?: bool, subtasks?: list<array{id?: string|null, title: string}>, id?: string|null}
  */
 class TaskService
 {
+    /** Subtasks a single task can hold. */
+    public const MAX_SUBTASKS = 50;
+
     public function __construct(private FamilyService $families) {}
 
     /**
@@ -35,7 +43,7 @@ class TaskService
     }
 
     /**
-     * @param  array{title: string, notes?: string|null, due_on?: string|null, assignee_id?: string|null, id?: string|null}  $data
+     * @param  TaskInput  $data
      */
     public function create(User $actor, array $data): Task
     {
@@ -53,28 +61,41 @@ class TaskService
             }
         }
 
+        $assignees = $this->assignees($me, $data['assignee_ids'] ?? []);
+
         $task = new Task([
-            'title' => $data['title'],
+            'title' => $data['title'] ?? '',
             'notes' => $data['notes'] ?? null,
             'due_on' => $data['due_on'] ?? null,
         ]);
         $task->forceFill([
             'family_id' => $me->family_id,
             'created_by_id' => $me->id,
-            'assignee_id' => $this->assignee($me, $data['assignee_id'] ?? null)?->id,
+            'pinned_at' => ! empty($data['pinned']) ? now() : null,
         ]);
 
         if (! empty($data['id'])) {
             $task->forceFill(['id' => $data['id']]);
         }
 
-        $task->save();
+        DB::transaction(function () use ($task, $assignees, $data) {
+            $task->save();
+            $task->assignees()->sync($assignees->modelKeys());
+
+            foreach (array_slice($data['subtasks'] ?? [], 0, self::MAX_SUBTASKS) as $subtask) {
+                $this->addSubtask($task, $subtask);
+            }
+        });
+
+        $this->announce($task, $me, $assignees);
 
         return $task;
     }
 
     /**
-     * @param  array{title?: string, notes?: string|null, due_on?: string|null, assignee_id?: string|null}  $data
+     * Changes only the fields sent. assignee_ids replaces the whole list.
+     *
+     * @param  TaskInput  $data
      */
     public function update(User $actor, Task $task, array $data): Task
     {
@@ -82,13 +103,39 @@ class TaskService
 
         $task->fill(array_intersect_key($data, array_flip(['title', 'notes', 'due_on'])));
 
-        if (array_key_exists('assignee_id', $data)) {
-            $task->forceFill(['assignee_id' => $this->assignee($me, $data['assignee_id'])?->id]);
+        if (array_key_exists('pinned', $data) && $data['pinned'] !== $task->isPinned()) {
+            $task->forceFill(['pinned_at' => $data['pinned'] ? now() : null]);
         }
 
-        $task->save();
+        $added = new Collection;
+
+        DB::transaction(function () use ($task, $data, $me, &$added) {
+            if (array_key_exists('assignee_ids', $data)) {
+                $assignees = $this->assignees($me, $data['assignee_ids'] ?? []);
+                $changes = $task->assignees()->sync($assignees->modelKeys());
+                $added = $assignees->only($changes['attached']);
+
+                if ($changes['attached'] !== [] || $changes['detached'] !== []) {
+                    // Offline clients sync by updated_at.
+                    $task->updated_at = now();
+                }
+            }
+
+            $task->save();
+        });
+
+        $task->unsetRelation('assignees');
+        $this->announce($task, $me, $added);
 
         return $task;
+    }
+
+    /**
+     * Pins a task to the top of the list or unpins it. Same rights as a change.
+     */
+    public function pin(User $actor, Task $task, bool $pinned): Task
+    {
+        return $this->update($actor, $task, ['pinned' => $pinned]);
     }
 
     public function delete(User $actor, Task $task): void
@@ -133,7 +180,10 @@ class TaskService
         return $task;
     }
 
-    private function mayChange(User $actor, Task $task): Member
+    /**
+     * Same rule as changing a task: creator or a parent. Used by SubtaskService too.
+     */
+    public function mayChange(User $actor, Task $task): Member
     {
         $me = $this->sameFamily($actor, $task);
 
@@ -144,7 +194,10 @@ class TaskService
         return $me;
     }
 
-    private function sameFamily(User $actor, Task $task): Member
+    /**
+     * The actor's member, if the task belongs to their family (404 otherwise).
+     */
+    public function sameFamily(User $actor, Task $task): Member
     {
         $me = $this->families->memberOf($actor);
 
@@ -156,18 +209,76 @@ class TaskService
         return $me;
     }
 
-    private function assignee(Member $me, ?string $memberId): ?Member
+    /**
+     * Adds a subtask at the end of the list. Idempotent for a replayed client UUID.
+     *
+     * @param  array{id?: string|null, title: string}  $data
+     */
+    public function addSubtask(Task $task, array $data): Subtask
     {
-        if ($memberId === null || $memberId === '') {
-            return null;
+        if (! empty($data['id'])) {
+            $existing = Subtask::withTrashed()->whereKey($data['id'])->first();
+            if ($existing !== null) {
+                if ($existing->task_id === $task->id) {
+                    return $existing;
+                }
+
+                throw ValidationException::withMessages(['id' => __('This ID is already taken.')]);
+            }
         }
 
-        $member = Member::query()->whereKey($memberId)->where('family_id', $me->family_id)->first();
-
-        if ($member === null) {
-            throw ValidationException::withMessages(['assignee_id' => __('Choose a member of your family.')]);
+        if ($task->subtasks()->count() >= self::MAX_SUBTASKS) {
+            throw ValidationException::withMessages(['title' => __('A task can have at most :count subtasks.', ['count' => self::MAX_SUBTASKS])]);
         }
 
-        return $member;
+        $subtask = new Subtask(['title' => $data['title']]);
+        $subtask->forceFill([
+            'task_id' => $task->id,
+            'position' => (int) $task->subtasks()->withTrashed()->max('position') + 1,
+        ]);
+
+        if (! empty($data['id'])) {
+            $subtask->forceFill(['id' => $data['id']]);
+        }
+
+        $subtask->save();
+        $task->touch();
+
+        return $subtask;
+    }
+
+    /**
+     * @param  list<string>|null  $memberIds
+     * @return Collection<int, Member>
+     */
+    private function assignees(Member $me, ?array $memberIds): Collection
+    {
+        $ids = array_values(array_unique(array_filter($memberIds ?? [], fn ($id) => $id !== '')));
+
+        if ($ids === []) {
+            return new Collection;
+        }
+
+        $members = Member::query()->whereKey($ids)->where('family_id', $me->family_id)->get();
+
+        if ($members->count() !== count($ids)) {
+            throw ValidationException::withMessages(['assignee_ids' => __('Choose a member of your family.')]);
+        }
+
+        return $members;
+    }
+
+    /**
+     * Tells newly assigned members about the task (push), except the one who assigned it.
+     *
+     * @param  Collection<int, Member>  $members
+     */
+    private function announce(Task $task, Member $by, Collection $members): void
+    {
+        $others = $members->reject(fn (Member $member) => $member->is($by))->values();
+
+        if ($others->isNotEmpty()) {
+            TaskAssigned::dispatch($task, $by, $others);
+        }
     }
 }

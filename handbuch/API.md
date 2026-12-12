@@ -16,15 +16,22 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | DELETE | `/api/members/{id}` | Remove (soft delete) |
 | POST | `/api/members/{id}/invitation` | Invite an `email` into the member |
 | GET | `/api/tasks` | Tasks; `?since=<ISO 8601>` returns changes since then, including deleted tasks (`deleted_at`) |
-| POST | `/api/tasks` | Create (`title`, optional `notes`, `due_on` as `YYYY-MM-DD`, `assignee_id`, `id` as UUID for offline creation). Sending the same `id` again returns the existing task (200) instead of a duplicate. |
-| PATCH | `/api/tasks/{id}` | Change `title`, `notes`, `due_on`, `assignee_id` (creator or parent) |
+| POST | `/api/tasks` | Create (`title`, optional `notes`, `due_on` as `YYYY-MM-DD`, `assignee_ids` (list of member UUIDs, empty = for everyone), `pinned` (bool), `subtasks` (list of `{id?, title}`, up to 50), `id` as UUID for offline creation). Sending the same `id` again returns the existing task (200) instead of a duplicate. The older `assignee_id` (one member) is still accepted. |
+| PATCH | `/api/tasks/{id}` | Change `title`, `notes`, `due_on`, `assignee_ids` (replaces the whole list), `pinned` (creator or parent). Fields not sent stay as they are. |
 | DELETE | `/api/tasks/{id}` | Delete (soft delete; creator or parent) |
 | PUT | `/api/tasks/{id}/done` | Tick off (any family member). Ticking off a done task changes nothing. |
 | DELETE | `/api/tasks/{id}/done` | Reopen (any family member) |
+| POST | `/api/tasks/{id}/subtasks` | Add a subtask (`title`, optional `id` as UUID; creator or parent). Same `id` again returns the existing subtask (200). |
+| PATCH | `/api/tasks/{id}/subtasks/{subtask}` | Rename (`title`; creator or parent) |
+| DELETE | `/api/tasks/{id}/subtasks/{subtask}` | Delete (soft delete; creator or parent) |
+| PUT | `/api/tasks/{id}/subtasks/{subtask}/done` | Tick off (any family member; idempotent) |
+| DELETE | `/api/tasks/{id}/subtasks/{subtask}/done` | Reopen (any family member) |
 | POST | `/api/push-subscriptions` | Save the browser's push subscription (`endpoint`, `keys.p256dh`, `keys.auth`, optional `content_encoding`). Only endpoints of known push services. |
 | DELETE | `/api/push-subscriptions` | Remove it (`endpoint`) |
 
 ## Offline sync
+
+A task in the answer carries `assignee_ids`, `pinned_at` and its `subtasks` (each with `id`, `title`, `position`, `completed_at`, `completed_by_id`). A change to its assignees or subtasks also updates the task's `updated_at`, so `?since=` returns the whole task again.
 
 Records use UUIDs chosen by the server or the client, `updated_at` and soft deletes. A client stores `meta.server_time` from the last sync and asks for `?since=` that value next time. Members and tasks of other families answer 404.
 
