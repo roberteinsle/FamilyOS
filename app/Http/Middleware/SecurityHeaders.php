@@ -8,6 +8,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
 {
+    /** Public paths search engines and AI crawlers may index; every other response gets X-Robots-Tag: noindex. */
+    public const INDEXABLE_PATHS = ['/', 'robots.txt', 'sitemap.xml', 'llms.txt'];
+
     public function handle(Request $request, Closure $next): Response
     {
         /** @var Response $response */
@@ -36,6 +39,11 @@ class SecurityHeaders
         // Token pages set "no-referrer" themselves (NoReferrer) and keep it.
         if (! $headers->has('Referrer-Policy')) {
             $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        }
+
+        // App, sign-in, API and admin stay out of search engines, also for non-HTML responses.
+        if (! in_array($request->path(), self::INDEXABLE_PATHS, true)) {
+            $headers->set('X-Robots-Tag', 'noindex, nofollow');
         }
 
         // Behind Cloudflare/Traefik the request may arrive as plain HTTP; APP_URL tells the truth.

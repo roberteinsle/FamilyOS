@@ -16,6 +16,12 @@ interface Module
     /** Translated label for the navigation. */
     public function label(): string;
 
+    /**
+     * Translated one or two sentences for the public landing page: what the
+     * module does for a family. Keep them in lang/de|fr|es.json in sync.
+     */
+    public function description(): string;
+
     /** Blade view with the module's icon (an inline SVG, fixed markup). */
     public function icon(): string;
 

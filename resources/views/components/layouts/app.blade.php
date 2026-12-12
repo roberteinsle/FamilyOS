@@ -1,10 +1,14 @@
-@props(['title' => null])
+@props(['title' => null, 'description' => null, 'indexable' => false, 'wide' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="robots" content="noindex, nofollow">
+    @if ($indexable)
+        @if ($description)<meta name="description" content="{{ $description }}">@endif
+    @else
+        <meta name="robots" content="noindex, nofollow">
+    @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#4338ca">
     <link rel="manifest" href="/manifest.webmanifest">
@@ -18,6 +22,7 @@
         @endif
     @endauth
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
+    {{ $head ?? '' }}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-dvh">
@@ -32,8 +37,8 @@
         @endphp
     @endauth
     <header class="border-b border-line bg-surface">
-        <div class="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 py-3">
-            <a href="{{ auth()->check() ? route('home') : route('login') }}" class="flex items-center gap-2 font-semibold text-brand">
+        <div class="mx-auto flex {{ $wide ? 'max-w-5xl' : 'max-w-2xl' }} items-center justify-between gap-4 px-4 py-3">
+            <a href="{{ route('home') }}" class="flex items-center gap-2 font-semibold text-brand">
                 <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3.5 21 11"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 12.5h2v2h-2zM12.5 12.5h2v2h-2zM9.5 15.5h2v2h-2zM12.5 15.5h2v2h-2z"/></svg>
                 {{ config('app.name') }}
             </a>
@@ -48,10 +53,15 @@
                     <button type="submit" class="text-sm text-muted hover:text-ink">{{ __('Sign out') }}</button>
                 </form>
             @endauth
+            @guest
+                @unless (request()->routeIs('login'))
+                    <a href="{{ route('login') }}" class="btn-link">{{ __('Sign in') }}</a>
+                @endunless
+            @endguest
         </div>
     </header>
 
-    <main class="mx-auto flex max-w-2xl flex-col gap-6 px-4 pt-6 @auth pb-28 sm:pb-16 @else pb-16 @endauth">
+    <main class="mx-auto flex {{ $wide ? 'max-w-5xl' : 'max-w-2xl' }} flex-col gap-6 px-4 pt-6 @auth pb-28 sm:pb-16 @else pb-16 @endauth">
         {{ $slot }}
     </main>
 

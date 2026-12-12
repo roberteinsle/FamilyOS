@@ -23,6 +23,11 @@ function fakeModule(): Module
             return 'Fake module';
         }
 
+        public function description(): string
+        {
+            return 'Does fake things for the Mustermann family.';
+        }
+
         public function icon(): string
         {
             return 'modules.tasks.icon';

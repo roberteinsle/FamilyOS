@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\MagicLinkController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TaskController;
 use App\Http\Middleware\NoReferrer;
 use App\Support\SecureToken;
@@ -38,8 +39,15 @@ Route::middleware([NoReferrer::class])->group(function () {
         ->name('invitation.send');
 });
 
+// Guests see the public landing page, signed-in users their dashboard.
+Route::get('/', HomeController::class)->name('home');
+
+// For search engines and AI crawlers (only the landing page is indexable).
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/llms.txt', [SeoController::class, 'llms'])->name('seo.llms');
+
 Route::middleware('auth')->group(function () {
-    Route::get('/', HomeController::class)->name('home');
     Route::post('/logout', LogoutController::class)->name('logout');
 
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
