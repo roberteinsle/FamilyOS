@@ -117,3 +117,30 @@
         @apply text-muted line-through;
     }
 }
+
+@layer components {
+    /* Profile menu top right (Jakob's law: account at the top right). */
+    .profile-menu {
+        @apply relative;
+    }
+
+    .profile-menu > summary {
+        @apply list-none;
+    }
+
+    .profile-menu > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .profile-button {
+        @apply flex size-9 cursor-pointer items-center justify-center rounded-full bg-brand text-sm font-semibold text-white select-none hover:bg-brand-strong focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none;
+    }
+
+    .profile-panel {
+        @apply absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-surface shadow-lg;
+    }
+
+    .profile-item {
+        @apply block px-4 py-3 text-sm text-ink hover:bg-canvas focus-visible:bg-canvas focus-visible:outline-none;
+    }
+}
