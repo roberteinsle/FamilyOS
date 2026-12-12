@@ -25,10 +25,13 @@ The admin area (`/verwaltung`, or `ADMIN_PATH`) should additionally sit behind C
 
 Guests on `/` see the public landing page; signed-in people get the home page of the app. The landing page exists in every UI language (`/` in English, `/?lang=de|fr|es` for the others) with canonical and `hreflang` links, Open Graph tags and JSON-LD (`SoftwareApplication`).
 
-- `/robots.txt` allows the landing page and keeps crawlers out of the admin area, `/admin`, `/api/`, `/tasks`, `/family`, `/account`, `/invite/` and `/login/…`, and points to the sitemap.
-- `/sitemap.xml` lists the landing page in every language.
+- `/robots.txt` allows the landing page and keeps crawlers out of the admin area, `/admin`, `/api/`, `/account`, `/family`, `/invite/`, `/login/…` and the page of every active module (e.g. `/tasks`), and points to the sitemap.
+- `/sitemap.xml` lists the landing page in every indexed language.
 - `/llms.txt` is a short English summary for AI crawlers.
+- `/og-image` serves the preview image uploaded in the admin area (404 when there is none; the landing page then uses the app icon).
 - Every other response carries `X-Robots-Tag: noindex, nofollow`, so the app, sign-in, API and admin never end up in a search index.
+
+All of this works without any setup. Admins can adjust it in the admin area, see [SEO settings](SEO).
 
 All URLs come from `APP_URL`. Submit `https://<your domain>/sitemap.xml` in Google Search Console if you want the instance to be found.
 

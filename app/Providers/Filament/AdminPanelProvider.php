@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\AvatarProviders\InitialsAvatarProvider;
 use App\Http\Middleware\RequirePasskey;
 use App\Modules\ModuleRegistry;
 use App\Support\AdminArea;
@@ -9,10 +10,12 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -33,6 +36,16 @@ class AdminPanelProvider extends PanelProvider
             // Admins additionally need a passkey (RequirePasskey).
             ->colors([
                 'primary' => Color::Indigo,
+            ])
+            // Initials as inline SVG: no request to ui-avatars.com (CSP, privacy).
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
+            ->navigationItems([
+                // Right below the dashboard (sort -2): back to the family app.
+                NavigationItem::make('back-to-app')
+                    ->label(fn (): string => __('Back to the app'))
+                    ->url(fn (): string => route('home'))
+                    ->icon(Heroicon::OutlinedArrowUturnLeft)
+                    ->sort(-1),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             // Modules bring their own resources through the registry.
