@@ -84,7 +84,7 @@
                 <meta property="og:locale:alternate" content="{{ LandingPage::ogLocale($code) }}">
             @endif
         @endforeach
-        <meta name="twitter:card" content="{{ $seo->hasCustomOgImage() ? 'summary_large_image' : 'summary' }}">
+        <meta name="twitter:card" content="summary_large_image">
         <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
     </x-slot:head>
 

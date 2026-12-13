@@ -102,10 +102,13 @@ class SeoSettings
         return $this->ogImagePath() !== null;
     }
 
-    /** Absolute URL of the Open Graph image: the upload, or the app icon. */
+    /** Default Open Graph image (1280×640), built by scripts/build-social-preview.sh. */
+    public const DEFAULT_OG_IMAGE = '/images/social-preview.png';
+
+    /** Absolute URL of the Open Graph image: the upload, or the social preview. */
     public function ogImageUrl(): string
     {
-        return $this->hasCustomOgImage() ? route('seo.og-image') : url('/icons/icon-512.png');
+        return $this->hasCustomOgImage() ? route('seo.og-image') : url(self::DEFAULT_OG_IMAGE);
     }
 
     /** Languages whose landing page is in the sitemap, the hreflang links and indexable. */
