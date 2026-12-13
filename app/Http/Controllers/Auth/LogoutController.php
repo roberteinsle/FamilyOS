@@ -15,6 +15,7 @@ class LogoutController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        // Signed out: back to the public landing page.
+        return redirect()->route('home');
     }
 }

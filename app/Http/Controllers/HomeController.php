@@ -8,6 +8,7 @@ use App\Modules\PlannedModules;
 use App\Support\LandingPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 /**
@@ -16,18 +17,21 @@ use Illuminate\View\View;
  */
 class HomeController extends Controller
 {
-    public function __invoke(Request $request, ModuleRegistry $modules): View|RedirectResponse
+    /** Header on the guest page: the service worker drops its offline copies of signed-in pages. */
+    public const SIGNED_OUT_HEADER = 'X-Signed-Out';
+
+    public function __invoke(Request $request, ModuleRegistry $modules): Response|View|RedirectResponse
     {
         /** @var User|null $user */
         $user = $request->user();
 
         if ($user === null) {
-            return view('landing', [
+            return response()->view('landing', [
                 'activeModules' => $modules->active(),
                 'upcoming' => PlannedModules::upcoming($modules),
                 'registrationOpen' => (bool) config('familyos.registration_open'),
                 'sourceUrl' => LandingPage::sourceUrl(),
-            ]);
+            ])->header(self::SIGNED_OUT_HEADER, '1');
         }
 
         $member = $user->member()->with('family')->first();
