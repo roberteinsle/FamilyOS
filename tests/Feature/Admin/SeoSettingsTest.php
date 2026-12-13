@@ -165,3 +165,57 @@ it('escapes titles on the landing page', function () {
 
     $this->get('/en')->assertOk()->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;', false);
 });
+
+it('adds the site verification meta tags to every landing page', function () {
+    saveSeo(['verification' => [
+        'google' => 'example-google_Code123',
+        'bing' => '<meta name="msvalidate.01" content="EXAMPLE0123456789ABCDEF" />',
+    ]]);
+
+    foreach (['/en', '/de', '/fr', '/es'] as $path) {
+        $this->get($path)->assertOk()
+            ->assertSee('<meta name="google-site-verification" content="example-google_Code123">', false)
+            ->assertSee('<meta name="msvalidate.01" content="EXAMPLE0123456789ABCDEF">', false);
+    }
+
+    // Only the bare code is stored, also when the whole tag was pasted.
+    expect(app(SeoSettings::class)->formState()['verification'])
+        ->toBe(['google' => 'example-google_Code123', 'bing' => 'EXAMPLE0123456789ABCDEF']);
+});
+
+it('leaves the verification tags out until a code is set', function () {
+    saveSeo(['verification' => ['google' => '', 'bing' => null]]);
+
+    $this->get('/en')->assertOk()
+        ->assertDontSee('google-site-verification', false)
+        ->assertDontSee('msvalidate.01', false);
+});
+
+it('rejects verification codes that are not plain tokens', function (string $input) {
+    expect(fn () => saveSeo(['verification' => ['bing' => $input]]))->toThrow(ValidationException::class);
+
+    $this->get('/en')->assertOk()->assertDontSee('msvalidate.01', false);
+})->with([
+    '"><script>alert(1)</script>',
+    'abc def',
+    'abc"onload="x',
+    '<meta name="msvalidate.01" content="a&quot;b">',
+    // A Google tag pasted into the Bing field.
+    '<meta name="google-site-verification" content="example123">',
+]);
+
+it('validates verification codes in the admin form', function () {
+    $this->actingAs(seoAdmin())->withSession([AdminArea::PASSKEY_VERIFIED => true]);
+
+    Livewire::test(SeoSettingsPage::class)
+        ->fillForm(['verification' => ['google' => 'not valid!'], 'indexed_locales' => ['en']])
+        ->call('save')
+        ->assertHasFormErrors(['verification.google']);
+
+    Livewire::test(SeoSettingsPage::class)
+        ->fillForm(['verification' => ['bing' => '<meta name="msvalidate.01" content="EXAMPLE0123456789ABCDEF" />'], 'indexed_locales' => ['en']])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(app(SeoSettings::class)->verification('bing'))->toBe('EXAMPLE0123456789ABCDEF');
+});

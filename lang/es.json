@@ -388,5 +388,11 @@
     "Upstream service (CDN, protection)": "Servicio intermedio (CDN, protección)",
     "VAT ID": "NIF-IVA",
     "We take part in consumer arbitration proceedings": "Participamos en procedimientos de arbitraje de consumo",
-    "Added to the start or the end of the page when it is generated, in every language as written here: at the start before the first heading, at the end of the imprint after the required details, in the privacy policy at the very end. Markdown: headings with ##, lists, links, **bold**. Visible after \"Save\" and \"Regenerate …\".": "Se añade al principio o al final de la página al generarla, en todos los idiomas tal como está aquí: al principio antes del primer título, al final del aviso legal después de los datos obligatorios, en la política de privacidad al final del todo. Markdown: títulos con ##, listas, enlaces, **negrita**. Visible tras «Guardar» y «Volver a generar …»."
+    "Added to the start or the end of the page when it is generated, in every language as written here: at the start before the first heading, at the end of the imprint after the required details, in the privacy policy at the very end. Markdown: headings with ##, lists, links, **bold**. Visible after \"Save\" and \"Regenerate …\".": "Se añade al principio o al final de la página al generarla, en todos los idiomas tal como está aquí: al principio antes del primer título, al final del aviso legal después de los datos obligatorios, en la política de privacidad al final del todo. Markdown: títulos con ##, listas, enlaces, **negrita**. Visible tras «Guardar» y «Volver a generar …».",
+    "Site verification": "Verificación del sitio",
+    "Proves to search engine tools that you run this site. The meta tag is added to the landing page in every language.": "Demuestra a las herramientas de los buscadores que administras este sitio. La etiqueta meta se añade a la página de inicio en todos los idiomas.",
+    "Google Search Console": "Google Search Console",
+    "Bing Webmaster Tools": "Bing Webmaster Tools",
+    "Paste the code from content=\"…\" or the whole meta tag (:name).": "Pega el código de content=\"…\" o la etiqueta meta completa (:name).",
+    "Enter the code from the meta tag (letters, digits, - and _) or the whole tag.": "Introduce el código de la etiqueta meta (letras, dígitos, - y _) o la etiqueta completa."
 }

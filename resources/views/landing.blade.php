@@ -85,6 +85,10 @@
             @endif
         @endforeach
         <meta name="twitter:card" content="summary_large_image">
+        {{-- Site verification (Google, Bing): codes are checked against [A-Za-z0-9_-] when saved and read. --}}
+        @foreach ($seo->verificationTags() as $name => $code)
+            <meta name="{{ $name }}" content="{{ $code }}">
+        @endforeach
         <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
     </x-slot:head>
 
