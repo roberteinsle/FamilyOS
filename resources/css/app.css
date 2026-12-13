@@ -146,6 +146,60 @@
 }
 
 @layer components {
+    /* Task page: add button next to the title, form sheet, avatars, folded done list. */
+    .btn-add {
+        @apply inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-sm transition hover:bg-brand-strong focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none;
+    }
+
+    /* Without JavaScript the form shows inline (open dialog); with it, as a modal sheet. */
+    .sheet {
+        @apply w-full max-w-lg rounded-2xl border border-line bg-surface p-5 text-ink shadow-sm sm:p-6;
+    }
+
+    .sheet:not(:modal) {
+        position: static;
+        margin: 0;
+        max-width: none;
+    }
+
+    .sheet:modal {
+        @apply mx-auto mt-auto mb-0 max-h-[90dvh] overflow-y-auto rounded-b-none pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl sm:my-auto sm:rounded-b-2xl;
+    }
+
+    .sheet::backdrop {
+        background: rgb(42 20 39 / 0.45);
+    }
+
+    .avatar-stack {
+        @apply inline-flex items-center -space-x-1.5;
+    }
+
+    .avatar-sm {
+        @apply size-6 text-[0.7rem] ring-2 ring-surface;
+    }
+
+    .avatar-me {
+        @apply bg-brand text-white;
+    }
+
+    .avatar-everyone {
+        @apply bg-brand-soft text-brand-strong;
+    }
+
+    .fold > summary {
+        @apply list-none;
+    }
+
+    .fold > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .fold[open] .fold-icon {
+        @apply rotate-180;
+    }
+}
+
+@layer components {
     /* Imprint, privacy policy, terms: Markdown from the admin area. */
     .legal-text {
         @apply space-y-3 text-sm leading-relaxed;
