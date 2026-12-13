@@ -112,7 +112,7 @@ If other families use your instance, you usually need an imprint, a privacy poli
 
 ## Backups
 
-Back up the database and the `app-storage` volume, at least daily, and keep copies off the machine.
+Back up the database and the `app-storage` volume (it holds the task photos), at least daily, and keep copies off the machine.
 
 ```
 # Database dump (compressed)
