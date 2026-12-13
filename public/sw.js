@@ -2,7 +2,7 @@
 // offline. Pages in OFFLINE_PAGES: network first, the last copy as fallback. Built assets and
 // icons: cache first (build files carry a hash, icons a ?v= from App\Support\Brand). The API is never cached;
 // offline changes wait in IndexedDB (resources/js/offline-queue.js).
-const VERSION = 'v5';
+const VERSION = 'v7';
 // Signed-in pages kept for offline use (home and the module pages).
 const OFFLINE_PAGES = ['/', '/tasks'];
 const PAGES = `pages-${VERSION}`;
@@ -60,11 +60,16 @@ async function offlinePage(request) {
     const cache = await caches.open(PAGES);
     try {
         const response = await fetch(request);
-        if (response.ok && !response.redirected && keep) {
+        if (response.headers.get('X-Signed-Out')) {
+            // The guest landing page (HomeController::SIGNED_OUT_HEADER): nobody is signed in on
+            // this device any more, so no signed-in page may be served from the cache.
+            await caches.delete(PAGES);
+        } else if (response.ok && !response.redirected && keep) {
             await cache.put(path, response.clone());
-        } else if (response.redirected) {
-            // Signed out or no family: forget the old page.
-            await cache.delete(path);
+        } else if (response.redirected || response.type === 'opaqueredirect') {
+            // Signed out (guests on / go to the landing page in their language) or no family:
+            // a redirect cannot carry a readable header here, so forget all signed-in copies.
+            await caches.delete(PAGES);
         }
         return response;
     } catch (error) {

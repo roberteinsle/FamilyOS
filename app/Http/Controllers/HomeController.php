@@ -16,6 +16,9 @@ use Illuminate\View\View;
  */
 class HomeController extends Controller
 {
+    /** Header on guest responses (this redirect, the landing page): the service worker drops its offline copies of signed-in pages. */
+    public const SIGNED_OUT_HEADER = 'X-Signed-Out';
+
     public function __invoke(Request $request, ModuleRegistry $modules): View|RedirectResponse
     {
         /** @var User|null $user */
@@ -28,7 +31,8 @@ class HomeController extends Controller
 
             return redirect()
                 ->to(LandingPage::url(app()->getLocale()), $permanent ? 301 : 302)
-                ->header('Vary', 'Accept-Language, Cookie');
+                ->header('Vary', 'Accept-Language, Cookie')
+                ->header(self::SIGNED_OUT_HEADER, '1');
         }
 
         $member = $user->member()->with('family')->first();

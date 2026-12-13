@@ -52,7 +52,7 @@ FamilyOS is an installable web app (PWA):
 - **Install:** iPhone/iPad: Safari → Share → "Add to Home Screen". Android/Chrome: menu → "Install app".
 - The service worker (`public/sw.js`) keeps the last loaded home page, the task page and the app's files on the device. Without a network they open from there.
 - Ticking tasks and subtasks off, reopening, creating (with all fields), pinning and deleting work offline. Photos picked offline wait on the device and are uploaded once it is online; photos already on the server are only shown online. The change shows immediately and waits in a queue on the device (IndexedDB). As soon as the device is online again, the queue is sent in order and the list reloads with the server's state.
-- The API is never cached. Signing out deletes the stored list and the queue.
+- The API is never cached. Signing out deletes the stored list and the queue and opens the public start page; once that page has loaded, no signed-in page is served from the offline copy any more.
 - Without JavaScript the page still works with plain forms (online only).
 
 Conflicts are simple: ticking off is first come, first served; the last change to a title, the assignees or the pin wins; a change to a task someone deleted meanwhile is dropped.
