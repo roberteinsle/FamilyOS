@@ -110,7 +110,7 @@ The admin area checks sign-in, admin rights and a passkey itself. For an instanc
 
 ## Legal pages
 
-If other families use your instance, you usually need an imprint, a privacy policy and terms of use. Write them in the admin area under **Legal pages**; templates with placeholders help. See [Operations](Operations#legal-pages).
+If other families use your instance, you usually need an imprint, a privacy policy and terms of use. Fill in your details once in the admin area under **Legal** and generate the pages in every language. See [Operations](Operations#legal-pages).
 
 ## Backups
 

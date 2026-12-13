@@ -72,7 +72,7 @@ class SetupCheck
                 'label' => __('Imprint and privacy policy exist'),
                 'ok' => isset($legal['imprint'], $legal['privacy']),
                 'required' => (bool) config('familyos.registration_open'),
-                'hint' => __('Needed before other families sign up. Write them under Legal pages.'),
+                'hint' => __('Needed before other families sign up. Fill in your details under Legal and generate the pages.'),
             ],
         ];
     }
