@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Http\Responses\AdminLogoutResponse;
 use App\Http\Responses\PasskeyConfirmationResponse;
 use App\Http\Responses\PasskeyLoginResponse;
 use App\Services\Push\PushSender;
 use App\Services\Push\WebPushSender;
+use Filament\Auth\Http\Responses\Contracts\LogoutResponse as FilamentLogoutResponseContract;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -25,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
         // Passkey package: finish sign-ins and redirect within the app.
         $this->app->singleton(PasskeyLoginResponseContract::class, PasskeyLoginResponse::class);
         $this->app->singleton(PasskeyConfirmationResponseContract::class, PasskeyConfirmationResponse::class);
+        // Admin area: signing out ends on the landing page, not on the sign-in page.
+        $this->app->singleton(FilamentLogoutResponseContract::class, AdminLogoutResponse::class);
 
         $this->app->bind(PushSender::class, WebPushSender::class);
     }
