@@ -222,3 +222,17 @@ function parentUser2(): User
 
     return $user;
 }
+
+it('exports mail settings without credentials and the notification preferences', function () {
+    $erika = parentUser();
+    $this->actingAs($erika)->putJson('/api/family/mail', mailSettings())->assertOk();
+    $this->actingAs($erika)->putJson('/api/me/notifications', ['preferences' => ['task_completed' => 'both']])->assertOk();
+
+    $export = $this->actingAs($erika)->getJson('/api/family/export')->assertOk();
+
+    $export->assertJsonPath('mail_settings.host', 'smtp.example.com')
+        ->assertJsonMissingPath('mail_settings.password')
+        ->assertJsonMissingPath('mail_settings.username')
+        ->assertJsonPath('notification_preferences.0.member_id', $erika->member->id)
+        ->assertJsonPath('notification_preferences.0.channel', 'both');
+});
