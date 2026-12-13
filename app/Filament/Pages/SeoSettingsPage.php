@@ -28,7 +28,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * SEO of the public landing page: meta title and description per language,
  * Open Graph image, which languages are indexed (sitemap), additional
- * robots.txt rules and an own llms.txt. Admins only. All logic lives in
+ * robots.txt rules, an own llms.txt and site verification tags for search
+ * engines. Admins only. All logic lives in
  * SeoSettings; empty fields fall back to the defaults from the code.
  *
  * @property-read Schema $form
@@ -148,6 +149,25 @@ class SeoSettingsPage extends Page
                                 },
                             ]),
                     ]),
+
+                Section::make(__('Site verification'))
+                    ->description(__('Proves to search engine tools that you run this site. The meta tag is added to the landing page in every language.'))
+                    ->columns(2)
+                    ->schema(collect([
+                        'google' => [__('Google Search Console'), 'abcDEF123_ghi-456'],
+                        'bing' => [__('Bing Webmaster Tools'), '0123456789ABCDEF0123456789ABCDEF'],
+                    ])->map(fn (array $field, string $service) => TextInput::make("verification.{$service}")
+                        ->label($field[0])
+                        ->placeholder($field[1])
+                        ->helperText(__('Paste the code from content="…" or the whole meta tag (:name).', ['name' => SeoSettings::VERIFICATION_SERVICES[$service]]))
+                        ->maxLength(500)
+                        ->rules([
+                            fn () => function (string $attribute, mixed $value, \Closure $fail) use ($service): void {
+                                if (SeoSettings::normalizeVerification($service, $value) === null) {
+                                    $fail(__('Enter the code from the meta tag (letters, digits, - and _) or the whole tag.'));
+                                }
+                            },
+                        ]))->values()->all()),
 
                 Section::make('llms.txt')
                     ->description(__('Summary of the app for AI assistants. Empty: generated from the active modules.'))

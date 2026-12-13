@@ -44,6 +44,22 @@ class SeoSettings
 
     public const LLMS_MAX = 20000;
 
+    /**
+     * Search engines whose site verification meta tag the landing page carries:
+     * key in the settings => meta name.
+     *
+     * @var array<string, string>
+     */
+    public const VERIFICATION_SERVICES = [
+        'google' => 'google-site-verification',
+        'bing' => 'msvalidate.01',
+    ];
+
+    public const VERIFICATION_MAX = 100;
+
+    /** Verification codes are plain tokens: nothing else ever reaches the HTML. */
+    private const VERIFICATION_PATTERN = '/^[A-Za-z0-9_-]{1,'.self::VERIFICATION_MAX.'}$/';
+
     /** robots.txt directives allowed in the additional rules. */
     private const ROBOTS_DIRECTIVES = ['user-agent', 'allow', 'disallow', 'crawl-delay', 'sitemap'];
 
@@ -233,9 +249,64 @@ class SeoSettings
     }
 
     /**
+     * Turns what the admin entered into the bare verification code: either the
+     * code itself or the whole <meta> tag the search engine shows (then its
+     * content is taken). Returns '' for empty input and null when the input is
+     * not a valid code or is a tag of another search engine.
+     */
+    public static function normalizeVerification(string $service, mixed $input): ?string
+    {
+        if ($input === null || (is_string($input) && trim($input) === '')) {
+            return '';
+        }
+        if (! is_string($input) || ! isset(self::VERIFICATION_SERVICES[$service])) {
+            return null;
+        }
+
+        $value = trim($input);
+        if (str_contains($value, '<') || preg_match('/\bcontent\s*=/i', $value)) {
+            if (preg_match('/\bname\s*=\s*["\']?([^"\'\s>]+)/i', $value, $name)
+                && strtolower($name[1]) !== self::VERIFICATION_SERVICES[$service]) {
+                return null;
+            }
+            if (! preg_match('/\bcontent\s*=\s*["\']?([^"\'\s>]*)/i', $value, $content)) {
+                return null;
+            }
+            $value = $content[1];
+        }
+
+        return preg_match(self::VERIFICATION_PATTERN, $value) === 1 ? $value : null;
+    }
+
+    /** Stored verification code of a search engine (key of VERIFICATION_SERVICES). */
+    public function verification(string $service): ?string
+    {
+        $value = $this->stored()['verification'][$service] ?? null;
+
+        return is_string($value) && preg_match(self::VERIFICATION_PATTERN, $value) === 1 ? $value : null;
+    }
+
+    /**
+     * Meta tags for the landing page's <head>: meta name => code, only the ones set.
+     *
+     * @return array<string, string>
+     */
+    public function verificationTags(): array
+    {
+        $tags = [];
+        foreach (self::VERIFICATION_SERVICES as $service => $name) {
+            if (($code = $this->verification($service)) !== null) {
+                $tags[$name] = $code;
+            }
+        }
+
+        return $tags;
+    }
+
+    /**
      * Saves the settings. Empty fields go back to the default.
      *
-     * @param  array<string, mixed>  $data  titles, descriptions (locale => text), og_image, indexed_locales, robots_extra, llms
+     * @param  array<string, mixed>  $data  titles, descriptions (locale => text), og_image, indexed_locales, robots_extra, llms, verification (service => code or meta tag)
      *
      * @throws ValidationException
      */
@@ -253,7 +324,14 @@ class SeoSettings
             'indexed_locales.*' => ['string', 'in:'.implode(',', $locales)],
             'robots_extra' => ['nullable', 'string', 'max:'.self::ROBOTS_MAX],
             'llms' => ['nullable', 'string', 'max:'.self::LLMS_MAX],
+            'verification' => ['nullable', 'array'],
+            'verification.*' => ['nullable', 'string', 'max:500'],
         ])->after(function ($validator) use ($data) {
+            foreach (array_keys(self::VERIFICATION_SERVICES) as $service) {
+                if (self::normalizeVerification($service, $data['verification'][$service] ?? null) === null) {
+                    $validator->errors()->add('verification.'.$service, __('Enter the code from the meta tag (letters, digits, - and _) or the whole tag.'));
+                }
+            }
             if (($error = $this->robotsRulesError(is_string($data['robots_extra'] ?? null) ? $data['robots_extra'] : null)) !== null) {
                 $validator->errors()->add('robots_extra', $error);
             }
@@ -270,6 +348,13 @@ class SeoSettings
             'indexed_locales' => array_values(array_intersect($locales, $validated['indexed_locales'] ?? [])),
             'robots_extra' => $this->clean($validated['robots_extra'] ?? null),
             'llms' => $this->clean($validated['llms'] ?? null),
+            'verification' => array_filter(
+                array_map(
+                    fn (string $service) => self::normalizeVerification($service, $validated['verification'][$service] ?? null),
+                    array_combine(array_keys(self::VERIFICATION_SERVICES), array_keys(self::VERIFICATION_SERVICES)),
+                ),
+                fn (?string $code) => $code !== null && $code !== '',
+            ),
         ];
 
         // A replaced or removed image is deleted, so the disk keeps one at most.
@@ -305,6 +390,10 @@ class SeoSettings
             'indexed_locales' => $this->indexedLocales(),
             'robots_extra' => $this->robotsExtra(),
             'llms' => $this->customLlms() !== null ? trim((string) $this->customLlms()) : null,
+            'verification' => array_map(
+                fn (string $service) => $this->verification($service),
+                array_combine(array_keys(self::VERIFICATION_SERVICES), array_keys(self::VERIFICATION_SERVICES)),
+            ),
         ];
     }
 

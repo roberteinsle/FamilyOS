@@ -388,5 +388,11 @@
     "Upstream service (CDN, protection)": "Vorgeschalteter Dienst (CDN, Schutz)",
     "VAT ID": "USt-IdNr.",
     "We take part in consumer arbitration proceedings": "Wir nehmen an Verbraucher-Schlichtungsverfahren teil",
-    "Added to the start or the end of the page when it is generated, in every language as written here: at the start before the first heading, at the end of the imprint after the required details, in the privacy policy at the very end. Markdown: headings with ##, lists, links, **bold**. Visible after \"Save\" and \"Regenerate …\".": "Wird beim Erzeugen an den Anfang bzw. ans Ende der Seite gesetzt, in jeder Sprache so, wie es hier steht: am Anfang vor die erste Überschrift, am Ende im Impressum nach den Pflichtangaben, in der Datenschutzerklärung ganz am Schluss. Markdown: Überschriften mit ##, Listen, Links, **fett**. Sichtbar nach „Speichern“ und „… neu erzeugen“."
+    "Added to the start or the end of the page when it is generated, in every language as written here: at the start before the first heading, at the end of the imprint after the required details, in the privacy policy at the very end. Markdown: headings with ##, lists, links, **bold**. Visible after \"Save\" and \"Regenerate …\".": "Wird beim Erzeugen an den Anfang bzw. ans Ende der Seite gesetzt, in jeder Sprache so, wie es hier steht: am Anfang vor die erste Überschrift, am Ende im Impressum nach den Pflichtangaben, in der Datenschutzerklärung ganz am Schluss. Markdown: Überschriften mit ##, Listen, Links, **fett**. Sichtbar nach „Speichern“ und „… neu erzeugen“.",
+    "Site verification": "Website-Bestätigung",
+    "Proves to search engine tools that you run this site. The meta tag is added to the landing page in every language.": "Weist den Werkzeugen der Suchmaschinen nach, dass du diese Website betreibst. Der Meta-Tag landet auf der Startseite in jeder Sprache.",
+    "Google Search Console": "Google Search Console",
+    "Bing Webmaster Tools": "Bing Webmaster Tools",
+    "Paste the code from content=\"…\" or the whole meta tag (:name).": "Füge den Code aus content=\"…\" oder den ganzen Meta-Tag ein (:name).",
+    "Enter the code from the meta tag (letters, digits, - and _) or the whole tag.": "Gib den Code aus dem Meta-Tag (Buchstaben, Ziffern, - und _) oder den ganzen Tag ein."
 }

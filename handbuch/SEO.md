@@ -43,6 +43,15 @@ Allowed are comments (`#`) and the directives `User-agent`, `Allow`, `Disallow`,
 
 `/llms.txt` is a Markdown summary for AI assistants ([llmstxt.org](https://llmstxt.org)). By default it is generated in English from the active and planned modules. Enter your own text to replace it; empty the field to go back to the generated version.
 
+## Site verification
+
+Search engine tools such as [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters) ask you to prove that you run the site. Choose the "HTML tag" or "meta tag" method there and copy what it shows into the matching field:
+
+- **Google Search Console** → `<meta name="google-site-verification" content="…">`
+- **Bing Webmaster Tools** → `<meta name="msvalidate.01" content="…">`
+
+You can paste either the code from `content="…"` or the whole tag; only the code is stored. Codes may contain letters, digits, `-` and `_` only, and a tag of the other search engine is rejected. After saving, the tag is in the `<head>` of the landing page in every language (`/en`, `/de`, `/fr`, `/es`); `/` redirects there, so you can verify the bare domain. Then confirm in the search engine tool. Empty the field to remove the tag again (only after the search engine no longer needs it, or the verification is lost).
+
 ## For developers
 
 - Settings live in the `settings` table under the key `seo` and are read and written only through `App\Services\Seo\SeoSettings` (cached, validated, defaults included).
