@@ -4,34 +4,35 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Modules\ModuleRegistry;
-use App\Modules\PlannedModules;
 use App\Support\LandingPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 /**
- * Home page. Guests get the public landing page; signed-in users a small
- * dashboard built from the widgets of the active modules.
+ * Home page "/". Signed-in users get a small dashboard built from the widgets
+ * of the active modules; guests are sent to the landing page in their
+ * language (LandingController), which makes "/" the hreflang x-default.
  */
 class HomeController extends Controller
 {
-    /** Header on the guest page: the service worker drops its offline copies of signed-in pages. */
+    /** Header on guest responses (this redirect, the landing page): the service worker drops its offline copies of signed-in pages. */
     public const SIGNED_OUT_HEADER = 'X-Signed-Out';
 
-    public function __invoke(Request $request, ModuleRegistry $modules): Response|View|RedirectResponse
+    public function __invoke(Request $request, ModuleRegistry $modules): View|RedirectResponse
     {
         /** @var User|null $user */
         $user = $request->user();
 
         if ($user === null) {
-            return response()->view('landing', [
-                'activeModules' => $modules->active(),
-                'upcoming' => PlannedModules::upcoming($modules),
-                'registrationOpen' => (bool) config('familyos.registration_open'),
-                'sourceUrl' => LandingPage::sourceUrl(),
-            ])->header(self::SIGNED_OUT_HEADER, '1');
+            // Old links (?lang=de) moved for good; otherwise SetLocale picked the
+            // language (last choice, then browser), so the target depends on the visitor.
+            $permanent = LandingPage::isLocale($request->query('lang'));
+
+            return redirect()
+                ->to(LandingPage::url(app()->getLocale()), $permanent ? 301 : 302)
+                ->header('Vary', 'Accept-Language, Cookie')
+                ->header(self::SIGNED_OUT_HEADER, '1');
         }
 
         $member = $user->member()->with('family')->first();

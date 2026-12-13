@@ -305,7 +305,7 @@ class LegalSettingsPage extends Page
             $updated = $pages?->max('updated_at');
             $status[] = [
                 'label' => $instance->legalLabel($type),
-                'url' => route('legal.show', $type),
+                'url' => route('legal.show', ['locale' => app()->getLocale(), 'type' => $type]),
                 'locales' => $pages ? $pages->pluck('locale')->map(fn ($locale) => (string) $locale)->sort()->values()->all() : [],
                 'updated_at' => $updated instanceof CarbonInterface ? $updated->timezone('Europe/Berlin')->isoFormat('LLL') : null,
             ];

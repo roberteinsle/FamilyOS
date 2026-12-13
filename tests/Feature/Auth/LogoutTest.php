@@ -11,7 +11,8 @@ it('ends on the landing page after signing out in the app', function () {
         ->assertRedirect(route('home'));
 
     $this->assertGuest();
-    $this->get('/')->assertOk()->assertViewIs('landing');
+    $this->get('/')->assertRedirect(url('/en'))->assertHeader(HomeController::SIGNED_OUT_HEADER, '1');
+    $this->get('/en')->assertOk()->assertViewIs('landing');
 });
 
 it('ends on the landing page after signing out in the admin area', function () {
@@ -31,7 +32,7 @@ it('ends on the landing page after signing out in the admin area', function () {
 });
 
 it('tells the service worker on the landing page that nobody is signed in', function () {
-    $this->get('/')
+    $this->get('/de')
         ->assertOk()
         ->assertHeader(HomeController::SIGNED_OUT_HEADER, '1')
         ->assertSee('name="familyos-signed-out"', false);

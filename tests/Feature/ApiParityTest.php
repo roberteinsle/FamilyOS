@@ -55,7 +55,9 @@ const PAGE_ONLY_ROUTES = [
     'seo.robots',   // public files for crawlers, no user flow
     'seo.sitemap',
     'seo.llms',
+    'landing',      // public landing page per language
     'legal.show',   // public text; GET /api/instance lists the URLs
+    'legal.redirect', // old link without a language
     'seo.og-image',
 ];
 

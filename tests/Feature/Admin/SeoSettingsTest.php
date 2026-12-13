@@ -41,13 +41,13 @@ it('keeps the SEO page for admins only', function () {
 });
 
 it('uses the defaults from the code when nothing is set', function () {
-    $html = (string) $this->get('/?lang=de')->assertOk()->getContent();
+    $html = (string) $this->get('/de')->assertOk()->getContent();
 
     expect($html)
         ->toContain('<title>Der Open-Source-Familienplaner · '.config('app.name').'</title>')
         ->toContain('property="og:image" content="'.url(SeoSettings::DEFAULT_OG_IMAGE).'"');
 
-    $this->get('/sitemap.xml')->assertOk()->assertSee('<loc>'.url('/').'?lang=fr</loc>', false);
+    $this->get('/sitemap.xml')->assertOk()->assertSee('<loc>'.url('/fr').'</loc>', false);
 });
 
 it('saves titles and descriptions per language for the landing page', function () {
@@ -64,13 +64,13 @@ it('saves titles and descriptions per language for the landing page', function (
 
     auth()->logout();
 
-    $this->get('/?lang=de')->assertOk()
+    $this->get('/de')->assertOk()
         ->assertSee('<title>Familien-App für Erika Mustermann</title>', false)
         ->assertSee('<meta name="description" content="Aufgaben teilen und abhaken.">', false)
         ->assertSee('property="og:title" content="Familien-App für Erika Mustermann"', false);
 
     // Other languages keep the default.
-    $this->get('/?lang=fr')->assertOk()->assertDontSee('Erika Mustermann');
+    $this->get('/fr')->assertOk()->assertDontSee('Erika Mustermann');
 });
 
 it('drops a language from the sitemap and hreflang and marks it noindex', function () {
@@ -78,10 +78,10 @@ it('drops a language from the sitemap and hreflang and marks it noindex', functi
 
     $xml = (string) $this->get('/sitemap.xml')->assertOk()->getContent();
     $doc = simplexml_load_string($xml);
-    expect($doc->url)->toHaveCount(2)->and($xml)->not->toContain('?lang=fr');
+    expect($doc->url)->toHaveCount(2)->and($xml)->not->toContain(url('/fr'));
 
-    $this->get('/')->assertOk()->assertDontSee('rel="alternate" hreflang="fr"', false)->assertSee('rel="alternate" hreflang="de"', false);
-    $this->get('/?lang=fr')->assertOk()->assertSee('<meta name="robots" content="noindex, nofollow">', false)
+    $this->get('/en')->assertOk()->assertDontSee('rel="alternate" hreflang="fr"', false)->assertSee('rel="alternate" hreflang="de"', false);
+    $this->get('/fr')->assertOk()->assertSee('<meta name="robots" content="noindex, nofollow">', false)
         ->assertDontSee('rel="canonical"', false);
 });
 
@@ -139,7 +139,7 @@ it('serves the uploaded Open Graph image and uses it on the landing page', funct
 
     saveSeo(['og_image' => $path]);
 
-    $this->get('/')->assertOk()
+    $this->get('/en')->assertOk()
         ->assertSee('property="og:image" content="'.route('seo.og-image').'"', false)
         ->assertSee('content="summary_large_image"', false);
     $this->get('/og-image')->assertOk()->assertHeader('Content-Type', 'image/png');
@@ -148,7 +148,7 @@ it('serves the uploaded Open Graph image and uses it on the landing page', funct
     saveSeo(['og_image' => null]);
     Storage::disk(SeoSettings::OG_DISK)->assertMissing($path);
     $this->get('/og-image')->assertNotFound();
-    $this->get('/')->assertSee('property="og:image" content="'.url(SeoSettings::DEFAULT_OG_IMAGE).'"', false);
+    $this->get('/en')->assertSee('property="og:image" content="'.url(SeoSettings::DEFAULT_OG_IMAGE).'"', false);
 });
 
 it('only accepts image paths it stored itself', function (string $path) {
@@ -163,5 +163,5 @@ it('limits the length of titles and descriptions', function () {
 it('escapes titles on the landing page', function () {
     saveSeo(['titles' => ['en' => '<script>alert(1)</script>']]);
 
-    $this->get('/')->assertOk()->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;', false);
+    $this->get('/en')->assertOk()->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;', false);
 });

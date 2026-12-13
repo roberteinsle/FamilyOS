@@ -6,8 +6,8 @@
 @foreach ($urls as $code => $href)
         <xhtml:link rel="alternate" hreflang="{{ $code }}" href="{{ $href }}"/>
 @endforeach
-@if (in_array($defaultUrl, $urls, true))
-        <xhtml:link rel="alternate" hreflang="x-default" href="{{ $defaultUrl }}"/>
+@if ($xDefault)
+        <xhtml:link rel="alternate" hreflang="x-default" href="{{ $xDefault }}"/>
 @endif
     </url>
 @endforeach

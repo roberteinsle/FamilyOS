@@ -19,6 +19,8 @@ The Open Graph image appears when someone shares the landing page in a messenger
 
 ## Sitemap
 
+The landing page has one URL per language: `/en`, `/de`, `/fr`, `/es`. `/` sends each visitor to their language and is announced as `hreflang="x-default"` while English is indexed.
+
 Choose which language versions of the landing page search engines may index. A language that is turned off:
 
 - disappears from `sitemap.xml`, from the `hreflang` links and from the links in the generated `llms.txt`,

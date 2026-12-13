@@ -2,13 +2,18 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\LandingPage;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
 {
-    /** Public paths search engines and AI crawlers may index; every other response gets X-Robots-Tag: noindex. */
+    /**
+     * Public paths search engines and AI crawlers may index, next to the landing
+     * page in each language (/en, /de …, see LandingPage); every other response
+     * gets X-Robots-Tag: noindex. "/" only redirects guests to their language.
+     */
     public const INDEXABLE_PATHS = ['/', 'robots.txt', 'sitemap.xml', 'llms.txt'];
 
     public function handle(Request $request, Closure $next): Response
@@ -44,7 +49,7 @@ class SecurityHeaders
         }
 
         // App, sign-in, API and admin stay out of search engines, also for non-HTML responses.
-        if (! in_array($request->path(), self::INDEXABLE_PATHS, true)) {
+        if (! in_array($request->path(), self::INDEXABLE_PATHS, true) && ! LandingPage::isLocale($request->path())) {
             $headers->set('X-Robots-Tag', 'noindex, nofollow');
         }
 

@@ -17,15 +17,16 @@ it('links the legal pages written in the admin area in the footer', function () 
     legalPage('privacy');
 
     $this->get('/login')
-        ->assertSee(route('legal.show', 'imprint'))
-        ->assertSee(route('legal.show', 'privacy'))
-        ->assertDontSee(route('legal.show', 'terms'));
+        ->assertSee(url('/en/legal/imprint'))
+        ->assertSee(url('/en/legal/privacy'))
+        ->assertDontSee('/legal/terms');
 });
 
 it('prefers an external URL from the config', function () {
     config(['familyos.instance.imprint_url' => 'https://example.com/imprint']);
 
     $this->get('/login')->assertSee('https://example.com/imprint');
+    $this->get('/de/legal/imprint')->assertRedirect('https://example.com/imprint');
     $this->get('/legal/imprint')->assertRedirect('https://example.com/imprint');
 });
 
@@ -33,29 +34,48 @@ it('ignores configured URLs that are not http(s)', function () {
     config(['familyos.instance.imprint_url' => 'javascript:alert(1)']);
 
     $this->get('/login')->assertDontSee('javascript:alert(1)', false);
-    $this->get('/legal/imprint')->assertNotFound();
+    $this->get('/en/legal/imprint')->assertNotFound();
 });
 
 it('shows a legal page in the visitor language with English as fallback', function () {
     legalPage('privacy', 'en', '## Privacy in English');
     legalPage('privacy', 'de', '## Datenschutz auf Deutsch');
 
-    $this->withHeader('Accept-Language', 'de')->get('/legal/privacy')->assertOk()->assertSee('Datenschutz auf Deutsch');
-    $this->withHeader('Accept-Language', 'fr')->get('/legal/privacy')->assertOk()->assertSee('Privacy in English')
+    $this->get('/de/legal/privacy')->assertOk()->assertSee('<html lang="de"', false)->assertSee('Datenschutz auf Deutsch');
+    $this->get('/fr/legal/privacy')->assertOk()->assertSee('Privacy in English')
         ->assertSee(__('This page is not available in your language yet.', [], 'fr'));
+});
+
+it('sends old legal links without a language to the visitor language', function () {
+    legalPage('privacy', 'en', '## Privacy in English');
+    legalPage('privacy', 'de', '## Datenschutz auf Deutsch');
+
+    $this->withHeader('Accept-Language', 'de')->get('/legal/privacy')->assertRedirect(url('/de/legal/privacy'));
+    $this->withHeader('Accept-Language', 'fr')->get('/legal/privacy')->assertRedirect(url('/fr/legal/privacy'));
+    $this->flushHeaders()->get('/legal/privacy')->assertRedirect(url('/en/legal/privacy'));
+});
+
+it('links the legal pages in the language of the page', function () {
+    legalPage('imprint');
+
+    $this->withHeader('Accept-Language', 'es')->get('/login')->assertSee(url('/es/legal/imprint'));
+    $this->get('/de/legal/imprint')->assertSee(url('/de/legal/imprint'));
 });
 
 it('escapes HTML in legal pages', function () {
     legalPage('terms', 'en', "Hello <script>alert(1)</script>\n\n[click](javascript:alert(2))");
 
-    $this->get('/legal/terms')->assertOk()
+    $this->get('/en/legal/terms')->assertOk()
         ->assertDontSee('<script>alert(1)</script>', false)
         ->assertDontSee('javascript:alert(2)', false);
 });
 
 it('answers 404 for unknown or missing legal pages', function () {
+    $this->get('/en/legal/imprint')->assertNotFound();
     $this->get('/legal/imprint')->assertNotFound();
+    $this->get('/en/legal/cookies')->assertNotFound();
     $this->get('/legal/cookies')->assertNotFound();
+    $this->get('/it/legal/imprint')->assertNotFound();
 });
 
 it('puts the legal links into mails', function () {
@@ -63,7 +83,7 @@ it('puts the legal links into mails', function () {
 
     $html = (new MagicLinkMail('https://example.com/login/'.str_repeat('a', 64), false, 15))->render();
 
-    expect($html)->toContain(route('legal.show', 'imprint'));
+    expect($html)->toContain(url('/en/legal/imprint'));
 });
 
 it('shows the instance notice on every page', function () {
@@ -86,7 +106,7 @@ it('describes the instance publicly through the API', function () {
         ->assertJsonPath('data.operator', 'Erika Mustermann')
         ->assertJsonPath('data.contact_email', 'hello@example.com')
         ->assertJsonPath('data.registration_open', true)
-        ->assertJsonPath('data.legal.privacy', route('legal.show', 'privacy'))
+        ->assertJsonPath('data.legal.privacy', url('/en/legal/privacy'))
         ->assertJsonPath('data.modules.0.key', 'tasks')
         ->assertJsonMissingPath('data.push.private_key');
 });

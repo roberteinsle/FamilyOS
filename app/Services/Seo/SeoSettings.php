@@ -134,6 +134,16 @@ class SeoSettings
     }
 
     /**
+     * hreflang x-default: "/", which sends each visitor to their language.
+     * Only announced while the default language (English) is indexed, so it
+     * never leads search engines to a page that is not indexed.
+     */
+    public function xDefaultUrl(): ?string
+    {
+        return $this->isIndexed(LandingPage::defaultLocale()) ? LandingPage::defaultUrl() : null;
+    }
+
+    /**
      * Paths that never get indexed: admin area, API, sign-in tokens and every
      * page of the app (one per active module). /login stays crawlable so its
      * noindex is seen.
@@ -169,6 +179,9 @@ class SeoSettings
     public function robots(): string
     {
         $lines = ['User-agent: *', 'Allow: /$'];
+        foreach ($this->indexedUrls() as $url) {
+            $lines[] = 'Allow: '.parse_url($url, PHP_URL_PATH).'$';
+        }
         foreach ($this->protectedPaths() as $path) {
             $lines[] = 'Disallow: '.$path;
         }

@@ -43,7 +43,7 @@ class InstanceService
         $links = [];
         foreach (self::LEGAL_TYPES as $type) {
             $url = $this->externalLegalUrl($type)
-                ?? (in_array($type, $stored, true) ? route('legal.show', $type) : null);
+                ?? (in_array($type, $stored, true) ? route('legal.show', ['locale' => app()->getLocale(), 'type' => $type]) : null);
             if ($url !== null) {
                 $links[$type] = ['label' => $this->legalLabel($type), 'url' => $url];
             }
