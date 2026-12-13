@@ -9,11 +9,13 @@ use App\Models\Task;
 use App\Models\TaskImage;
 use App\Models\User;
 use App\Services\Tasks\SubtaskService;
+use App\Services\Tasks\TaskFilter;
 use App\Services\Tasks\TaskImageService;
 use App\Services\Tasks\TaskService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -38,17 +40,22 @@ class TaskController extends Controller
             return redirect()->route('family.create');
         }
 
-        $tasks = $member->family->tasks()->with(['assignees', 'creator', 'completer', 'subtasks', 'images']);
+        // Invalid filter values fall back to the full list instead of an error page.
+        $validator = Validator::make($request->only(['q', 'assignee', 'sort']), TaskFilter::rules());
+        $filter = TaskFilter::fromArray($validator->fails() ? [] : $validator->validated());
+        $with = ['assignees', 'creator', 'completer', 'subtasks', 'images'];
 
         return view('tasks.index', [
             'me' => $member,
             'family' => $member->family,
             'members' => $member->family->members()->orderBy('name')->get(),
-            'openTasks' => (clone $tasks)->whereNull('completed_at')
-                ->orderByRaw('pinned_at is null')->orderBy('pinned_at')
-                ->orderByRaw('due_on is null')->orderBy('due_on')->orderBy('created_at')->get(),
-            'doneTasks' => (clone $tasks)->where('completed_at', '>=', now()->subDays(self::DONE_VISIBLE_DAYS))
-                ->latest('completed_at')->get(),
+            'filter' => $filter,
+            'openTasks' => $this->tasks->list($user, $filter)->with($with)->whereNull('completed_at')->get(),
+            'doneTasks' => $this->tasks->list($user, new TaskFilter($filter->search, $filter->assignee))->with($with)
+                ->where('completed_at', '>=', now()->subDays(self::DONE_VISIBLE_DAYS))
+                ->reorder()->latest('completed_at')->get(),
+            // The form opens right away after "+" without JavaScript and after a failed submit.
+            'formOpen' => $request->boolean('new') || session()->has('errors'),
         ]);
     }
 

@@ -242,5 +242,20 @@
     "Delete photo :number of :title": "Eliminar la foto :number de :title",
     "This photo is too large.": "Esta foto es demasiado grande.",
     "Choose a photo (JPEG, PNG or WebP).": "Elige una foto (JPEG, PNG o WebP).",
-    "A task can have at most :count photos.": "Una tarea puede tener como máximo :count fotos."
+    "A task can have at most :count photos.": "Una tarea puede tener como máximo :count fotos.",
+    "Create tasks with a due date, a note and subtasks, assign them to one or more people in the family, children included, pin the important ones and tick them off. Assigned members and the creator get push notifications.": "Crea tareas con fecha límite, nota y subtareas, asígnalas a una o varias personas de la familia, también a los niños, fija las importantes arriba y márcalas como hechas. Las personas asignadas y quien creó la tarea reciben notificaciones push.",
+    "Cancel": "Cancelar",
+    "Search tasks": "Buscar tareas",
+    "Show tasks for": "Mostrar tareas de",
+    "All members": "Todos los miembros",
+    "Only tasks for everyone": "Solo tareas para todos",
+    "Sort": "Orden",
+    "By due date": "Por fecha límite",
+    "Newest first": "Más recientes primero",
+    "Oldest first": "Más antiguas primero",
+    "A to Z": "De la A a la Z",
+    "Apply": "Aplicar",
+    "Reset": "Restablecer",
+    "No open tasks match.": "Ninguna tarea abierta coincide.",
+    "Pinned first": "Fijadas arriba"
 }

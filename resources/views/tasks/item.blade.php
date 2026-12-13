@@ -23,16 +23,20 @@
             @endif
             {{ $task->title }}
         </p>
-        <p class="text-sm text-muted">
-            @include('tasks.assignees', ['task' => $task, 'me' => $me])
+        <p class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted">
+            @if ($done)
+                <span>@include('tasks.assignees', ['task' => $task, 'me' => $me])</span>
+            @else
+                @include('tasks.avatars', ['task' => $task, 'me' => $me])
+            @endif
             @if ($task->due_on)
-                · <span class="{{ ! $done && $task->due_on->isPast() && ! $task->due_on->isToday() ? 'text-danger' : '' }}">{{ __('due :date', ['date' => $task->due_on->locale(app()->getLocale())->isoFormat('ll')]) }}</span>
+                <span aria-hidden="true">·</span> <span class="{{ ! $done && $task->due_on->isPast() && ! $task->due_on->isToday() ? 'text-danger' : '' }}">{{ __('due :date', ['date' => $task->due_on->locale(app()->getLocale())->isoFormat('ll')]) }}</span>
             @endif
             @if ($task->subtasks->isNotEmpty())
-                · {{ __(':done of :total steps', ['done' => $subtasksDone, 'total' => $task->subtasks->count()]) }}
+                <span aria-hidden="true">·</span> <span>{{ __(':done of :total steps', ['done' => $subtasksDone, 'total' => $task->subtasks->count()]) }}</span>
             @endif
             @if ($done && $task->completer)
-                · {{ $task->completer->is($me) ? __('done by you') : __('done by :name', ['name' => $task->completer->name]) }}
+                <span aria-hidden="true">·</span> <span>{{ $task->completer->is($me) ? __('done by you') : __('done by :name', ['name' => $task->completer->name]) }}</span>
             @endif
         </p>
         @if ($task->notes)
