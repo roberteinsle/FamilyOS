@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\AvatarProviders\InitialsAvatarProvider;
 use App\Http\Middleware\RequirePasskey;
+use App\Http\Middleware\SetLocale;
 use App\Modules\ModuleRegistry;
 use App\Support\AdminArea;
 use App\Support\Brand;
@@ -73,6 +74,9 @@ class AdminPanelProvider extends PanelProvider
                 // Filament routes do not run the web group: same rate limit as the app.
                 'throttle:global',
             ])
+            // The admin area speaks the admin's language, like the app. Persistent,
+            // so Livewire requests (saving a form) keep it too.
+            ->middleware([SetLocale::class], isPersistent: true)
             ->authMiddleware([
                 Authenticate::class,
                 RequirePasskey::class,

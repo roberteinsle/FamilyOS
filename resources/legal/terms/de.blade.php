@@ -1,8 +1,6 @@
-> **Vorlage. Alle [PLATZHALTER] ersetzen und diese Zeile löschen. Keine Rechtsberatung.**
-
 ## Worum es geht
 
-Diese FamilyOS-Instanz wird von [BETREIBER] kostenlos und als Hobby betrieben. Es gibt keinen entgeltlichen Vertrag und keine zugesicherte Verfügbarkeit.
+{!! $app !!} ist eine Instanz der Open-Source-App FamilyOS. Sie wird von {!! $v['name'] !!} (dem „Betreiber“) kostenlos bereitgestellt. Es gibt keinen entgeltlichen Vertrag und keine zugesicherte Verfügbarkeit.
 
 ## Verfügbarkeit
 
@@ -10,7 +8,7 @@ Wir tun unser Bestes, damit die Instanz läuft und eure Daten sicher sind, könn
 
 ## Ende des Angebots
 
-Der Betreiber kann diese Instanz einstellen. Wir kündigen das mindestens [30] Tage vorher in der App und per E-Mail an, damit jede Familie ihre Daten exportieren kann. Ihr könnt euer Konto oder eure ganze Familie jederzeit in der App löschen.
+Der Betreiber kann diese Instanz einstellen. Wir kündigen das mindestens 30 Tage vorher in der App und per E-Mail an, damit jede Familie ihre Daten exportieren kann. Ihr könnt euer Konto oder eure ganze Familie jederzeit in der App löschen.
 
 ## Faire Nutzung
 
@@ -24,4 +22,6 @@ Der Betreiber haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit. Im Ü
 
 Wir können diese Bedingungen ändern. Über wichtige Änderungen informieren wir vorher in der App.
 
-Kontakt: [KONTAKT-E-MAIL]
+## Kontakt
+
+{!! $v['email_link'] !!}

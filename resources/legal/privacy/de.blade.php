@@ -1,0 +1,113 @@
+@if ($v['privacy_intro'])
+{!! $v['privacy_intro'] !!}
+
+@endif
+## Verantwortlicher
+
+{!! $v['name'] !!}\
+{!! $v['address'] !!}
+
+- E-Mail: {!! $v['email_link'] !!}
+@if ($v['phone_link'])
+- Telefon: {!! $v['phone_link'] !!}
+@endif
+@if ($v['dpo'])
+
+## Datenschutzbeauftragte(r)
+
+{!! $v['dpo'] !!}
+@endif
+
+## Das Wichtigste in Kürze
+
+{!! $app !!} ist eine Familien-App: Familien verteilen darin Aufgaben und behalten den Überblick. Wir verarbeiten nur die Daten, die dafür nötig sind. Es gibt kein Tracking, keine Werbung, keine Analyse-Tools und keine Weitergabe zu Werbezwecken. Schriften und Skripte liefert die App selbst aus, nicht Dritte. Die Inhalte einer Familie sehen nur ihre Mitglieder.
+
+## Hosting und Server-Logs
+
+@if ($v['hosting_provider'])
+Die App läuft auf Servern von:\
+{!! $v['hosting_provider'] !!}
+
+Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO).
+@else
+Die App läuft auf Servern, die der Betreiber selbst verwaltet.
+@endif
+
+Bei jedem Aufruf speichert der Server kurzzeitig IP-Adresse, Datum und Uhrzeit, aufgerufene Adresse, Statuscode und die Kennung des Browsers. Wir brauchen diese Daten, um Angriffe zu erkennen und Fehler zu beheben (Art. 6 Abs. 1 lit. f DSGVO). Die Logs werden nach {{ $v['log_retention_days'] }} Tagen gelöscht.
+@if ($v['cdn_provider'])
+
+## Vorgeschalteter Dienst
+
+Alle Anfragen laufen über:\
+{!! $v['cdn_provider'] !!}
+
+Der Dienst schützt die App vor Angriffen und Überlastung und sieht dafür jede Anfrage einschließlich deiner IP-Adresse (Art. 6 Abs. 1 lit. f DSGVO). Sitzt der Anbieter außerhalb der EU, erfolgt die Übermittlung auf Grundlage eines Angemessenheitsbeschlusses (z. B. EU-US Data Privacy Framework) oder von Standardvertragsklauseln.
+@endif
+
+## Cookies und Speicher auf deinem Gerät
+
+Die App setzt nur technisch notwendige Cookies: ein Sitzungs-Cookie, das dich angemeldet hält, und ein Cookie zum Schutz vor gefälschten Anfragen (§ 25 Abs. 2 Nr. 2 TDDDG). Damit die App auch offline funktioniert, speichert dein Browser die zuletzt geöffneten Seiten und noch nicht gesendete Änderungen auf deinem Gerät. Beim Abmelden wird dieser Speicher geleert.
+
+## Konto und Anmeldung
+
+Für dein Konto speichern wir deine E-Mail-Adresse, deine Sprache und den Zeitpunkt deiner letzten Anmeldung. Die Anmeldung funktioniert ohne Passwort:
+
+- **Anmeldelink per E-Mail:** Der Link gilt 15 Minuten und nur einmal. Wir speichern nur einen nicht umkehrbaren Hash davon.
+- **Passkey:** Wir speichern nur den öffentlichen Schlüssel und den Namen des Passkeys. Fingerabdruck, Gesichtserkennung oder PIN verlassen dein Gerät nie.
+
+Rechtsgrundlage ist die Bereitstellung der App (Art. 6 Abs. 1 lit. b DSGVO).
+
+## Familie und Inhalte
+
+Wir speichern den Namen eurer Familie, Namen und Rollen der Mitglieder (Eltern oder Kind), Einladungen mit der E-Mail-Adresse der eingeladenen Person und alles, was ihr in der App eintragt, zum Beispiel Aufgaben mit Notizen, Fälligkeit, Zuständigen und Unteraufgaben. Fotos, die ihr an Aufgaben hängt, werden beim Hochladen neu gespeichert: Metadaten wie Kamera und Aufnahmeort werden dabei entfernt. Fotos liegen nicht öffentlich und sind nur für eure Familie abrufbar (Art. 6 Abs. 1 lit. b DSGVO).
+
+## Kinder
+
+Eltern legen ihre Kinder in der Familie an und sind für deren Daten verantwortlich. Kinder unter 16 Jahren bekommen ein eigenes Konto nur mit Einwilligung der Eltern.
+@if ($webPush)
+
+## Push-Benachrichtigungen
+
+Wenn du Push-Benachrichtigungen einschaltest, speichern wir die Adresse, die dein Browser dafür vergibt, und die zugehörigen Schlüssel. Benachrichtigungen laufen über den Push-Dienst des Browser-Herstellers (z. B. Apple, Google, Mozilla oder Microsoft). Der Inhalt ist verschlüsselt; der Dienst sieht nur, dass eine Nachricht zugestellt wird. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit in der App oder im Browser widerrufen kannst.
+@endif
+
+## E-Mails
+
+@if ($v['mail_provider'])
+Anmeldelinks, Einladungen und Benachrichtigungen versenden wir über:\
+{!! $v['mail_provider'] !!}
+
+Der Anbieter erhält die Empfängeradresse und den Inhalt der E-Mail und verarbeitet sie in unserem Auftrag (Art. 28 DSGVO).
+@else
+Anmeldelinks, Einladungen und Benachrichtigungen versenden wir über den Mailserver des Betreibers. Dabei werden Empfängeradresse und Inhalt der E-Mail übertragen.
+@endif
+
+Eltern können für ihre Familie optional ein eigenes E-Mail-Konto hinterlegen. Benachrichtigungen, die Mitglieder per E-Mail bekommen möchten, laufen dann über den Anbieter dieser Familie. Das Passwort dafür speichern wir verschlüsselt. Jedes Mitglied wählt selbst, ob es per Push, per E-Mail oder gar nicht benachrichtigt wird.
+
+## Speicherdauer
+
+- Konto- und Familiendaten: bis ihr sie in der App löscht. Eine gelöschte Familie wird nach {{ $graceDays }} Tagen endgültig entfernt, einschließlich aller Fotos.
+- Anmeldelinks: 15 Minuten.
+- Server-Logs: {{ $v['log_retention_days'] }} Tage.
+@if ($v['backup_retention_days'])
+- Sicherungen: {{ $v['backup_retention_days'] }} Tage.
+@endif
+
+## Export und Löschung
+
+Eltern können alle Daten ihrer Familie in der App als Datei exportieren. Jedes Mitglied kann sein Konto in der App sofort löschen; Eltern können die ganze Familie löschen.
+
+## Deine Rechte
+
+Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3 DSGVO). Schreib uns dazu an {!! $v['email_link'] !!}.
+
+@if ($v['privacy_authority'])
+Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Für uns zuständig ist:\
+{!! $v['privacy_authority'] !!}
+@else
+Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, insbesondere in dem Land, in dem du wohnst.
+@endif
+@if ($v['privacy_outro'])
+
+{!! $v['privacy_outro'] !!}
+@endif

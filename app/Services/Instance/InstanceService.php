@@ -77,22 +77,6 @@ class InstanceService
         ]));
     }
 
-    /** Starting point for a legal page with placeholders in [BRACKETS]; English if the language has none. */
-    public function legalTemplate(string $type, string $locale): string
-    {
-        if (! in_array($type, self::LEGAL_TYPES, true)) {
-            return '';
-        }
-        foreach ([$locale, 'en'] as $candidate) {
-            $path = resource_path("legal/{$type}.{$candidate}.md");
-            if (preg_match('/^[a-z]{2}$/', $candidate) && is_file($path)) {
-                return (string) file_get_contents($path);
-            }
-        }
-
-        return '';
-    }
-
     /** Optional banner text for every page (maintenance, announcements). */
     public function notice(): ?string
     {

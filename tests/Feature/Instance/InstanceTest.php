@@ -1,14 +1,7 @@
 <?php
 
-use App\Filament\Resources\LegalPages\Pages\CreateLegalPage;
-use App\Filament\Resources\LegalPages\Pages\ListLegalPages;
 use App\Mail\MagicLinkMail;
 use App\Models\LegalPage;
-use App\Models\User;
-use App\Services\Instance\InstanceService;
-use App\Support\AdminArea;
-use Illuminate\Support\Str;
-use Livewire\Livewire;
 
 function legalPage(string $type, string $locale = 'en', string $content = '## Operator'): LegalPage
 {
@@ -105,41 +98,4 @@ it('never exposes the VAPID private key', function () {
         ->assertJsonPath('data.push.web_push', true)
         ->assertJsonPath('data.push.vapid_public_key', 'public-key-value')
         ->assertDontSee('private-key-value');
-});
-
-it('ships a template for every legal page in English and German', function () {
-    $instance = app(InstanceService::class);
-    foreach (InstanceService::LEGAL_TYPES as $type) {
-        foreach (['en', 'de'] as $locale) {
-            expect(is_file(resource_path("legal/{$type}.{$locale}.md")))->toBeTrue("{$type}.{$locale}.md missing");
-        }
-        // Languages without a template start from English.
-        expect($instance->legalTemplate($type, 'fr'))->toBe($instance->legalTemplate($type, 'en'));
-    }
-    expect($instance->legalTemplate('../../.env', 'en'))->toBe('');
-});
-
-it('lets admins manage legal pages in the admin area', function () {
-    $admin = User::factory()->create(['is_admin' => true]);
-    $admin->passkeys()->create(['name' => 'Test', 'credential_id' => Str::random(32), 'credential' => ['test' => true]]);
-    $this->actingAs($admin)->withSession([AdminArea::PASSKEY_VERIFIED => true]);
-
-    $this->get('/verwaltung/legal-pages')->assertOk();
-
-    Livewire::test(CreateLegalPage::class)
-        ->fillForm(['type' => 'imprint', 'locale' => 'de'])
-        ->assertSchemaStateSet(['content' => app(InstanceService::class)->legalTemplate('imprint', 'de')])
-        ->fillForm(['content' => '## Angaben'])
-        ->call('create')
-        ->assertHasNoFormErrors();
-
-    expect(LegalPage::where('type', 'imprint')->where('locale', 'de')->value('content'))->toBe('## Angaben');
-
-    // One page per type and language.
-    Livewire::test(CreateLegalPage::class)
-        ->fillForm(['type' => 'imprint', 'locale' => 'de', 'content' => 'again'])
-        ->call('create')
-        ->assertHasFormErrors(['locale' => 'unique']);
-
-    Livewire::test(ListLegalPages::class)->assertOk();
 });

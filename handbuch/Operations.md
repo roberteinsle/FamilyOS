@@ -35,14 +35,24 @@ Limits live in `config/familyos.php` (`task_images`): 10 photos per task, 10 MB 
 
 ## Legal pages
 
-An instance that other families use needs an imprint, a privacy policy and terms of use (in the EU at least). FamilyOS keeps them out of the repository: the operator writes them in the admin area under **Legal pages**, one page per type and language. A new page starts from a template with `[PLACEHOLDERS]` (English and German in `resources/legal/`; other languages start from English). Replace every placeholder and delete what does not apply. The templates are a starting point, not legal advice.
+An instance that other families use needs an imprint, a privacy policy and terms of use (in the EU at least). FamilyOS keeps them out of the repository: the operator fills in their details once in the admin area under **Legal** (`/verwaltung/legal`), and the app generates the pages in every UI language (English, German, French, Spanish) from templates in `resources/legal/{type}/{locale}.blade.php`. The templates are a starting point, not legal advice.
 
-- Pages are Markdown; HTML is escaped.
+The form has three parts:
+
+- **Operator:** name or company with legal form (required), represented by, street and number (required), postcode and city (required), country, email (required), phone, VAT ID, register court and number, the person responsible under § 18(2) MStV (only for editorial content), supervisory authority, professional regulations, and whether you take part in consumer arbitration (with the competent board).
+- **Privacy:** hosting provider, email provider for sign-in links and invitations (e.g. Amazon SES), an upstream service such as Cloudflare, how many days server logs and backups are kept (logs required), data protection officer, and the supervisory authority for complaints.
+- **Own text:** Markdown placed at the start or end of the imprint and the privacy policy, in every language as written.
+
+**Save** stores the details. **Regenerate imprint**, **Regenerate privacy policy** and **Regenerate terms of use** save as well and then replace that page in every language. Regenerate after you change details. Empty optional fields leave their section out.
+
+The privacy template describes what FamilyOS actually processes: server logs, session and CSRF cookies, the offline cache, magic links (hash only, 15 minutes), passkeys (public key only), family data, task photos (re-encoded without metadata), web push (only mentioned when VAPID keys are set), system mail, optional family SMTP, retention, export and deletion, and the data subject rights. If you add other services, describe them in the own text at the end.
+
+- Pages are Markdown; HTML is escaped, and the details you enter are shown as plain text.
 - Visitors get their language, else English, else any language that exists.
 - `/legal/imprint`, `/legal/privacy` and `/legal/terms` show them. The footer of every page and every mail links the pages that exist; without any, nothing is shown.
 - Pages hosted elsewhere: set `INSTANCE_IMPRINT_URL` etc. instead; `/legal/<type>` then redirects there.
 
-Write the legal pages before you set `REGISTRATION_OPEN=true`.
+Generate the legal pages before you set `REGISTRATION_OPEN=true`.
 
 ## Deleted families
 
