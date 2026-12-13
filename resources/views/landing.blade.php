@@ -60,6 +60,8 @@
 @endphp
 <x-layouts.app :document-title="$title" :description="$description" :indexable="$indexed" wide>
     <x-slot:head>
+        {{-- Guests only: app.js forgets any offline data left from a signed-in session. --}}
+        <meta name="familyos-signed-out" content="1">
         @if ($indexed)
             <link rel="canonical" href="{{ $urls[$locale] ?? url('/') }}">
             @foreach ($alternates as $code => $href)

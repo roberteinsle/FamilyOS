@@ -23,6 +23,12 @@ document.querySelectorAll('form[data-logout]').forEach((form) => {
     });
 });
 
+// Guest landing page (also right after signing out, in the app or the admin area):
+// no offline copy or queued change of the previous session stays on the device.
+if (document.querySelector('meta[name="familyos-signed-out"]')) {
+    forgetLocalData().catch(() => {});
+}
+
 // Profile menu: close on a click outside or on Escape (it is a plain <details>).
 document.querySelectorAll('details[data-profile-menu]').forEach((menu) => {
     document.addEventListener('click', (event) => {
