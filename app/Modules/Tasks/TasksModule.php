@@ -27,7 +27,7 @@ class TasksModule implements HasFamilyData, Module
 
     public function description(): string
     {
-        return __('Create tasks with a due date, a note and subtasks, assign them to one or more people in the family, children included, pin the important ones and tick them off. Assigned members and the creator get push notifications.');
+        return __('Create tasks with a due date, a note, photos and subtasks, assign them to one or more people in the family, children included, pin the important ones and tick them off. Assigned members and the creator get push notifications.');
     }
 
     public function icon(): string

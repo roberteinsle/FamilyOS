@@ -38,6 +38,28 @@
         @if ($task->notes)
             <p class="mt-1 text-sm break-words whitespace-pre-line">{{ \App\Support\Linkify::html($task->notes) }}</p>
         @endif
+        @if ($task->images->isNotEmpty())
+            <ul class="mt-2 flex flex-wrap gap-2">
+                @foreach ($task->images as $image)
+                    <li class="relative">
+                        <a href="{{ route('tasks.images.show', [$task, $image]) }}" target="_blank" rel="noopener">
+                            <img src="{{ route('tasks.images.show', [$task, $image]) }}" alt="{{ __('Photo :number of :title', ['number' => $loop->iteration, 'title' => $task->title]) }}"
+                                 width="{{ $image->width }}" height="{{ $image->height }}" loading="lazy" class="size-20 rounded-lg border border-line object-cover">
+                        </a>
+                        @if ($mayChange)
+                            <form method="POST" action="{{ route('tasks.images.destroy', [$task, $image]) }}" class="absolute -top-1.5 -right-1.5" data-task-action="image-delete">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="flex size-6 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-sm hover:text-danger"
+                                        aria-label="{{ __('Delete photo :number of :title', ['number' => $loop->iteration, 'title' => $task->title]) }}">
+                                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                                </button>
+                            </form>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
         @if ($task->subtasks->isNotEmpty())
             <ul class="mt-2 flex flex-col gap-1.5">
                 @foreach ($task->subtasks as $subtask)

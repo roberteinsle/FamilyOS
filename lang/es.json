@@ -173,7 +173,6 @@
     "Page": "Página",
     "Text (Markdown)": "Texto (Markdown)",
     "Replace every [PLACEHOLDER]. HTML is not allowed.": "Sustituye cada [MARCADOR]. No se permite HTML.",
-    "Create tasks with a due date, a note and subtasks, assign them to one or more people in the family, children included, pin the important ones and tick them off. Assigned members and the creator get push notifications.": "Crea tareas con fecha límite, nota y subtareas, asígnalas a una o varias personas de la familia, también a los niños, fija las importantes arriba y márcalas como hechas. Las personas asignadas y quien creó la tarea reciben notificaciones push.",
     "Today": "Hoy",
     "Tomorrow": "Mañana",
     "All": "Todos",
@@ -256,5 +255,16 @@
     "Accounts are deleted right away. A deleted family is removed for good after :days days.": "Las cuentas se eliminan de inmediato. Una familia eliminada se borra definitivamente después de :days días.",
     "Your account has been deleted.": "Tu cuenta ha sido eliminada.",
     "You are the last parent with an account. Make someone else a parent or delete the whole family first.": "Eres el último padre o madre con cuenta. Primero nombra a otra persona como padre o madre o elimina toda la familia.",
-    "The confirmation does not match.": "La confirmación no coincide."
+    "The confirmation does not match.": "La confirmación no coincide.",
+    "Create tasks with a due date, a note, photos and subtasks, assign them to one or more people in the family, children included, pin the important ones and tick them off. Assigned members and the creator get push notifications.": "Crea tareas con fecha límite, nota, fotos y subtareas, asígnalas a una o varias personas de la familia, también a los niños, fija las importantes arriba y márcalas como hechas. Las personas asignadas y quien creó la tarea reciben notificaciones push.",
+    "Photos (optional)": "Fotos (opcional)",
+    "Gallery": "Galería",
+    "Camera": "Cámara",
+    ":count photo(s) chosen": ":count foto(s) elegida(s)",
+    "Up to :count photos, :size MB each. Location and camera data are removed.": "Hasta :count fotos, de :size MB cada una. Se eliminan los datos de ubicación y de la cámara.",
+    "Photo :number of :title": "Foto :number de :title",
+    "Delete photo :number of :title": "Eliminar la foto :number de :title",
+    "This photo is too large.": "Esta foto es demasiado grande.",
+    "Choose a photo (JPEG, PNG or WebP).": "Elige una foto (JPEG, PNG o WebP).",
+    "A task can have at most :count photos.": "Una tarea puede tener como máximo :count fotos."
 }

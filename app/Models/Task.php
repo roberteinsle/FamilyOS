@@ -33,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @property-read Family $family
  * @property-read Collection<int, Member> $assignees
  * @property-read Collection<int, Subtask> $subtasks
+ * @property-read Collection<int, TaskImage> $images
  * @property-read Member|null $creator
  * @property-read Member|null $completer
  */
@@ -76,6 +77,14 @@ class Task extends Model
     public function assignees(): BelongsToMany
     {
         return $this->belongsToMany(Member::class, 'task_assignees')->withTimestamps()->withTrashed()->orderBy('name');
+    }
+
+    /**
+     * @return HasMany<TaskImage, $this>
+     */
+    public function images(): HasMany
+    {
+        return $this->hasMany(TaskImage::class)->orderBy('created_at');
     }
 
     /**

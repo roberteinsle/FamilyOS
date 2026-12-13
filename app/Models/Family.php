@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property string $id
@@ -20,6 +21,14 @@ class Family extends Model
 {
     /** @use HasFactory<FamilyFactory> */
     use HasFactory, HasUuids;
+
+    protected static function booted(): void
+    {
+        // The database removes tasks and their image rows by cascade; the photo files go here.
+        static::deleted(function (Family $family) {
+            Storage::disk('task-images')->deleteDirectory($family->id);
+        });
+    }
 
     protected $fillable = ['name'];
 

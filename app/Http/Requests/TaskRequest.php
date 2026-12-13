@@ -65,6 +65,9 @@ class TaskRequest extends FormRequest
             'subtasks.*' => ['array:id,title'],
             'subtasks.*.id' => ['sometimes', 'nullable', 'uuid', 'distinct'],
             'subtasks.*.title' => ['required', 'string', 'max:200'],
+            // Plain form only: photos picked with the new task (the API uploads them one by one).
+            'images' => $creating ? ['sometimes', 'array', 'max:'.(int) config('familyos.task_images.max_per_task')] : ['prohibited'],
+            'images.*' => TaskImageRequest::imageRules(),
         ];
     }
 

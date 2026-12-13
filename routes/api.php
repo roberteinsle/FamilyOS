@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\PasskeyController;
 use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\SubtaskController;
 use App\Http\Controllers\Api\TaskController;
+use App\Http\Controllers\Api\TaskImageController;
 use Illuminate\Support\Facades\Route;
 
 // Public: what a client needs to know about this instance before sign-in.
@@ -56,6 +57,12 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::delete('/tasks/{task}/subtasks/{subtask}', [SubtaskController::class, 'destroy'])->name('api.subtasks.destroy');
         Route::put('/tasks/{task}/subtasks/{subtask}/done', [SubtaskController::class, 'complete'])->name('api.subtasks.complete');
         Route::delete('/tasks/{task}/subtasks/{subtask}/done', [SubtaskController::class, 'reopen'])->name('api.subtasks.reopen');
+    });
+
+    Route::get('/tasks/{task}/images/{image}', [TaskImageController::class, 'show'])->name('api.task-images.show');
+    Route::middleware('throttle:task-image')->group(function () {
+        Route::post('/tasks/{task}/images', [TaskImageController::class, 'store'])->name('api.task-images.store');
+        Route::delete('/tasks/{task}/images/{image}', [TaskImageController::class, 'destroy'])->name('api.task-images.destroy');
     });
 
     Route::middleware('throttle:push-subscription')->group(function () {
