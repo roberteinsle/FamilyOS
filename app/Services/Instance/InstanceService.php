@@ -125,6 +125,10 @@ class InstanceService
             ], $this->modules->active()),
             'legal' => array_map(fn (array $link) => $link['url'], $this->legalLinks()),
             'notice' => $this->notice(),
+            'limits' => [
+                'members' => (int) config('familyos.limits.members') ?: null,
+                'open_tasks' => (int) config('familyos.limits.open_tasks') ?: null,
+            ],
             'push' => [
                 'web_push' => WebPushSender::configured(),
                 'vapid_public_key' => WebPushSender::configured() ? config('familyos.push.public_key') : null,

@@ -300,5 +300,7 @@
     "What this instance still needs. Values are never shown, only whether they are set.": "Ce qui manque encore à cette instance. Les valeurs ne sont jamais affichées, seulement si elles sont définies.",
     "OK": "OK",
     "Missing": "Manquant",
-    "Optional": "Facultatif"
+    "Optional": "Facultatif",
+    "A family can have at most :max members.": "Une famille peut compter au maximum :max membres.",
+    "Your family has :max open tasks. Tick some off or delete them first.": "Votre famille a :max tâches ouvertes. Cochez-en ou supprimez-en d'abord quelques-unes."
 }

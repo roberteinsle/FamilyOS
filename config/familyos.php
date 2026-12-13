@@ -71,6 +71,14 @@ return [
     ],
 
     /*
+    | Limits per family against abuse on shared instances. 0 = no limit.
+    */
+    'limits' => [
+        'members' => (int) env('FAMILY_MAX_MEMBERS', 12),
+        'open_tasks' => (int) env('FAMILY_MAX_OPEN_TASKS', 500),
+    ],
+
+    /*
     | Version shown to clients (GET /api/instance). The image sets GIT_SHA.
     */
     'version' => env('APP_VERSION', env('GIT_SHA', 'dev')),

@@ -18,6 +18,7 @@ Running your own instance outside Coolify: see [Self-hosting](Self-hosting).
 | `INSTANCE_OPERATOR`, `INSTANCE_CONTACT_EMAIL` | Optional: who runs this instance. Shown to apps through `GET /api/instance`. |
 | `INSTANCE_IMPRINT_URL`, `INSTANCE_PRIVACY_URL`, `INSTANCE_TERMS_URL` | Optional `https://` links to legal pages hosted elsewhere. They win over pages written in the admin area. |
 | `INSTANCE_NOTICE` | Optional banner text on every page, e.g. planned maintenance. Empty: no banner. |
+| `FAMILY_MAX_MEMBERS`, `FAMILY_MAX_OPEN_TASKS` | Limits per family against abuse (default 12 members, 500 open tasks; `0` = no limit). Checked in the services; the app shows a translated message. |
 | `TRUST_CLOUDFLARE` | `true` only when the server is reachable through Cloudflare alone (uses `CF-Connecting-IP`). |
 | `DB_*` | PostgreSQL resource in Coolify. |
 | `MAIL_*` | SMTP for sign-in and invitation mails, e.g. Amazon SES over SMTP (see [Self-hosting](Self-hosting#mail)). Credentials only in the environment. |
