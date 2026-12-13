@@ -38,6 +38,15 @@ return [
             'report' => false,
         ],
 
+        // Task photos: never public, only served by TaskImageController after a family check.
+        'task-images' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/task-images'),
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

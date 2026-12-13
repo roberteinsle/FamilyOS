@@ -25,6 +25,9 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | POST | `/api/tasks/{id}/subtasks` | Add a subtask (`title`, optional `id` as UUID; creator or parent). Same `id` again returns the existing subtask (200). |
 | PATCH | `/api/tasks/{id}/subtasks/{subtask}` | Rename (`title`; creator or parent) |
 | DELETE | `/api/tasks/{id}/subtasks/{subtask}` | Delete (soft delete; creator or parent) |
+| POST | `/api/tasks/{id}/images` | Upload a photo (multipart: `image` as JPEG, PNG or WebP up to 10 MB, optional `id` as UUID; creator or parent; up to 10 per task). Same `id` again returns the existing photo (200). Stored as WebP without metadata. |
+| GET | `/api/tasks/{id}/images/{image}` | The photo (`image/webp`, `Cache-Control: private`), only for members of the family |
+| DELETE | `/api/tasks/{id}/images/{image}` | Delete a photo and its file (creator or parent) |
 | PUT | `/api/tasks/{id}/subtasks/{subtask}/done` | Tick off (any family member; idempotent) |
 | DELETE | `/api/tasks/{id}/subtasks/{subtask}/done` | Reopen (any family member) |
 | POST | `/api/push-subscriptions` | Save the browser's push subscription (`endpoint`, `keys.p256dh`, `keys.auth`, optional `content_encoding`). Only endpoints of known push services. |
@@ -32,7 +35,7 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 
 ## Offline sync
 
-A task in the answer carries `assignee_ids`, `pinned_at` and its `subtasks` (each with `id`, `title`, `position`, `completed_at`, `completed_by_id`). A change to its assignees or subtasks also updates the task's `updated_at`, so `?since=` returns the whole task again.
+A task in the answer carries `assignee_ids`, `pinned_at`, its `subtasks` (each with `id`, `title`, `position`, `completed_at`, `completed_by_id`) and its `images` (each with `id`, `url`, `width`, `height`, `size`). A change to its assignees, subtasks or photos also updates the task's `updated_at`, so `?since=` returns the whole task again.
 
 Records use UUIDs chosen by the server or the client, `updated_at` and soft deletes. A client stores `meta.server_time` from the last sync and asks for `?since=` that value next time. Members and tasks of other families answer 404.
 

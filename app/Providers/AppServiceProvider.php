@@ -40,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
         Route::pattern('member', self::UUID_PATTERN);
         Route::pattern('task', self::UUID_PATTERN);
         Route::pattern('subtask', self::UUID_PATTERN);
+        Route::pattern('image', self::UUID_PATTERN);
 
         $this->configureRateLimits();
     }
@@ -60,6 +61,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Generous: an offline client replays its whole queue at once.
         RateLimiter::for('task-write', fn (Request $request) => Limit::perMinute(60)->by('task:'.($request->user()->id ?? $request->ip())));
+        // Uploads decode and re-encode photos: stricter than other task writes.
+        RateLimiter::for('task-image', fn (Request $request) => Limit::perMinute(20)->by('task-image:'.($request->user()->id ?? $request->ip())));
         RateLimiter::for('push-subscription', fn (Request $request) => Limit::perMinute(10)->by('push:'.($request->user()->id ?? $request->ip())));
         RateLimiter::for('family-write', fn (Request $request) => Limit::perMinute(30)->by('family:'.($request->user()->id ?? $request->ip())));
 

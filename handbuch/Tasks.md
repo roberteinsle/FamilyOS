@@ -8,7 +8,7 @@ Tasks is the first module. The tab "Tasks" (`/tasks`) holds a form for new tasks
 |---|---|---|---|
 | Create a task | yes | yes | – |
 | Tick off / reopen any task of the family | yes | yes | yes |
-| Change or delete a task, pin it, add or remove subtasks | yes | only their own | yes |
+| Change or delete a task, pin it, add or remove subtasks and photos | yes | only their own | yes |
 | Tick off / reopen subtasks | yes | yes | yes |
 
 ## A new task
@@ -19,10 +19,11 @@ Tasks is the first module. The tab "Tasks" (`/tasks`) holds a form for new tasks
 | Due | Optional date. "Today" and "Tomorrow" fill in the date with one tap (device date). Overdue tasks show their date in red. |
 | For | Tap the members the task is for; "All" selects everyone (tap again to clear). Nobody chosen means "for everyone". |
 | Note | Optional, up to 2000 characters. Web addresses (`https://…`) become links that open in a new tab without a referrer; everything else is shown as plain text. |
+| Photos | Optional, from the gallery or the camera; up to 10 photos of 10 MB each. The server removes location and camera data (EXIF), turns the photo upright, scales it to at most 2048 px and saves it as WebP. Only members of the family can open them. |
 | Subtasks | Optional steps, one per line (up to 50). Every member can tick them off one by one; the list shows "2 of 3 steps". |
 | Pin to the top | Pinned open tasks stay at the top of the task list and the home card, in the order they were pinned. The pin button next to a task pins or unpins it later. |
 
-Example: Family Mustermann adds "Pack the swimming bags" for tomorrow, for Max and Moritz, with the pool's timetable link as a note and the steps "Towel", "Swimsuit", "Goggles", pinned to the top.
+Example: Family Mustermann adds "Pack the swimming bags" for tomorrow, for Max and Moritz, with the pool's timetable link as a note, a photo of what goes into the bag and the steps "Towel", "Swimsuit", "Goggles", pinned to the top.
 
 ## Notifications
 
@@ -41,7 +42,7 @@ FamilyOS is an installable web app (PWA):
 
 - **Install:** iPhone/iPad: Safari → Share → "Add to Home Screen". Android/Chrome: menu → "Install app".
 - The service worker (`public/sw.js`) keeps the last loaded home page, the task page and the app's files on the device. Without a network they open from there.
-- Ticking tasks and subtasks off, reopening, creating (with all fields), pinning and deleting work offline. The change shows immediately and waits in a queue on the device (IndexedDB). As soon as the device is online again, the queue is sent in order and the list reloads with the server's state.
+- Ticking tasks and subtasks off, reopening, creating (with all fields), pinning and deleting work offline. Photos picked offline wait on the device and are uploaded once it is online; photos already on the server are only shown online. The change shows immediately and waits in a queue on the device (IndexedDB). As soon as the device is online again, the queue is sent in order and the list reloads with the server's state.
 - The API is never cached. Signing out deletes the stored list and the queue.
 - Without JavaScript the page still works with plain forms (online only).
 

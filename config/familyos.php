@@ -11,6 +11,16 @@ return [
     'modules' => ['tasks'],
 
     /*
+    | Photos attached to tasks (#29). Stored on the private disk "task-images",
+    | re-encoded as WebP without metadata (EXIF, GPS) and scaled down.
+    */
+    'task_images' => [
+        'max_per_task' => 10,
+        'max_upload_kb' => 10240,
+        'max_side' => 2048,
+    ],
+
+    /*
     | Supported UI languages. The first entry is the default and the fallback
     | for browser language detection.
     */

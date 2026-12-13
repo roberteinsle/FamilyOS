@@ -173,7 +173,6 @@
     "Page": "Page",
     "Text (Markdown)": "Texte (Markdown)",
     "Replace every [PLACEHOLDER]. HTML is not allowed.": "Remplacez chaque [ESPACE RÉSERVÉ]. Le HTML n'est pas autorisé.",
-    "Create tasks with a due date, a note and subtasks, assign them to one or more people in the family, children included, pin the important ones and tick them off. Assigned members and the creator get push notifications.": "Créez des tâches avec une échéance, une note et des sous-tâches, confiez-les à une ou plusieurs personnes de la famille, enfants compris, épinglez les plus importantes et cochez-les. Les personnes concernées et l’auteur de la tâche reçoivent des notifications push.",
     "Today": "Aujourd’hui",
     "Tomorrow": "Demain",
     "All": "Tous",
@@ -232,5 +231,16 @@
     "This language is not indexed (see Sitemap).": "Cette langue n’est pas indexée (voir Plan du site).",
     "Title and description for search results and link previews.": "Titre et description pour les résultats de recherche et les aperçus de liens.",
     "robots.txt has additional rules": "robots.txt contient des règles supplémentaires",
-    "robots.txt uses the defaults": "robots.txt utilise les règles par défaut"
+    "robots.txt uses the defaults": "robots.txt utilise les règles par défaut",
+    "Create tasks with a due date, a note, photos and subtasks, assign them to one or more people in the family, children included, pin the important ones and tick them off. Assigned members and the creator get push notifications.": "Créez des tâches avec une échéance, une note, des photos et des sous-tâches, confiez-les à une ou plusieurs personnes de la famille, enfants compris, épinglez les plus importantes et cochez-les. Les personnes concernées et l’auteur de la tâche reçoivent des notifications push.",
+    "Photos (optional)": "Photos (facultatif)",
+    "Gallery": "Galerie",
+    "Camera": "Appareil photo",
+    ":count photo(s) chosen": ":count photo(s) choisie(s)",
+    "Up to :count photos, :size MB each. Location and camera data are removed.": "Jusqu’à :count photos, :size Mo chacune. Les données de lieu et d’appareil sont supprimées.",
+    "Photo :number of :title": "Photo :number de :title",
+    "Delete photo :number of :title": "Supprimer la photo :number de :title",
+    "This photo is too large.": "Cette photo est trop grande.",
+    "Choose a photo (JPEG, PNG or WebP).": "Choisis une photo (JPEG, PNG ou WebP).",
+    "A task can have at most :count photos.": "Une tâche peut avoir au plus :count photos."
 }

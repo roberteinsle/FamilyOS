@@ -61,6 +61,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', LogoutController::class)->name('logout');
 
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
+    Route::get('/tasks/{task}/images/{image}', [TaskController::class, 'image'])->name('tasks.images.show');
+    Route::delete('/tasks/{task}/images/{image}', [TaskController::class, 'destroyImage'])
+        ->middleware('throttle:task-image')->name('tasks.images.destroy');
     Route::middleware('throttle:task-write')->group(function () {
         Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
         Route::put('/tasks/{task}/done', [TaskController::class, 'complete'])->name('tasks.complete');
