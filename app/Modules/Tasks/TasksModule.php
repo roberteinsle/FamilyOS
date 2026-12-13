@@ -6,6 +6,7 @@ use App\Http\Resources\TaskResource;
 use App\Models\Family;
 use App\Modules\Contracts\HasFamilyData;
 use App\Modules\Contracts\Module;
+use App\Services\Tasks\TaskImageService;
 use App\Services\Tasks\TaskService;
 
 /**
@@ -62,6 +63,7 @@ class TasksModule implements HasFamilyData, Module
 
     public function purgeFamilyData(Family $family): void
     {
-        // Tasks cascade with the family row; nothing else to remove.
+        // Task rows cascade with the family row; photo files live on a disk.
+        app(TaskImageService::class)->deleteAllOfFamily($family);
     }
 }

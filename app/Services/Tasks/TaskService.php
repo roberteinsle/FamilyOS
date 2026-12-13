@@ -51,7 +51,7 @@ class TaskService
      */
     public function forExport(Family $family): Collection
     {
-        return Task::query()->where('family_id', $family->id)->with(['assignees', 'subtasks'])->orderBy('created_at')->get();
+        return Task::query()->where('family_id', $family->id)->with(['assignees', 'subtasks', 'images'])->orderBy('created_at')->get();
     }
 
     /**

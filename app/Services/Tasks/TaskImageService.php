@@ -2,6 +2,7 @@
 
 namespace App\Services\Tasks;
 
+use App\Models\Family;
 use App\Models\Task;
 use App\Models\TaskImage;
 use App\Models\User;
@@ -105,6 +106,14 @@ class TaskImageService
     {
         $task->images()->delete();
         $this->disk()->deleteDirectory("{$task->family_id}/{$task->id}");
+    }
+
+    /**
+     * Removes every photo file of a family, used when the family is purged (rows go with the DB cascade).
+     */
+    public function deleteAllOfFamily(Family $family): void
+    {
+        $this->disk()->deleteDirectory($family->id);
     }
 
     private function belongsTo(Task $task, TaskImage $image): void

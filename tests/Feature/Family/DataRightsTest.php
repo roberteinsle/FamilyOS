@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Modules\Contracts\HasFamilyData;
 use App\Modules\ModuleRegistry;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /** A family with two parents with accounts, a child with an account and a child without one. */
@@ -199,4 +200,19 @@ it('shows the data page to children without the parent sections', function () {
 
     $this->actingAs($erika)->get('/account/data')->assertOk()->assertSee(__('Download export'))->assertSee(__('Delete family'));
     $this->actingAs($lisa)->get('/account/data')->assertOk()->assertDontSee(__('Download export'))->assertDontSee(__('Delete family'))->assertSee(__('Delete account'));
+});
+
+it('removes the photo files of a purged family and keeps other families\' files', function () {
+    Storage::fake('task-images');
+    [$family, $erika] = dataFamily();
+    $other = Member::factory()->create();
+    Storage::disk('task-images')->put("{$family->id}/some-task/photo.jpg", 'x');
+    Storage::disk('task-images')->put("{$other->family_id}/other-task/photo.jpg", 'y');
+
+    $this->actingAs($erika)->postJson('/api/family/deletion', ['confirmation' => $family->name])->assertOk();
+    $this->travel(Family::DELETION_GRACE_DAYS + 1)->days();
+    $this->artisan('families:purge')->assertSuccessful();
+
+    Storage::disk('task-images')->assertMissing("{$family->id}/some-task/photo.jpg");
+    Storage::disk('task-images')->assertExists("{$other->family_id}/other-task/photo.jpg");
 });
