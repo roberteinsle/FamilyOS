@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\ConfirmIdentityController;
 use App\Http\Controllers\Account\DataController;
+use App\Http\Controllers\Account\NotificationController;
 use App\Http\Controllers\Account\PasskeyController;
 use App\Http\Controllers\Account\PasskeyPromptController;
 use App\Http\Controllers\Auth\InvitationController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\MagicLinkController;
 use App\Http\Controllers\FamilyController;
+use App\Http\Controllers\FamilyMailController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\SeoController;
@@ -69,6 +71,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/family/deletion', [DataController::class, 'requestFamilyDeletion'])->name('family.deletion.store');
         Route::delete('/family/deletion', [DataController::class, 'cancelFamilyDeletion'])->name('family.deletion.destroy');
     });
+
+    Route::get('/account/notifications', [NotificationController::class, 'show'])->name('account.notifications');
+    Route::put('/account/notifications', [NotificationController::class, 'update'])->middleware('throttle:family-write')->name('account.notifications.update');
+    Route::middleware('throttle:family-write')->group(function () {
+        Route::put('/family/mail', [FamilyMailController::class, 'update'])->name('family.mail.update');
+        Route::delete('/family/mail', [FamilyMailController::class, 'destroy'])->name('family.mail.destroy');
+    });
+    Route::post('/family/mail/test', [FamilyMailController::class, 'test'])->middleware('throttle:mail-test')->name('family.mail.test');
 
     Route::post('/logout', LogoutController::class)->name('logout');
 

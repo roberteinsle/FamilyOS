@@ -18,10 +18,21 @@ A parent can invite an email address into any member without an account. The inv
 
 Everyone finds **Your data** in the profile menu at the top right.
 
-- **Export (parents):** downloads everything the family stored as one JSON file: the family, its members (with the email address of each account), invitations and the data of every module (for example all tasks). Never included: passkeys, sign-in or invitation tokens, push keys.
+- **Export (parents):** downloads everything the family stored as one JSON file: the family, its members (with the email address of each account), invitations, the family mail account (server and sender only), everyone's notification settings and the data of every module (for example all tasks). Never included: passkeys, sign-in or invitation tokens, push keys, mail username and password.
 - **Delete family (parents):** type the family name to confirm. The family is deleted for good after **30 days**; until then every member sees the date and any parent can press "Keep the family". Deleting removes members, invitations and the data of every module. Accounts stay; their owners can delete them or start a new family.
 - **Delete account (everyone):** type your email address to confirm. The account, its passkeys, push subscriptions and app tokens are deleted right away. The name stays in the family as a member without an account. The last parent with an account cannot leave others behind: make someone else a parent or delete the family. If nobody else in the family has an account, the family is deleted together with the account.
 
 `/delete-account` is a public page that explains these steps; it is the deletion URL for the app stores.
 
 The same actions exist in the API: `GET /api/family/export`, `POST`/`DELETE /api/family/deletion`, `DELETE /api/me` (see [API](API)).
+
+## Email notifications (optional)
+
+By default family notifications (a task was ticked off, a task was assigned to you) arrive as push notifications. A family can additionally send them by email through **its own mail account**:
+
+- A **parent** enters the SMTP account on the family page under "Email notifications": server, port (587 with STARTTLS or 465 with SSL/TLS), user name, password, sender address and name, and how many mails per day at most (default 50). "Send test email to me" checks it.
+- The password is stored encrypted. It is never shown again, not sent to the apps, not logged and not part of the export; leave the field empty to keep it.
+- The server must be a public mail server; addresses in private networks are refused.
+- If sending fails, the parents see it on the family page. The action itself (for example ticking off) is never undone.
+- **Every member** chooses under **Notifications** in the profile menu, per type: push, email, both or off. Without a family mail account, "email" falls back to push.
+- Sign-in links and invitations never go through the family account; they always use the instance's own mail.

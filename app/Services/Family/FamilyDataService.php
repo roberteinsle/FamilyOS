@@ -5,9 +5,11 @@ namespace App\Services\Family;
 use App\Http\Resources\FamilyResource;
 use App\Http\Resources\MemberResource;
 use App\Models\Family;
+use App\Models\FamilyMailSettings;
 use App\Models\Invitation;
 use App\Models\MagicLink;
 use App\Models\Member;
+use App\Models\NotificationPreference;
 use App\Models\User;
 use App\Modules\ModuleRegistry;
 use Illuminate\Support\Facades\DB;
@@ -58,6 +60,17 @@ class FamilyDataService
                 'expires_at' => $invitation->expires_at->toIso8601String(),
                 'accepted_at' => $invitation->accepted_at?->toIso8601String(),
             ])->all(),
+            // Without username and password: exports never contain secrets.
+            'mail_settings' => FamilyMailSettings::query()->where('family_id', $family->id)->first()
+                ?->only(['host', 'port', 'from_address', 'from_name', 'enabled', 'daily_limit']),
+            'notification_preferences' => NotificationPreference::query()
+                ->whereIn('user_id', $members->pluck('user_id')->filter()->all())
+                ->orderBy('user_id')->orderBy('type')->get()
+                ->map(fn (NotificationPreference $preference) => [
+                    'member_id' => $members->firstWhere('user_id', $preference->user_id)?->id,
+                    'type' => $preference->type,
+                    'channel' => $preference->channel,
+                ])->all(),
             'modules' => $modules,
         ];
     }

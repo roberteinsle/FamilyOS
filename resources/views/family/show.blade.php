@@ -8,6 +8,9 @@
                 @case('member-added') {{ __('Member added.') }} @break
                 @case('member-removed') {{ __('Member removed.') }} @break
                 @case('invitation-sent') {{ __('Invitation sent.') }} @break
+                @case('mail-saved') {{ __('Mail account saved.') }} @break
+                @case('mail-deleted') {{ __('Mail account removed.') }} @break
+                @case('mail-test-sent') {{ __('Test email sent. Check your inbox.') }} @break
             @endswitch
         </p>
     @endif
@@ -82,6 +85,85 @@
                 </fieldset>
                 <button type="submit" class="btn-primary">{{ __('Add member') }}</button>
             </form>
+        </section>
+    @endif
+
+    @if ($me->isParent())
+        <section class="card" id="family-mail">
+            <h2 class="text-lg font-semibold">{{ __('Email notifications') }}</h2>
+            <p class="mt-1 text-sm text-muted">{{ __('Optional: with your own mail account, family members can also get notifications by email. Sign-in links never go through it.') }}</p>
+            @error('mail')<p class="error" role="alert">{{ $message }}</p>@enderror
+            @if ($mailSettings?->last_failure_at)
+                <p class="error" role="alert">{{ __('Sending failed on :date. Check the settings and send a test email.', ['date' => $mailSettings->last_failure_at->timezone('Europe/Berlin')->locale(app()->getLocale())->isoFormat('lll')]) }}</p>
+            @elseif ($mailSettings?->last_verified_at)
+                <p class="mt-2 text-sm text-muted">{{ __('Tested successfully on :date.', ['date' => $mailSettings->last_verified_at->timezone('Europe/Berlin')->locale(app()->getLocale())->isoFormat('lll')]) }}</p>
+            @endif
+            <form method="POST" action="{{ route('family.mail.update') }}" class="mt-4 space-y-4" autocomplete="off">
+                @csrf
+                @method('PUT')
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div class="sm:col-span-2">
+                        <label for="mail-host" class="field-label">{{ __('SMTP server') }}</label>
+                        <input id="mail-host" name="host" type="text" required maxlength="255" value="{{ old('host', $mailSettings?->host) }}" class="input" placeholder="smtp.example.com">
+                        @error('host')<p class="error">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="mail-port" class="field-label">{{ __('Port') }}</label>
+                        <select id="mail-port" name="port" class="input">
+                            @foreach ([587 => '587 (STARTTLS)', 465 => '465 (SSL/TLS)'] as $port => $label)
+                                <option value="{{ $port }}" @selected((int) old('port', $mailSettings?->port ?? 587) === $port)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="mail-username" class="field-label">{{ __('User name') }}</label>
+                    <input id="mail-username" name="username" type="text" required maxlength="255" value="{{ old('username', $mailSettings?->username) }}" class="input" autocomplete="off">
+                    @error('username')<p class="error">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="mail-password" class="field-label">{{ __('Password') }}</label>
+                    {{-- The stored password is never sent to the browser. --}}
+                    <input id="mail-password" name="password" type="password" maxlength="255" class="input" autocomplete="new-password"
+                           @unless ($mailSettings) required @endunless placeholder="{{ $mailSettings ? __('Leave empty to keep the saved password') : '' }}">
+                    @error('password')<p class="error">{{ $message }}</p>@enderror
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="mail-from" class="field-label">{{ __('Sender address') }}</label>
+                        <input id="mail-from" name="from_address" type="email" required maxlength="255" value="{{ old('from_address', $mailSettings?->from_address) }}" class="input">
+                        @error('from_address')<p class="error">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="mail-from-name" class="field-label">{{ __('Sender name') }}</label>
+                        <input id="mail-from-name" name="from_name" type="text" maxlength="100" value="{{ old('from_name', $mailSettings?->from_name ?? $family->name) }}" class="input">
+                    </div>
+                </div>
+                <div>
+                    <label for="mail-limit" class="field-label">{{ __('Emails per day at most') }}</label>
+                    <input id="mail-limit" name="daily_limit" type="number" min="1" max="500" value="{{ old('daily_limit', $mailSettings?->daily_limit ?? 50) }}" class="input">
+                    @error('daily_limit')<p class="error">{{ $message }}</p>@enderror
+                </div>
+                <label class="flex items-center gap-2">
+                    <input type="hidden" name="enabled" value="0">
+                    <input type="checkbox" name="enabled" value="1" @checked(old('enabled', $mailSettings?->enabled ?? true))>
+                    {{ __('Send family notifications by email') }}
+                </label>
+                <button type="submit" class="btn-primary">{{ __('Save mail account') }}</button>
+            </form>
+            @if ($mailSettings)
+                <div class="mt-4 flex flex-wrap gap-3">
+                    <form method="POST" action="{{ route('family.mail.test') }}">
+                        @csrf
+                        <button type="submit" class="btn-secondary w-auto">{{ __('Send test email to me') }}</button>
+                    </form>
+                    <form method="POST" action="{{ route('family.mail.destroy') }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-link text-danger">{{ __('Remove mail account') }}</button>
+                    </form>
+                </div>
+            @endif
         </section>
     @endif
 </x-layouts.app>
