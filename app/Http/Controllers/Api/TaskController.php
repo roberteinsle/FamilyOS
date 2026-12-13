@@ -31,7 +31,7 @@ class TaskController extends Controller
         /** @var User $user */
         $user = $request->user();
         $filter = TaskFilter::fromArray($data, TaskFilter::SORT_OLDEST);
-        $query = $this->tasks->list($user, $filter)->with(['assignees', 'subtasks']);
+        $query = $this->tasks->list($user, $filter)->with(['assignees', 'subtasks', 'images']);
 
         if (isset($data['since'])) {
             $query->withTrashed()->where('updated_at', '>', $data['since']);

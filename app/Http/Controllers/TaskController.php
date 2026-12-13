@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Api\TaskImageController;
 use App\Http\Requests\TaskRequest;
 use App\Models\Subtask;
 use App\Models\Task;
+use App\Models\TaskImage;
 use App\Models\User;
 use App\Services\Tasks\SubtaskService;
 use App\Services\Tasks\TaskFilter;
+use App\Services\Tasks\TaskImageService;
 use App\Services\Tasks\TaskService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Task page and plain form fallback for the task list. With JavaScript, the page talks to
@@ -23,7 +28,7 @@ class TaskController extends Controller
     /** Days a done task stays visible on the task page. */
     public const DONE_VISIBLE_DAYS = 7;
 
-    public function __construct(private TaskService $tasks, private SubtaskService $subtasks) {}
+    public function __construct(private TaskService $tasks, private SubtaskService $subtasks, private TaskImageService $images) {}
 
     public function index(Request $request): View|RedirectResponse
     {
@@ -38,7 +43,7 @@ class TaskController extends Controller
         // Invalid filter values fall back to the full list instead of an error page.
         $validator = Validator::make($request->only(['q', 'assignee', 'sort']), TaskFilter::rules());
         $filter = TaskFilter::fromArray($validator->fails() ? [] : $validator->validated());
-        $with = ['assignees', 'creator', 'completer', 'subtasks'];
+        $with = ['assignees', 'creator', 'completer', 'subtasks', 'images'];
 
         return view('tasks.index', [
             'me' => $member,
@@ -58,7 +63,14 @@ class TaskController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $this->tasks->create($user, $request->taskData());
+        $task = $this->tasks->create($user, $request->taskData());
+
+        // Plain form: photos come with the task (with JavaScript they are uploaded one by one).
+        /** @var list<UploadedFile> $files validated as images.* */
+        $files = $request->file('images', []);
+        foreach ($files as $file) {
+            $this->images->add($user, $task, $file);
+        }
 
         return redirect()->route('tasks.index');
     }
@@ -104,6 +116,23 @@ class TaskController extends Controller
         /** @var User $user */
         $user = $request->user();
         $this->subtasks->reopen($user, $task, $subtask);
+
+        return redirect()->route('tasks.index');
+    }
+
+    public function image(Request $request, Task $task, TaskImage $image): BinaryFileResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return TaskImageController::download($this->images->file($user, $task, $image));
+    }
+
+    public function destroyImage(Request $request, Task $task, TaskImage $image): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $this->images->delete($user, $task, $image);
 
         return redirect()->route('tasks.index');
     }

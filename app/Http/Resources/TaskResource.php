@@ -24,6 +24,7 @@ class TaskResource extends JsonResource
             'assignee_ids' => $this->assignees->map(fn (Member $member) => $member->id)->values(),
             'pinned_at' => $this->pinned_at?->toIso8601String(),
             'subtasks' => SubtaskResource::collection($this->subtasks),
+            'images' => TaskImageResource::collection($this->images),
             'created_by_id' => $this->created_by_id,
             'completed_at' => $this->completed_at?->toIso8601String(),
             'completed_by_id' => $this->completed_by_id,

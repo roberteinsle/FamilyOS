@@ -1,4 +1,4 @@
-import { api } from './api';
+import { api, upload } from './api';
 import { queue } from './offline-queue';
 
 // Progressive enhancement of the task list on the home page: forms are sent
@@ -11,6 +11,10 @@ const list = {
 };
 
 function send(entry) {
+    if (entry.file) {
+        // Photos wait in IndexedDB as Blobs until the device is online.
+        return upload(entry.url, entry.file, { id: entry.imageId });
+    }
     return api(entry.method, entry.url, entry.body);
 }
 
@@ -48,6 +52,9 @@ export async function flush() {
             if (response.status === 422 || response.status === 403) {
                 const data = await response.json().catch(() => ({}));
                 showError(data.message);
+            }
+            if (entry.kind === 'image' || entry.kind === 'image-delete') {
+                needsReload = needsReload || response.ok;
             }
             if (entry.kind === 'create') {
                 document.querySelector(`[data-pending-id="${entry.body.id}"]`)?.remove();
@@ -186,10 +193,12 @@ function onSubmit(event) {
         if (!body.title) {
             return;
         }
+        const files = data.getAll('images[]').filter((file) => file instanceof File && file.size > 0);
         applyCreate(body.id, body.title);
         form.reset();
         document.getElementById('new-task')?.close();
-        enqueue({ kind: 'create', method: 'POST', url: '/api/tasks', body });
+        updatePhotoCount(form);
+        queueCreate(body, files);
     } else if (action === 'toggle') {
         const done = item.dataset.done !== '1';
         applyToggle(item, done);
@@ -197,6 +206,9 @@ function onSubmit(event) {
     } else if (action === 'delete') {
         applyDelete(item);
         enqueue({ kind: 'delete', taskId: item.dataset.taskId, method: 'DELETE', url: `/api/tasks/${item.dataset.taskId}` });
+    } else if (action === 'image-delete') {
+        form.closest('li')?.remove();
+        enqueue({ kind: 'image-delete', taskId: item.dataset.taskId, method: 'DELETE', url: form.getAttribute('action').replace(/^.*\/tasks\//, '/api/tasks/') });
     } else if (action === 'subtask-toggle') {
         const subtask = form.closest('[data-subtask-id]');
         const done = subtask.dataset.done !== '1';
@@ -214,6 +226,27 @@ function onSubmit(event) {
         needsReload = true;
         enqueue({ kind: 'pin', taskId: item.dataset.taskId, method: 'PATCH', url: `/api/tasks/${item.dataset.taskId}`, body: { pinned } });
     }
+}
+
+/** The task first, then one upload per photo; all of it waits in the queue while offline. */
+async function queueCreate(body, files) {
+    await queue.add({ kind: 'create', method: 'POST', url: '/api/tasks', body });
+    for (const file of files) {
+        await queue.add({ kind: 'image', taskId: body.id, method: 'POST', url: `/api/tasks/${body.id}/images`, file, imageId: crypto.randomUUID() });
+    }
+    const empty = await flush();
+    if (empty && needsReload) {
+        window.location.reload();
+    }
+}
+
+function updatePhotoCount(form) {
+    const label = form.querySelector('[data-photo-count]');
+    if (!label) {
+        return;
+    }
+    const count = [...form.querySelectorAll('[data-photo-input]')].reduce((sum, input) => sum + input.files.length, 0);
+    label.textContent = count > 0 ? (label.dataset.template || '').replace(':count', count) : '';
 }
 
 /** Date of today plus some days on this device, as Y-m-d. */
@@ -235,6 +268,9 @@ function initFormHelpers() {
         button.addEventListener('click', () => {
             form.querySelector('input[name="due_on"]').value = localDate(Number(button.dataset.dueOffset));
         });
+    }
+    for (const input of form.querySelectorAll('[data-photo-input]')) {
+        input.addEventListener('change', () => updatePhotoCount(form));
     }
     const all = form.querySelector('[data-assign-all]');
     if (all) {

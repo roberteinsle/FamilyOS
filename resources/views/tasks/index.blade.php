@@ -22,7 +22,7 @@
                 <span class="sr-only">{{ __('Cancel') }}</span>
             </a>
         </div>
-        <form method="POST" action="{{ route('tasks.store') }}" class="mt-3 flex flex-col gap-4" data-task-action="create">
+        <form method="POST" action="{{ route('tasks.store') }}" enctype="multipart/form-data" class="mt-3 flex flex-col gap-4" data-task-action="create">
             @csrf
             <input type="hidden" name="id" value="">
             <div>
@@ -63,6 +63,27 @@
                 <textarea id="task-notes" name="notes" rows="2" maxlength="2000" class="input" placeholder="{{ __('Note, link, …') }}">{{ old('notes') }}</textarea>
                 @error('notes')<p class="error">{{ $message }}</p>@enderror
             </div>
+
+            <fieldset>
+                <legend class="field-label">{{ __('Photos (optional)') }}</legend>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="chip cursor-pointer has-focus-visible:ring-2 has-focus-visible:ring-brand/40">
+                        <svg class="mr-1.5 size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>
+                        {{ __('Gallery') }}
+                        <input type="file" name="images[]" accept="image/*" multiple class="sr-only" data-photo-input>
+                    </label>
+                    <label class="chip cursor-pointer has-focus-visible:ring-2 has-focus-visible:ring-brand/40">
+                        <svg class="mr-1.5 size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                        {{ __('Camera') }}
+                        <input type="file" name="images[]" accept="image/*" capture="environment" class="sr-only" data-photo-input>
+                    </label>
+                    <span class="text-sm text-muted" data-photo-count data-template="{{ __(':count photo(s) chosen') }}" aria-live="polite"></span>
+                </div>
+                <p class="mt-1 text-sm text-muted">{{ __('Up to :count photos, :size MB each. Location and camera data are removed.', ['count' => config('familyos.task_images.max_per_task'), 'size' => intdiv((int) config('familyos.task_images.max_upload_kb'), 1024)]) }}</p>
+                @error('images')<p class="error">{{ $message }}</p>@enderror
+                @error('images.*')<p class="error">{{ $message }}</p>@enderror
+                @error('image')<p class="error">{{ $message }}</p>@enderror
+            </fieldset>
 
             <details @if (old('subtasks_text')) open @endif>
                 <summary class="btn-link cursor-pointer">{{ __('Subtasks') }}</summary>
