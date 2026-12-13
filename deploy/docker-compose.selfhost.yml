@@ -1,0 +1,56 @@
+# deploy/docker-compose.selfhost.yml – FamilyOS on your own server, NAS or Raspberry Pi.
+#
+# Put this file as compose.yaml and deploy/selfhost.env.example as .env into one
+# folder, fill in .env (see handbuch/Self-hosting.md), then: docker compose up -d
+#
+# The app listens on 127.0.0.1:8080 only. Put a reverse proxy with HTTPS in front
+# (Caddy, Traefik, Cloudflare Tunnel); passkeys, the service worker and push need HTTPS.
+# Migrations run on every start. No secrets in this file: everything comes from .env.
+services:
+  app:
+    image: ${FAMILYOS_IMAGE:?Set FAMILYOS_IMAGE in .env}:${FAMILYOS_TAG:-latest}
+    pull_policy: always
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: "5432"
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+    ports:
+      - "${FAMILYOS_BIND:-127.0.0.1}:${FAMILYOS_PORT:-8080}:8080"
+    volumes:
+      - app-storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-familyos}
+      POSTGRES_USER: ${DB_USERNAME:-familyos}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      # From PostgreSQL 18 on, PGDATA lives below /var/lib/postgresql/<version>/docker.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      retries: 10
+
+volumes:
+  app-storage:
+  db-data:
