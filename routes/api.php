@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\DataController;
 use App\Http\Controllers\Api\FamilyController;
 use App\Http\Controllers\Api\InstanceController;
 use App\Http\Controllers\Api\MeController;
@@ -24,6 +25,14 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('/family', [FamilyController::class, 'show'])->name('api.family.show');
     Route::post('/family', [FamilyController::class, 'store'])->middleware('throttle:family-write')->name('api.family.store');
     Route::patch('/family', [FamilyController::class, 'update'])->middleware('throttle:family-write')->name('api.family.update');
+
+    // Data rights: export (parents), deleting the family (parents, grace period) and one's own account.
+    Route::get('/family/export', [DataController::class, 'export'])->middleware('throttle:export')->name('api.family.export');
+    Route::middleware('throttle:family-write')->group(function () {
+        Route::post('/family/deletion', [DataController::class, 'requestFamilyDeletion'])->name('api.family.deletion.store');
+        Route::delete('/family/deletion', [DataController::class, 'cancelFamilyDeletion'])->name('api.family.deletion.destroy');
+        Route::delete('/me', [DataController::class, 'destroyAccount'])->name('api.me.destroy');
+    });
 
     Route::get('/members', [MemberController::class, 'index'])->name('api.members.index');
     Route::middleware('throttle:family-write')->group(function () {

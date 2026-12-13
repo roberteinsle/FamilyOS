@@ -2,6 +2,7 @@
 
 namespace App\Modules;
 
+use App\Modules\Contracts\HasFamilyData;
 use App\Modules\Contracts\HomeWidget;
 use App\Modules\Contracts\Module;
 use InvalidArgumentException;
@@ -31,6 +32,27 @@ class ModuleRegistry
     public function has(string $key): bool
     {
         return isset($this->modules[$key]);
+    }
+
+    /**
+     * Every registered module, active or not (data of a switched-off module
+     * still belongs to the families: export and deletion use this list).
+     *
+     * @return list<Module>
+     */
+    public function all(): array
+    {
+        return array_values($this->modules);
+    }
+
+    /**
+     * Modules that keep family data (export, deletion).
+     *
+     * @return list<Module&HasFamilyData>
+     */
+    public function withFamilyData(): array
+    {
+        return array_values(array_filter($this->all(), fn (Module $module) => $module instanceof HasFamilyData));
     }
 
     /**

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\ConfirmIdentityController;
+use App\Http\Controllers\Account\DataController;
 use App\Http\Controllers\Account\PasskeyController;
 use App\Http\Controllers\Account\PasskeyPromptController;
 use App\Http\Controllers\Auth\InvitationController;
@@ -57,7 +58,18 @@ Route::get('/legal/{type}', [LegalPageController::class, 'show'])
     ->whereIn('type', InstanceService::LEGAL_TYPES)
     ->name('legal.show');
 
+// Public: how to delete an account (linked from the app stores). Signed in: straight to the form.
+Route::get('/delete-account', [DataController::class, 'deletionInfo'])->name('account.deletion-info');
+
 Route::middleware('auth')->group(function () {
+    Route::get('/account/data', [DataController::class, 'show'])->name('account.data');
+    Route::get('/account/data/export', [DataController::class, 'export'])->middleware('throttle:export')->name('account.export');
+    Route::middleware('throttle:family-write')->group(function () {
+        Route::delete('/account', [DataController::class, 'destroy'])->name('account.destroy');
+        Route::post('/family/deletion', [DataController::class, 'requestFamilyDeletion'])->name('family.deletion.store');
+        Route::delete('/family/deletion', [DataController::class, 'cancelFamilyDeletion'])->name('family.deletion.destroy');
+    });
+
     Route::post('/logout', LogoutController::class)->name('logout');
 
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');

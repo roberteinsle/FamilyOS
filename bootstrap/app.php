@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CloudflareRealIp;
+use App\Http\Middleware\RunHousekeeping;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
             'throttle:global',
+            RunHousekeeping::class,
         ]);
         $middleware->api(append: [SetLocale::class]);
     })

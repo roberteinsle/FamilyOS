@@ -41,6 +41,14 @@ An instance that other families use needs an imprint, a privacy policy and terms
 
 Write the legal pages before you set `REGISTRATION_OPEN=true`.
 
+## Deleted families
+
+A family that a parent deleted is removed for good 30 days later. The app does this itself at most once an hour after a request (no scheduler container needed). To run it independently of traffic, add a daily cron job or Coolify scheduled task with:
+
+```bash
+php artisan families:purge
+```
+
 ## Landing page and search engines
 
 Guests on `/` see the public landing page; signed-in people get the home page of the app. The landing page exists in every UI language (`/` in English, `/?lang=de|fr|es` for the others) with canonical and `hreflang` links, Open Graph tags and JSON-LD (`SoftwareApplication`).

@@ -7,6 +7,10 @@
                 : __('Enter your email. We will send you a link to sign in.') }}
         </p>
 
+        @if (session('status') === 'account-deleted')
+            <p class="notice mt-5" role="status">{{ __('Your account has been deleted.') }}</p>
+        @endif
+
         @if (session('status') === 'link-sent')
             <p class="notice mt-5" role="status">
                 {{ __('If an account or an invitation exists for this address, a link is on its way. Please check your inbox.') }}

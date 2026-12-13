@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * @property string $id
  * @property string $name
+ * @property Carbon|null $deletion_requested_at set when a parent asked to delete the family
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -30,6 +31,21 @@ class Family extends Model
     }
 
     protected $fillable = ['name'];
+
+    /** Days between the deletion request and the purge. */
+    public const DELETION_GRACE_DAYS = 30;
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['deletion_requested_at' => 'datetime'];
+    }
+
+    /** When the family will be removed for good, or null if no deletion was requested. */
+    public function deletionDueAt(): ?Carbon
+    {
+        return $this->deletion_requested_at?->copy()->addDays(self::DELETION_GRACE_DAYS);
+    }
 
     /**
      * @return HasMany<Member, $this>
