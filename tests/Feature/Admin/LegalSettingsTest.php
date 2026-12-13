@@ -67,7 +67,7 @@ it('saves the details once and generates the imprint in every language', functio
 
     expect(LegalPage::where('type', 'imprint')->pluck('locale')->sort()->values()->all())->toBe(['de', 'en', 'es', 'fr']);
 
-    $this->withHeader('Accept-Language', 'de')->get('/legal/imprint')->assertOk()
+    $this->get('/de/legal/imprint')->assertOk()
         ->assertSee('Angaben gemäß § 5 DDG')
         ->assertSee('Erika Mustermann')
         ->assertSee('Musterstraße 1')
@@ -78,9 +78,9 @@ it('saves the details once and generates the imprint in every language', functio
         ->assertSee('<h2>Bildnachweise</h2>', false)
         ->assertSee('nicht verpflichtet, an Streitbeilegungsverfahren');
 
-    $this->withHeader('Accept-Language', 'fr')->get('/legal/imprint')->assertOk()->assertSee('Informations selon le § 5 DDG');
-    $this->withHeader('Accept-Language', 'es')->get('/legal/imprint')->assertOk()->assertSee('Información según el § 5 DDG');
-    $this->withHeader('Accept-Language', 'en')->get('/legal/imprint')->assertOk()->assertSee('Information according to § 5 DDG');
+    $this->get('/fr/legal/imprint')->assertOk()->assertSee('Informations selon le § 5 DDG');
+    $this->get('/es/legal/imprint')->assertOk()->assertSee('Información según el § 5 DDG');
+    $this->get('/en/legal/imprint')->assertOk()->assertSee('Information according to § 5 DDG');
 
     // Optional parts that were left empty do not appear.
     expect(LegalPage::where('type', 'imprint')->where('locale', 'de')->value('content'))
@@ -142,7 +142,7 @@ it('generates the terms of use with the operator details', function () {
     app(LegalSettings::class)->update(legalDetails());
     app(LegalSettings::class)->generate('terms');
 
-    $this->withHeader('Accept-Language', 'de')->get('/legal/terms')->assertOk()
+    $this->get('/de/legal/terms')->assertOk()
         ->assertSee('Erika Mustermann')
         ->assertSee('mailto:hello%40example.com', false);
     expect(app(InstanceService::class)->legalLinks())->toHaveKey('terms');
@@ -155,7 +155,7 @@ it('escapes HTML and Markdown in the details', function () {
     ]));
     app(LegalSettings::class)->generate('imprint');
 
-    $html = (string) $this->get('/legal/imprint')->assertOk()->getContent();
+    $html = (string) $this->get('/en/legal/imprint')->assertOk()->getContent();
 
     expect($html)
         ->not->toContain('<script>alert(1)')

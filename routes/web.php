@@ -12,12 +12,14 @@ use App\Http\Controllers\Auth\MagicLinkController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\FamilyMailController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TaskController;
 use App\Http\Middleware\NoReferrer;
 use App\Services\Instance\InstanceService;
 use App\Support\AdminArea;
+use App\Support\LandingPage;
 use App\Support\SecureToken;
 use Illuminate\Support\Facades\Route;
 
@@ -46,8 +48,18 @@ Route::middleware([NoReferrer::class])->group(function () {
         ->name('invitation.send');
 });
 
-// Guests see the public landing page, signed-in users their dashboard.
+// Signed-in users see their dashboard; guests go to the landing page in their language.
 Route::get('/', HomeController::class)->name('home');
+
+// Public pages, one URL per language: /en, /de, /fr, /es and the legal pages below them.
+Route::prefix('{locale}')->where(['locale' => LandingPage::localePattern()])->group(function () {
+    Route::get('/', LandingController::class)->name('landing');
+
+    // Imprint, privacy policy and terms of this instance (generated in the admin area or an external URL).
+    Route::get('/legal/{type}', [LegalPageController::class, 'show'])
+        ->whereIn('type', InstanceService::LEGAL_TYPES)
+        ->name('legal.show');
+});
 
 // For search engines and AI crawlers (only the landing page is indexable).
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
@@ -55,10 +67,10 @@ Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap
 Route::get('/llms.txt', [SeoController::class, 'llms'])->name('seo.llms');
 Route::get('/og-image', [SeoController::class, 'ogImage'])->name('seo.og-image');
 
-// Imprint, privacy policy and terms of this instance (written in the admin area or an external URL).
-Route::get('/legal/{type}', [LegalPageController::class, 'show'])
+// Old links without a language (mails, bookmarks) go to the page in the visitor's language.
+Route::get('/legal/{type}', [LegalPageController::class, 'redirect'])
     ->whereIn('type', InstanceService::LEGAL_TYPES)
-    ->name('legal.show');
+    ->name('legal.redirect');
 
 // Public: how to delete an account (linked from the app stores). Signed in: straight to the form.
 Route::get('/delete-account', [DataController::class, 'deletionInfo'])->name('account.deletion-info');

@@ -27,7 +27,7 @@ class SeoController extends Controller
     public function sitemap(SeoSettings $seo): Response
     {
         return response()
-            ->view('seo.sitemap', ['urls' => $seo->indexedUrls(), 'defaultUrl' => url('/')])
+            ->view('seo.sitemap', ['urls' => $seo->indexedUrls(), 'xDefault' => $seo->xDefaultUrl()])
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 

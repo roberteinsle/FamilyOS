@@ -3,21 +3,37 @@
 namespace App\Support;
 
 /**
- * URLs of the public landing page, one per language. English is the default
- * language and lives on "/", the others on "/?lang=xx" (see SetLocale).
- * Used by the landing page (canonical, hreflang) and by sitemap.xml.
+ * URLs of the public pages, one per language: the landing page lives on
+ * "/en", "/de", "/fr", "/es", the legal pages below it ("/de/legal/imprint").
+ * "/" itself only sends guests to their language (x-default) and shows
+ * signed-in users their dashboard. Used by the landing page (canonical,
+ * hreflang, language links), sitemap.xml and llms.txt.
  */
 class LandingPage
 {
+    /** @return list<string> UI languages, the first is the default. */
+    public static function locales(): array
+    {
+        return array_map('strval', array_keys((array) config('familyos.locales')));
+    }
+
+    /** Route constraint for the {locale} path segment of public pages. */
+    public static function localePattern(): string
+    {
+        return implode('|', array_map(fn (string $locale): string => preg_quote($locale, '#'), self::locales()));
+    }
+
+    public static function isLocale(mixed $locale): bool
+    {
+        return is_string($locale) && in_array($locale, self::locales(), true);
+    }
+
     /** @return array<string, string> locale => absolute URL */
     public static function urls(): array
     {
-        $locales = array_keys((array) config('familyos.locales'));
-        $default = $locales[0] ?? 'en';
-
         $urls = [];
-        foreach ($locales as $locale) {
-            $urls[$locale] = $locale === $default ? url('/') : url('/').'?lang='.$locale;
+        foreach (self::locales() as $locale) {
+            $urls[$locale] = route('landing', ['locale' => $locale]);
         }
 
         return $urls;
@@ -25,7 +41,19 @@ class LandingPage
 
     public static function url(string $locale): string
     {
-        return self::urls()[$locale] ?? url('/');
+        return self::urls()[$locale] ?? self::defaultUrl();
+    }
+
+    /** "/": redirects guests to the landing page in their language (hreflang x-default). */
+    public static function defaultUrl(): string
+    {
+        return url('/');
+    }
+
+    /** The default language (English); x-default is only announced while it is indexed. */
+    public static function defaultLocale(): string
+    {
+        return self::locales()[0] ?? 'en';
     }
 
     /** Open Graph locale (en_US …) for a UI language. */

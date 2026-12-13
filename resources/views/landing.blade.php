@@ -1,5 +1,5 @@
 {{--
-    Public landing page for guests on "/", in every UI language.
+    Public landing page for guests, one URL per UI language (/en, /de, /fr, /es; see LandingPage).
     Module cards come from the ModuleRegistry ($activeModules) and PlannedModules ($upcoming),
     so a new or changed module shows up here through its label() and description().
     Only promise what exists or is planned in an issue.
@@ -18,6 +18,7 @@
     $ogImage = $seo->ogImageUrl();
     $indexed = $seo->isIndexed($locale);
     $alternates = $seo->indexedUrls();
+    $canonical = $urls[$locale] ?? LandingPage::defaultUrl();
 
     // Features of the platform itself, independent of a module (fixed markup for the icons).
     $features = [
@@ -43,7 +44,7 @@
         '@type' => 'SoftwareApplication',
         'name' => $app,
         'description' => $description,
-        'url' => $urls[$locale] ?? url('/'),
+        'url' => $canonical,
         'applicationCategory' => 'LifestyleApplication',
         'operatingSystem' => 'Web browser (installable PWA)',
         'inLanguage' => array_keys($urls),
@@ -61,19 +62,19 @@
 <x-layouts.app :document-title="$title" :description="$description" :indexable="$indexed" wide>
     <x-slot:head>
         @if ($indexed)
-            <link rel="canonical" href="{{ $urls[$locale] ?? url('/') }}">
+            <link rel="canonical" href="{{ $canonical }}">
             @foreach ($alternates as $code => $href)
                 <link rel="alternate" hreflang="{{ $code }}" href="{{ $href }}">
             @endforeach
-            @if (in_array(url('/'), $alternates, true))
-                <link rel="alternate" hreflang="x-default" href="{{ url('/') }}">
+            @if ($xDefault = $seo->xDefaultUrl())
+                <link rel="alternate" hreflang="x-default" href="{{ $xDefault }}">
             @endif
         @endif
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="{{ $app }}">
         <meta property="og:title" content="{{ $title }}">
         <meta property="og:description" content="{{ $description }}">
-        <meta property="og:url" content="{{ $urls[$locale] ?? url('/') }}">
+        <meta property="og:url" content="{{ $canonical }}">
         <meta property="og:image" content="{{ $ogImage }}">
         <meta property="og:locale" content="{{ LandingPage::ogLocale($locale) }}">
         @foreach (array_keys($alternates) as $code)
@@ -170,7 +171,7 @@
     <footer class="border-t border-line pt-6 text-center text-sm text-muted">
         <nav aria-label="{{ __('Language') }}" class="flex flex-wrap justify-center gap-4">
             @foreach (config('familyos.locales') as $code => $name)
-                <a href="{{ url('/') }}?lang={{ $code }}" lang="{{ $code }}" hreflang="{{ $code }}"
+                <a href="{{ LandingPage::url($code) }}" lang="{{ $code }}" hreflang="{{ $code }}"
                    @class(['font-semibold text-ink' => $locale === $code, 'hover:text-ink' => $locale !== $code])
                    @if ($locale === $code) aria-current="true" @endif>{{ $name }}</a>
             @endforeach

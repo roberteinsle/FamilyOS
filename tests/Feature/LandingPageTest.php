@@ -4,8 +4,8 @@ use App\Models\User;
 use App\Modules\ModuleRegistry;
 use App\Modules\Tasks\TasksModule;
 
-it('shows the landing page to guests on /', function () {
-    $this->get('/')
+it('shows the landing page to guests on /en', function () {
+    $this->get('/en')
         ->assertOk()
         ->assertViewIs('landing')
         ->assertSee(route('login'), false)
@@ -17,8 +17,34 @@ it('keeps the dashboard for signed-in users', function () {
     $this->actingAs(User::factory()->create())->get('/')->assertRedirect(route('family.create'));
 });
 
+it('sends signed-in users from the landing page to their dashboard', function () {
+    $this->actingAs(User::factory()->create())->get('/de')->assertRedirect(route('home'));
+});
+
+it('sends guests on / to the landing page in their language', function () {
+    $this->get('/')->assertStatus(302)->assertRedirect(url('/en'))->assertHeader('Vary', 'Accept-Language, Cookie');
+    $this->withHeader('Accept-Language', 'de-DE,de;q=0.9')->get('/')->assertStatus(302)->assertRedirect(url('/de'));
+    $this->withHeader('Accept-Language', 'it-IT')->get('/')->assertRedirect(url('/en'));
+});
+
+it('remembers the language a guest opened last', function () {
+    $this->get('/fr')->assertOk();
+
+    $this->get('/')->assertRedirect(url('/fr'));
+    $this->get('/login')->assertSee('<html lang="fr"', false);
+});
+
+it('moves old ?lang= links permanently to the language path', function (string $locale) {
+    $this->get('/?lang='.$locale)->assertStatus(301)->assertRedirect(url('/'.$locale));
+})->with(['en', 'de', 'fr', 'es']);
+
+it('ignores unknown languages in old links and paths', function () {
+    $this->get('/?lang=it')->assertStatus(302)->assertRedirect(url('/en'));
+    $this->get('/it')->assertNotFound();
+});
+
 it('lists the active modules from the registry and the planned ones as coming soon', function () {
-    $this->get('/')
+    $this->get('/en')
         ->assertOk()
         ->assertSee('data-module="tasks"', false)
         ->assertSee(app(ModuleRegistry::class)->active()[0]->description())
@@ -36,24 +62,24 @@ it('drops a planned module from "coming soon" once it is active', function () {
         }
     });
 
-    $this->get('/')->assertOk()->assertDontSee('data-planned-module="shopping"', false)->assertSee('data-module="shopping"', false);
+    $this->get('/en')->assertOk()->assertDontSee('data-planned-module="shopping"', false)->assertSee('data-module="shopping"', false);
 });
 
 it('invites to register when registration is open', function () {
     config(['familyos.registration_open' => true]);
 
-    $this->get('/')->assertOk()->assertSee('Get started')->assertSee('Create your family')
+    $this->get('/en')->assertOk()->assertSee('Get started')->assertSee('Create your family')
         ->assertDontSee('Registration is by invitation only for now.');
 });
 
 it('says registration is by invitation when it is closed', function () {
     config(['familyos.registration_open' => false]);
 
-    $this->get('/')->assertOk()->assertSee('Registration is by invitation only for now.')->assertDontSee('Get started');
+    $this->get('/en')->assertOk()->assertSee('Registration is by invitation only for now.')->assertDontSee('Get started');
 });
 
 it('is translated into every UI language', function (string $locale, string $headline) {
-    $this->get('/?lang='.$locale)->assertOk()->assertSee('<html lang="'.$locale.'"', false)->assertSee($headline);
+    $this->get('/'.$locale)->assertOk()->assertSee('<html lang="'.$locale.'"', false)->assertSee($headline);
 })->with([
     ['de', 'Gemeinsam als Familie mehr schaffen'],
     ['fr', 'Avancer ensemble, en famille'],
@@ -61,13 +87,15 @@ it('is translated into every UI language', function (string $locale, string $hea
 ]);
 
 it('has canonical, hreflang, Open Graph and JSON-LD for search engines', function () {
-    $html = $this->get('/?lang=de')->assertOk()->getContent();
+    $html = $this->get('/de')->assertOk()->getContent();
 
     expect($html)
-        ->toContain('<link rel="canonical" href="'.url('/').'?lang=de">')
-        ->toContain('hreflang="en" href="'.url('/').'"')
-        ->toContain('hreflang="fr" href="'.url('/').'?lang=fr"')
-        ->toContain('hreflang="x-default"')
+        ->toContain('<link rel="canonical" href="'.url('/de').'">')
+        ->toContain('hreflang="en" href="'.url('/en').'"')
+        ->toContain('hreflang="fr" href="'.url('/fr').'"')
+        ->toContain('hreflang="x-default" href="'.url('/').'"')
+        ->toContain('<meta property="og:url" content="'.url('/de').'">')
+        ->not->toContain('?lang=')
         ->toContain('<meta name="description"')
         ->toContain('property="og:locale" content="de_DE"')
         ->toContain('"@type":"SoftwareApplication"');
@@ -78,17 +106,18 @@ it('has canonical, hreflang, Open Graph and JSON-LD for search engines', functio
 
 it('only links the source code when an https URL is configured', function () {
     config(['familyos.source_url' => null]);
-    $this->get('/')->assertDontSee('View the source code');
+    $this->get('/en')->assertDontSee('View the source code');
 
     config(['familyos.source_url' => 'javascript:alert(1)']);
-    $this->get('/')->assertDontSee('javascript:alert', false);
+    $this->get('/en')->assertDontSee('javascript:alert', false);
 
     config(['familyos.source_url' => 'https://example.com/familyos']);
-    $this->get('/')->assertSee('href="https://example.com/familyos"', false);
+    $this->get('/en')->assertSee('href="https://example.com/familyos"', false);
 });
 
 it('keeps the app, sign-in, API and admin out of search engines', function () {
-    $this->get('/')->assertHeaderMissing('X-Robots-Tag');
+    $this->get('/en')->assertHeaderMissing('X-Robots-Tag');
+    $this->get('/de')->assertHeaderMissing('X-Robots-Tag');
     $this->get('/login')->assertHeader('X-Robots-Tag', 'noindex, nofollow')->assertSee('noindex', false);
     $this->getJson('/api/modules')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 });
@@ -102,6 +131,7 @@ it('serves robots.txt with the sitemap and the private areas disallowed', functi
         ->assertSee('Disallow: /verwaltung')
         ->assertSee('Disallow: /api/')
         ->assertSee('Disallow: /login/')
+        ->assertSee('Allow: /de$')
         ->assertHeaderMissing('X-Robots-Tag');
 });
 
@@ -110,7 +140,9 @@ it('serves a sitemap with every language version of the landing page', function 
 
     $doc = simplexml_load_string((string) $xml);
     expect($doc)->not->toBeFalse()->and($doc->url)->toHaveCount(4)
-        ->and((string) $xml)->toContain('<loc>'.url('/').'?lang=es</loc>');
+        ->and((string) $xml)->toContain('<loc>'.url('/es').'</loc>')
+        ->toContain('hreflang="x-default" href="'.url('/').'"')
+        ->not->toContain('?lang=');
 });
 
 it('serves llms.txt in English with the modules', function () {

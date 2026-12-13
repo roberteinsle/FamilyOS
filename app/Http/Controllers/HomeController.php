@@ -4,15 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Modules\ModuleRegistry;
-use App\Modules\PlannedModules;
 use App\Support\LandingPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Home page. Guests get the public landing page; signed-in users a small
- * dashboard built from the widgets of the active modules.
+ * Home page "/". Signed-in users get a small dashboard built from the widgets
+ * of the active modules; guests are sent to the landing page in their
+ * language (LandingController), which makes "/" the hreflang x-default.
  */
 class HomeController extends Controller
 {
@@ -22,12 +22,13 @@ class HomeController extends Controller
         $user = $request->user();
 
         if ($user === null) {
-            return view('landing', [
-                'activeModules' => $modules->active(),
-                'upcoming' => PlannedModules::upcoming($modules),
-                'registrationOpen' => (bool) config('familyos.registration_open'),
-                'sourceUrl' => LandingPage::sourceUrl(),
-            ]);
+            // Old links (?lang=de) moved for good; otherwise SetLocale picked the
+            // language (last choice, then browser), so the target depends on the visitor.
+            $permanent = LandingPage::isLocale($request->query('lang'));
+
+            return redirect()
+                ->to(LandingPage::url(app()->getLocale()), $permanent ? 301 : 302)
+                ->header('Vary', 'Accept-Language, Cookie');
         }
 
         $member = $user->member()->with('family')->first();
