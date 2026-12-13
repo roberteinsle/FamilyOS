@@ -45,7 +45,7 @@ it('uses the defaults from the code when nothing is set', function () {
 
     expect($html)
         ->toContain('<title>Der Open-Source-Familienplaner · '.config('app.name').'</title>')
-        ->toContain('property="og:image" content="'.url('/icons/icon-512.png').'"');
+        ->toContain('property="og:image" content="'.url(SeoSettings::DEFAULT_OG_IMAGE).'"');
 
     $this->get('/sitemap.xml')->assertOk()->assertSee('<loc>'.url('/').'?lang=fr</loc>', false);
 });
@@ -144,11 +144,11 @@ it('serves the uploaded Open Graph image and uses it on the landing page', funct
         ->assertSee('content="summary_large_image"', false);
     $this->get('/og-image')->assertOk()->assertHeader('Content-Type', 'image/png');
 
-    // Removing it deletes the file and goes back to the app icon.
+    // Removing it deletes the file and goes back to the social preview.
     saveSeo(['og_image' => null]);
     Storage::disk(SeoSettings::OG_DISK)->assertMissing($path);
     $this->get('/og-image')->assertNotFound();
-    $this->get('/')->assertSee('property="og:image" content="'.url('/icons/icon-512.png').'"', false);
+    $this->get('/')->assertSee('property="og:image" content="'.url(SeoSettings::DEFAULT_OG_IMAGE).'"', false);
 });
 
 it('only accepts image paths it stored itself', function (string $path) {
