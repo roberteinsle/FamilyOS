@@ -29,7 +29,7 @@ it('builds initials from names and email addresses', function (string $name, str
 it('puts only the initials and a valid colour into the SVG', function () {
     $svg = base64_decode(Str::after(InitialsAvatarProvider::dataUri('Erika Mustermann', '"/><script>'), 'base64,'));
 
-    expect($svg)->toContain('>EM</text>')->toContain('fill="#4338ca"')->not->toContain('<script>');
+    expect($svg)->toContain('>EM</text>')->toContain('fill="#4a2343"')->not->toContain('<script>');
 });
 
 it('links back to the app right below the dashboard', function () {

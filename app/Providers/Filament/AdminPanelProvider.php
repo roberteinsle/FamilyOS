@@ -6,6 +6,7 @@ use App\Filament\AvatarProviders\InitialsAvatarProvider;
 use App\Http\Middleware\RequirePasskey;
 use App\Modules\ModuleRegistry;
 use App\Support\AdminArea;
+use App\Support\Brand;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -35,8 +36,9 @@ class AdminPanelProvider extends PanelProvider
             // No Filament login (it would use passwords): guests go to the app's /login.
             // Admins additionally need a passkey (RequirePasskey).
             ->colors([
-                'primary' => Color::hex('#4a2343'),
+                'primary' => Color::hex(Brand::THEME_COLOR),
             ])
+            ->favicon(Brand::asset('favicon.svg'))
             // Initials as inline SVG: no request to ui-avatars.com (CSP, privacy).
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->navigationItems([

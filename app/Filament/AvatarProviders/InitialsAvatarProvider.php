@@ -2,6 +2,7 @@
 
 namespace App\Filament\AvatarProviders;
 
+use App\Support\Brand;
 use Filament\AvatarProviders\Contracts\AvatarProvider;
 use Filament\Facades\Filament;
 use Filament\Support\Colors\Color;
@@ -21,11 +22,11 @@ class InitialsAvatarProvider implements AvatarProvider
         return self::dataUri(Filament::getNameForDefaultAvatar($record), self::background());
     }
 
-    public static function dataUri(string $name, string $background = '#4338ca'): string
+    public static function dataUri(string $name, string $background = Brand::THEME_COLOR): string
     {
         $initials = self::initials($name);
         $text = htmlspecialchars($initials, ENT_XML1 | ENT_QUOTES, 'UTF-8');
-        $fill = preg_match('/^#[0-9a-fA-F]{3,8}$/', $background) === 1 ? $background : '#4338ca';
+        $fill = preg_match('/^#[0-9a-fA-F]{3,8}$/', $background) === 1 ? $background : Brand::THEME_COLOR;
 
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
             .'<rect width="64" height="64" fill="'.$fill.'"/>'
@@ -61,6 +62,6 @@ class InitialsAvatarProvider implements AvatarProvider
     {
         $shade = FilamentColor::getColor('primary')[600] ?? null;
 
-        return is_string($shade) ? Color::convertToHex($shade) : '#4338ca';
+        return is_string($shade) ? Color::convertToHex($shade) : Brand::THEME_COLOR;
     }
 }
