@@ -10,10 +10,11 @@
         <meta name="robots" content="noindex, nofollow">
     @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#4a2343">
-    <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="theme-color" content="{{ \App\Support\Brand::THEME_COLOR }}">
+    <link rel="manifest" href="{{ \App\Support\Brand::asset('manifest.webmanifest') }}">
+    <link rel="icon" href="{{ \App\Support\Brand::asset('favicon.ico') }}" sizes="48x48">
+    <link rel="icon" href="{{ \App\Support\Brand::asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ \App\Support\Brand::asset('icons/apple-touch-icon.png') }}">
     <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
     <meta name="mobile-web-app-capable" content="yes">
     @auth

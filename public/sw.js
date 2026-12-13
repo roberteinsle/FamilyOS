@@ -1,8 +1,8 @@
 // FamilyOS service worker: keeps the home page and the module pages usable
 // offline. Pages in OFFLINE_PAGES: network first, the last copy as fallback. Built assets and
-// icons: cache first (file names carry a hash). The API is never cached;
+// icons: cache first (build files carry a hash, icons a ?v= from App\Support\Brand). The API is never cached;
 // offline changes wait in IndexedDB (resources/js/offline-queue.js).
-const VERSION = 'v4';
+const VERSION = 'v5';
 // Signed-in pages kept for offline use (home and the module pages).
 const OFFLINE_PAGES = ['/', '/tasks'];
 const PAGES = `pages-${VERSION}`;
@@ -47,7 +47,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    if (url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/') || url.pathname === '/manifest.webmanifest' || url.pathname === '/favicon.svg') {
+    if (url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/') || url.pathname === '/manifest.webmanifest' || url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico') {
         event.respondWith(cacheFirst(request));
     }
 });
