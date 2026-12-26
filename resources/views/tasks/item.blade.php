@@ -43,7 +43,7 @@
             <p class="mt-1 text-sm break-words whitespace-pre-line">{{ \App\Support\Linkify::html($task->notes) }}</p>
         @endif
         @if ($task->images->isNotEmpty())
-            <ul class="mt-2 flex flex-wrap gap-2">
+            <ul class="mt-4 flex flex-wrap gap-4">
                 @foreach ($task->images as $image)
                     <li class="relative">
                         <a href="{{ route('tasks.images.show', [$task, $image]) }}" target="_blank" rel="noopener">
@@ -51,10 +51,13 @@
                                  width="{{ $image->width }}" height="{{ $image->height }}" loading="lazy" class="size-20 rounded-lg border border-line object-cover">
                         </a>
                         @if ($mayChange)
-                            <form method="POST" action="{{ route('tasks.images.destroy', [$task, $image]) }}" class="absolute -top-1.5 -right-1.5" data-task-action="image-delete">
+                            <form method="POST" action="{{ route('tasks.images.destroy', [$task, $image]) }}" class="absolute -top-1.5 -right-1.5" data-task-action="image-delete"
+                                  data-confirm-title="{{ __('Delete photo?') }}"
+                                  data-confirm-text="{{ __('The photo will be deleted for the whole family.') }}"
+                                  data-confirm-action="{{ __('Delete photo') }}">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="flex size-6 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-sm hover:text-danger"
+                                <button type="submit" class="relative flex size-6 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-sm after:absolute after:-inset-[0.6875rem] after:content-[''] hover:text-danger"
                                         aria-label="{{ __('Delete photo :number of :title', ['number' => $loop->iteration, 'title' => $task->title]) }}">
                                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                                 </button>
@@ -65,10 +68,10 @@
             </ul>
         @endif
         @if ($task->subtasks->isNotEmpty())
-            <ul class="mt-2 flex flex-col gap-1.5">
+            <ul class="mt-1 flex flex-col">
                 @foreach ($task->subtasks as $subtask)
                     @php($subDone = $subtask->isDone())
-                    <li class="subtask flex items-center gap-2" data-subtask-id="{{ $subtask->id }}" data-done="{{ $subDone ? '1' : '0' }}">
+                    <li class="subtask flex min-h-11 items-center gap-2" data-subtask-id="{{ $subtask->id }}" data-done="{{ $subDone ? '1' : '0' }}">
                         <form method="POST" action="{{ $subDone ? route('tasks.subtasks.reopen', [$task, $subtask]) : route('tasks.subtasks.complete', [$task, $subtask]) }}" data-task-action="subtask-toggle">
                             @csrf
                             @method($subDone ? 'DELETE' : 'PUT')
@@ -86,21 +89,26 @@
         @endif
     </div>
     @if ($mayChange)
-        <div class="flex shrink-0 items-center gap-1">
+        <div class="-mt-2.5 -mr-3 flex shrink-0 items-center">
             @unless ($done)
                 <form method="POST" action="{{ route('tasks.pin', $task) }}" data-task-action="pin">
                     @csrf
                     @method($task->isPinned() ? 'DELETE' : 'PUT')
-                    <button type="submit" class="btn-link {{ $task->isPinned() ? '' : 'text-muted' }} p-1" aria-pressed="{{ $task->isPinned() ? 'true' : 'false' }}"
+                    <button type="submit" class="btn-icon {{ $task->isPinned() ? 'text-brand' : 'text-muted' }}" aria-pressed="{{ $task->isPinned() ? 'true' : 'false' }}"
                             aria-label="{{ $task->isPinned() ? __('Unpin: :title', ['title' => $task->title]) : __('Pin to the top: :title', ['title' => $task->title]) }}">
                         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/></svg>
                     </button>
                 </form>
             @endunless
-            <form method="POST" action="{{ route('tasks.destroy', $task) }}" data-task-action="delete">
+            <form method="POST" action="{{ route('tasks.destroy', $task) }}" data-task-action="delete"
+                  data-confirm-title="{{ __('Delete task?') }}"
+                  data-confirm-text="{{ $task->images->isNotEmpty() || $task->subtasks->isNotEmpty()
+                      ? __('":title" will be deleted for the whole family, including its photos and subtasks.', ['title' => $task->title])
+                      : __('":title" will be deleted for the whole family.', ['title' => $task->title]) }}"
+                  data-confirm-action="{{ __('Delete task') }}">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="btn-link text-muted hover:text-danger p-1" aria-label="{{ __('Delete: :title', ['title' => $task->title]) }}">
+                <button type="submit" class="btn-icon text-muted hover:text-danger" aria-label="{{ __('Delete: :title', ['title' => $task->title]) }}">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
                 </button>
             </form>

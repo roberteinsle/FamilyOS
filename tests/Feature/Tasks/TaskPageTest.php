@@ -64,3 +64,18 @@ it('serves the PWA files', function () {
 it('sends a user without a family to the family page', function () {
     $this->actingAs(User::factory()->create())->get('/tasks')->assertRedirect(route('family.create'));
 });
+
+it('asks before deleting a task or a photo', function () {
+    $erika = parentUser();
+    $task = Task::factory()->create(['family_id' => $erika->member->family_id, 'title' => 'Feed "Minka"']);
+
+    $this->actingAs($erika)->get('/tasks')
+        ->assertSee('id="confirm-dialog"', false)
+        ->assertSee('data-confirm-title="Delete task?"', false)
+        ->assertSee('data-confirm-text="&quot;Feed &quot;Minka&quot;&quot; will be deleted for the whole family."', false)
+        ->assertSee('data-confirm-action="Delete task"', false);
+
+    $task->subtasks()->forceCreate(['task_id' => $task->id, 'title' => 'Buy food', 'position' => 1]);
+
+    $this->actingAs($erika)->get('/tasks')->assertSee('including its photos and subtasks.', false);
+});

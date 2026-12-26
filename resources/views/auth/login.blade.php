@@ -17,7 +17,7 @@
             </p>
         @endif
 
-        <form method="POST" action="{{ route('login.send') }}" class="mt-6 space-y-4" novalidate>
+        <form method="POST" action="{{ route('login.send') }}" class="mt-6 space-y-4" novalidate data-busy="{{ __('Sending…') }}">
             @csrf
             <div>
                 <label for="email" class="field-label">{{ __('Email') }}</label>

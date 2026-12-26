@@ -1,4 +1,6 @@
 import './passkeys';
+import { initBusy } from './busy';
+import { initConfirm } from './confirm';
 import { forgetPushSubscription, initPush } from './push';
 import { forgetLocalData, initTasks } from './tasks';
 
@@ -6,6 +8,8 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
+initConfirm();
+initBusy();
 initTasks();
 initPush().catch(() => {});
 

@@ -394,5 +394,20 @@
     "Google Search Console": "Google Search Console",
     "Bing Webmaster Tools": "Bing Webmaster Tools",
     "Paste the code from content=\"…\" or the whole meta tag (:name).": "Collez le code de content=\"…\" ou toute la balise meta (:name).",
-    "Enter the code from the meta tag (letters, digits, - and _) or the whole tag.": "Saisissez le code de la balise meta (lettres, chiffres, - et _) ou toute la balise."
+    "Enter the code from the meta tag (letters, digits, - and _) or the whole tag.": "Saisissez le code de la balise meta (lettres, chiffres, - et _) ou toute la balise.",
+    "Close": "Fermer",
+    "Sending…": "Envoi en cours…",
+    "Delete task?": "Supprimer la tâche ?",
+    "Delete task": "Supprimer la tâche",
+    "\":title\" will be deleted for the whole family.": "« :title » sera supprimée pour toute la famille.",
+    "\":title\" will be deleted for the whole family, including its photos and subtasks.": "« :title » sera supprimée pour toute la famille, avec ses photos et ses sous-tâches.",
+    "Delete photo?": "Supprimer la photo ?",
+    "Delete photo": "Supprimer la photo",
+    "The photo will be deleted for the whole family.": "La photo sera supprimée pour toute la famille.",
+    "Remove :name?": "Retirer :name ?",
+    "Remove member": "Retirer le membre",
+    ":name loses access to the family and its tasks right away. The account itself stays.": ":name perd immédiatement l'accès à la famille et à ses tâches. Le compte lui-même reste.",
+    ":name will be removed from the family. An open invitation stops working.": ":name ne fera plus partie de la famille. Une invitation en attente ne sera plus valable.",
+    "Remove mail account?": "Supprimer le compte e-mail ?",
+    "The server details and the password will be deleted. After that, your family gets no more notifications by email.": "Les données du serveur et le mot de passe seront supprimés. La famille ne recevra plus de notifications par e-mail."
 }
