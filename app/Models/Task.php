@@ -58,6 +58,12 @@ class Task extends Model
         return $this->completed_at !== null;
     }
 
+    /** Still open and the due date is over (same rule as OpenTasksWidget's count). */
+    public function isOverdue(): bool
+    {
+        return ! $this->isDone() && $this->due_on !== null && $this->due_on->lt(today());
+    }
+
     /**
      * @return BelongsTo<Family, $this>
      */

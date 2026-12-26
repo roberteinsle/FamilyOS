@@ -5,16 +5,7 @@
     $subtasksDone = $task->subtasks->filter->isDone()->count();
 @endphp
 <li class="task flex items-start gap-3 py-3" data-task-id="{{ $task->id }}" data-done="{{ $done ? '1' : '0' }}">
-    <form method="POST" action="{{ $done ? route('tasks.reopen', $task) : route('tasks.complete', $task) }}" data-task-action="toggle">
-        @csrf
-        @method($done ? 'DELETE' : 'PUT')
-        <button type="submit" class="task-check" aria-pressed="{{ $done ? 'true' : 'false' }}"
-                aria-label="{{ $done ? __('Mark as not done: :title', ['title' => $task->title]) : __('Mark as done: :title', ['title' => $task->title]) }}"
-                data-label-done="{{ __('Mark as not done: :title', ['title' => $task->title]) }}"
-                data-label-open="{{ __('Mark as done: :title', ['title' => $task->title]) }}">
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
-        </button>
-    </form>
+    @include('tasks.check', ['task' => $task])
     <div class="min-w-0 flex-1">
         <p class="task-title break-words font-medium">
             @if ($task->isPinned() && ! $done)
@@ -30,7 +21,7 @@
                 @include('tasks.avatars', ['task' => $task, 'me' => $me])
             @endif
             @if ($task->due_on)
-                <span aria-hidden="true">·</span> <span class="{{ ! $done && $task->due_on->isPast() && ! $task->due_on->isToday() ? 'text-danger' : '' }}">{{ __('due :date', ['date' => $task->due_on->locale(app()->getLocale())->isoFormat('ll')]) }}</span>
+                <span aria-hidden="true">·</span> <span class="{{ $task->isOverdue() ? 'text-danger' : '' }}">{{ __('due :date', ['date' => $task->due_on->locale(app()->getLocale())->isoFormat('ll')]) }}</span>
             @endif
             @if ($task->subtasks->isNotEmpty())
                 <span aria-hidden="true">·</span> <span>{{ __(':done of :total steps', ['done' => $subtasksDone, 'total' => $task->subtasks->count()]) }}</span>

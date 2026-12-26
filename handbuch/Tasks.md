@@ -1,6 +1,8 @@
 # Tasks
 
-Tasks is the first module. The tab "Tasks" (`/tasks`) shows "To do" and, folded away, "Done recently" (the last 7 days, with their number; tap to open). The round "+" button next to the title opens the form for a new task. The home page shows a card with the next open tasks.
+Tasks is the first module. The tab "Tasks" (`/tasks`) shows "To do" and, folded away, "Done recently" (the last 7 days, with their number; tap to open). The round "+" button next to the title opens the form for a new task.
+
+The card on the home page shows how many tasks are open and how many of them are overdue, and lists the next five. Tick them off right there: the numbers change at once, and the task stays on the card (crossed out) until the page loads again, so a second tap undoes a mistake. This works offline too.
 
 ## The task list
 
