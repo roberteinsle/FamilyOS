@@ -121,7 +121,7 @@ it('shows the open tasks of the own family on the home page', function () {
     $this->actingAs($erika)->get('/')
         ->assertOk()
         ->assertSee('Feed the cat')
-        ->assertSee('One open task')
+        ->assertSee('data-open="1" data-overdue="0"', false)
         ->assertDontSee('Take out the trash')
         ->assertDontSee('Other family');
 });
