@@ -236,3 +236,107 @@
         @apply text-brand underline;
     }
 }
+
+@layer components {
+    /* Landing page hero: plum split screen, the app preview on the darker half. */
+    .hero {
+        @apply grid grid-cols-1 overflow-hidden rounded-3xl bg-brand text-canvas lg:grid-cols-[1.1fr_1fr];
+    }
+
+    .hero-copy {
+        @apply flex flex-col justify-center px-6 py-10 sm:px-12 sm:py-16;
+    }
+
+    .hero-stage {
+        @apply flex items-center justify-center bg-brand-strong px-6 py-10 sm:py-12;
+    }
+
+    /* Buttons on plum: cream with plum text (over 11:1) and an outline. */
+    .btn-on-brand,
+    .btn-on-brand-quiet {
+        @apply inline-flex items-center justify-center rounded-xl px-6 py-3 font-semibold transition focus-visible:ring-2 focus-visible:ring-canvas focus-visible:ring-offset-2 focus-visible:ring-offset-brand focus-visible:outline-none;
+    }
+
+    .btn-on-brand {
+        @apply bg-canvas text-brand hover:bg-white;
+    }
+
+    .btn-on-brand-quiet {
+        @apply border border-canvas/40 text-canvas hover:border-canvas hover:bg-brand-strong;
+    }
+
+    .hero-phone {
+        @apply relative w-full max-w-80 text-ink;
+    }
+
+    .hero-screen {
+        @apply rounded-[2.5rem] border-8 border-ink bg-canvas px-4 pt-24 pb-8;
+    }
+
+    .hero-push {
+        @apply absolute inset-x-0 top-6 z-10 flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-lg sm:-inset-x-6;
+        animation: hero-push 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.6s both;
+    }
+
+    .hero-task {
+        @apply flex items-start gap-3 py-3;
+    }
+
+    .hero-check {
+        @apply relative mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-line bg-white text-ink;
+    }
+
+    .hero-check svg {
+        @apply absolute -inset-0.5 hidden rounded-full bg-done p-1.5;
+    }
+
+    .hero-task-title {
+        @apply block font-medium break-words hyphens-auto;
+    }
+
+    .hero-task[data-state='ticking'] .hero-check svg {
+        display: block;
+    }
+
+    .hero-task[data-state='ticking'] .hero-task-title {
+        @apply text-muted line-through;
+    }
+
+    /* Plays once; the resting styles above are the end state (also with reduced motion). */
+    .hero-task[data-state='ticking'] .hero-check svg {
+        animation: hero-tick 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.9s both;
+    }
+
+    .hero-task[data-state='ticking'] .hero-task-title {
+        animation: hero-strike 0.4s cubic-bezier(0.22, 1, 0.36, 1) 1s both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero-push,
+        .hero-task[data-state='ticking'] .hero-check svg,
+        .hero-task[data-state='ticking'] .hero-task-title {
+            animation: none;
+        }
+    }
+}
+
+@keyframes hero-push {
+    from {
+        opacity: 0;
+        transform: translateY(-1.5rem);
+    }
+}
+
+@keyframes hero-tick {
+    from {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+}
+
+@keyframes hero-strike {
+    from {
+        color: var(--color-ink);
+        text-decoration-color: transparent;
+    }
+}
