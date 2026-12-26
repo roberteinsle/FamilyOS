@@ -8,7 +8,7 @@ After the first sign-in you create your family (family name and your first name)
 - **Children** can see the family, create tasks and tick tasks off (see [Tasks](Tasks)).
 - Members do not need an account. Small children without a phone are just a name; parents tick off tasks for them.
 - A family always keeps at least one parent with an account. Nobody can remove themselves.
-- Removing a member keeps their account; it only leaves the family.
+- Removing a member keeps their account; it only leaves the family. The app asks before it removes anyone.
 
 ## Invitations
 

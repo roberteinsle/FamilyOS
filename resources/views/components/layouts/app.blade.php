@@ -115,6 +115,8 @@
                 </a>
             @endforeach
         </nav>
+
+        <x-confirm-dialog />
     @endauth
 </body>
 </html>

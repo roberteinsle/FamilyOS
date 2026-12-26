@@ -20,6 +20,8 @@ Tasks is the first module. The tab "Tasks" (`/tasks`) shows "To do" and, folded 
 | Change or delete a task, pin it, add or remove subtasks and photos | yes | only their own | yes |
 | Tick off / reopen subtasks | yes | yes | yes |
 
+The app asks before it deletes a task or a photo. Without JavaScript the button deletes right away.
+
 ## A new task
 
 | Field | What it does |

@@ -46,7 +46,17 @@
     }
 
     .btn-secondary {
-        @apply inline-flex w-full items-center justify-center rounded-xl border border-line bg-white px-5 py-3 font-semibold text-ink transition hover:border-brand hover:text-brand;
+        @apply inline-flex w-full items-center justify-center rounded-xl border border-line bg-white px-5 py-3 font-semibold text-ink transition hover:border-brand hover:text-brand disabled:opacity-50;
+    }
+
+    /* Deletes something, only in the confirmation (white on danger: 6.5:1). */
+    .btn-danger {
+        @apply inline-flex w-full items-center justify-center rounded-xl bg-danger px-5 py-3 font-semibold text-white transition hover:bg-danger/90 focus:ring-2 focus:ring-danger focus:ring-offset-2 focus:outline-none;
+    }
+
+    /* Icon only: small icon, 44 px touch area. */
+    .btn-icon {
+        @apply inline-flex size-11 shrink-0 items-center justify-center rounded-full transition hover:text-ink;
     }
 
     .btn-link {
@@ -63,8 +73,9 @@
 }
 
 @layer components {
+    /* The circle stays small; the pseudo-element widens the touch area to 44 px. */
     .task-check {
-        @apply mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-line bg-white text-transparent transition hover:border-brand;
+        @apply relative mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-line bg-white text-transparent transition hover:border-brand after:absolute after:-inset-2.5 after:content-[''];
     }
 
     .task-check[aria-pressed='true'] {
@@ -110,7 +121,7 @@
     }
 
     .subtask-check {
-        @apply mt-0 size-5 border;
+        @apply mt-0 size-5 border after:-inset-[0.8125rem];
     }
 
     .subtask[data-done='1'] .subtask-title {

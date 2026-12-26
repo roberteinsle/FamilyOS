@@ -43,7 +43,12 @@
                             </p>
                         </div>
                         @if ($me->isParent() && ! $member->is($me))
-                            <form method="POST" action="{{ route('family.members.destroy', $member) }}">
+                            <form method="POST" action="{{ route('family.members.destroy', $member) }}"
+                                  data-confirm-title="{{ __('Remove :name?', ['name' => $member->name]) }}"
+                                  data-confirm-text="{{ $member->user_id
+                                      ? __(':name loses access to the family and its tasks right away. The account itself stays.', ['name' => $member->name])
+                                      : __(':name will be removed from the family. An open invitation stops working.', ['name' => $member->name]) }}"
+                                  data-confirm-action="{{ __('Remove member') }}">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn-link text-danger">{{ __('Remove') }}</button>
@@ -52,7 +57,7 @@
                     </div>
 
                     @if ($me->isParent() && ! $member->user_id)
-                        <form method="POST" action="{{ route('family.members.invite', $member) }}" class="mt-2 flex gap-2">
+                        <form method="POST" action="{{ route('family.members.invite', $member) }}" class="mt-2 flex gap-2" data-busy="{{ __('Sending…') }}">
                             @csrf
                             <label for="invite-{{ $member->id }}" class="sr-only">{{ __('Email') }}</label>
                             <input id="invite-{{ $member->id }}" name="email" type="email" required maxlength="255" class="input py-2" placeholder="{{ __('Email to invite') }}">
@@ -153,11 +158,14 @@
             </form>
             @if ($mailSettings)
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <form method="POST" action="{{ route('family.mail.test') }}">
+                    <form method="POST" action="{{ route('family.mail.test') }}" data-busy="{{ __('Sending…') }}">
                         @csrf
                         <button type="submit" class="btn-secondary w-auto">{{ __('Send test email to me') }}</button>
                     </form>
-                    <form method="POST" action="{{ route('family.mail.destroy') }}">
+                    <form method="POST" action="{{ route('family.mail.destroy') }}"
+                          data-confirm-title="{{ __('Remove mail account?') }}"
+                          data-confirm-text="{{ __('The server details and the password will be deleted. After that, your family gets no more notifications by email.') }}"
+                          data-confirm-action="{{ __('Remove mail account') }}">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn-link text-danger">{{ __('Remove mail account') }}</button>

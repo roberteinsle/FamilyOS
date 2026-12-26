@@ -120,3 +120,17 @@ it('requires authentication for the API', function () {
 it('requires a family for family endpoints', function () {
     $this->actingAs(User::factory()->create())->getJson('/api/members')->assertForbidden();
 });
+
+it('asks before removing a member and names what is lost', function () {
+    $erika = parentUser();
+    $family = $erika->member->family_id;
+    Member::factory()->child()->create(['family_id' => $family, 'name' => 'Moritz']);
+    Member::factory()->child()->withUser(User::factory()->create())->create(['family_id' => $family, 'name' => 'Max']);
+
+    $this->actingAs($erika)->get('/family')
+        ->assertOk()
+        ->assertSee('data-confirm-title="Remove Moritz?"', false)
+        ->assertSee('Moritz will be removed from the family.')
+        ->assertSee('Max loses access to the family')
+        ->assertDontSee('Remove Erika?');
+});
