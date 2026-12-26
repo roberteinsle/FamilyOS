@@ -92,24 +92,29 @@
         <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
     </x-slot:head>
 
-    {{-- Hero --}}
-    <section class="py-8 text-center sm:py-16">
-        <p class="text-sm font-semibold tracking-wide text-brand uppercase">{{ __('Open source family app') }}</p>
-        <h1 class="mx-auto mt-3 max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">{{ __('Get things done together as a family') }}</h1>
-        <p class="mx-auto mt-5 max-w-2xl text-lg text-pretty text-muted">
-            {{ __(':app is a small app for families: share tasks, tick them off and know when something is done. On every phone and computer, even offline.', ['app' => $app]) }}
-        </p>
-        <div class="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
-            <a href="{{ route('login') }}" class="btn-primary">{{ $registrationOpen ? __('Get started') : __('Sign in') }}</a>
-            <a href="#features" class="btn-secondary">{{ __('Learn more') }}</a>
+    {{-- Hero: split screen, the message on the left, the app at work on the right --}}
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+            <p class="text-sm font-semibold text-canvas/80">{{ __('Open source family app') }}</p>
+            <h1 id="hero-title" class="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{{ __('Get things done together as a family') }}</h1>
+            <p class="mt-4 max-w-xl text-lg text-pretty text-canvas/80">
+                {{ __(':app is a small app for families: share tasks, tick them off and know when something is done. On every phone and computer, even offline.', ['app' => $app]) }}
+            </p>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a href="{{ route('login') }}" class="btn-on-brand">{{ $registrationOpen ? __('Get started') : __('Sign in') }}</a>
+                <a href="#features" class="btn-on-brand-quiet">{{ __('Learn more') }}</a>
+            </div>
+            @unless ($registrationOpen)
+                <p class="mt-4 text-sm text-canvas/80">{{ __('Registration is by invitation only for now.') }}</p>
+            @endunless
         </div>
-        @unless ($registrationOpen)
-            <p class="mt-4 text-sm text-muted">{{ __('Registration is by invitation only for now.') }}</p>
-        @endunless
+        <div class="hero-stage">
+            @include('landing-preview')
+        </div>
     </section>
 
     {{-- What works today: active modules from the registry, then the platform features --}}
-    <section id="features" class="scroll-mt-6" aria-labelledby="features-title">
+    <section id="features" class="mt-6 scroll-mt-6 sm:mt-10" aria-labelledby="features-title">
         <h2 id="features-title" class="text-center text-2xl font-semibold">{{ __('What :app does today', ['app' => $app]) }}</h2>
         <ul class="mt-6 grid gap-4 sm:grid-cols-2">
             @foreach ($activeModules as $module)
