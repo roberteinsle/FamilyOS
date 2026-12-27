@@ -115,4 +115,9 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // Theme in the colors of the app: resources/views/mail/theme.css.
+    'markdown' => [
+        'theme' => 'theme',
+    ],
+
 ];

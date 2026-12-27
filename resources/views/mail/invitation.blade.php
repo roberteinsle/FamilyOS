@@ -9,7 +9,9 @@
 </x-mail::button>
 
 {{ __('If you were not expecting this, you can ignore this email.') }}
+
 @include('mail.partials.legal')
+
 <x-slot:subcopy>
 {{ __('If the button does not work, copy this link into your browser:') }}
 <span class="break-all">[{{ $url }}]({{ $url }})</span>
