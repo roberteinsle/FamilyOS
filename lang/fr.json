@@ -190,7 +190,7 @@
     "Unpin: :title": "Désépingler : :title",
     "Pin to the top: :title": "Épingler en haut : :title",
     "for :names": "pour :names",
-    ":name assigned you a task": ":name t’a confié une tâche",
+    ":name assigned you a task": ":name vous a confié une tâche",
     "A task can have at most :count subtasks.": "Une tâche peut avoir au plus :count sous-tâches.",
     "for you and :names": "pour toi et :names",
     "Create tasks, assign them to anyone in the family, children included, and tick them off. Whoever created a task gets a push notification when it is done.": "Créez des tâches, attribuez-les à n’importe qui dans la famille, enfants compris, et cochez-les. La personne qui a créé une tâche reçoit une notification push quand elle est faite.",
@@ -421,5 +421,6 @@
     "No more invitations can be sent today. Please try again tomorrow.": "Plus aucune invitation ne peut être envoyée aujourd’hui. Réessaie demain.",
     "Saving…": "Enregistrement…",
     "One moment…": "Un instant…",
-    "Free of charge, without ads or a subscription.": "Gratuit, sans publicité ni abonnement."
+    "Free of charge, without ads or a subscription.": "Gratuit, sans publicité ni abonnement.",
+    "All rights reserved.": "Tous droits réservés."
 }

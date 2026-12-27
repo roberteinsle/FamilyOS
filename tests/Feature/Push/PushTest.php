@@ -154,7 +154,7 @@ it('pushes to newly assigned members with an account, in their language', functi
     /** @var PushMessage $message */
     $message = $push->sent[0]['message'];
     expect($push->sent[0]['endpoints'])->toBe(['https://fcm.googleapis.com/fcm/send/abc123'])
-        ->and($message->title)->toBe('Erika t’a confié une tâche')
+        ->and($message->title)->toBe('Erika vous a confié une tâche')
         ->and($message->body)->toBe('Ranger la chambre')
         ->and($message->url)->toBe('/tasks');
 });
