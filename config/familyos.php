@@ -79,6 +79,18 @@ return [
     ],
 
     /*
+    | System mail per day to people without an account, so an open instance
+    | cannot be used to send mass mail. 0 = no limit. Sign-in links of existing
+    | accounts never count.
+    */
+    'mail_limits' => [
+        'invitations' => (int) env('MAIL_MAX_INVITATIONS_PER_DAY', 200),
+        'registrations' => (int) env('MAIL_MAX_REGISTRATIONS_PER_DAY', 200),
+        'invitations_per_address' => 3,
+        'registrations_per_address' => 5,
+    ],
+
+    /*
     | Optional SMTP account per family for family notifications (never for
     | system mail). Hosts must resolve to public addresses unless a
     | self-hoster allows private ones (e.g. a mail server in the same LAN).

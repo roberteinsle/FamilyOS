@@ -3,7 +3,7 @@
         <h1 class="text-2xl font-semibold">{{ __('Create your family') }}</h1>
         <p class="mt-2 text-muted">{{ __('Give your family a name. You can add the others in the next step.') }}</p>
 
-        <form method="POST" action="{{ route('family.store') }}" class="mt-6 space-y-4">
+        <form method="POST" action="{{ route('family.store') }}" class="mt-6 space-y-4" data-busy="{{ __('Saving…') }}">
             @csrf
             <div>
                 <label for="family_name" class="field-label">{{ __('Family name') }}</label>

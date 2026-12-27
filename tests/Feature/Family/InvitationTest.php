@@ -97,3 +97,17 @@ it('does not let children invite', function () {
 
     $this->actingAs($child)->postJson('/api/members/'.$max->id.'/invitation', ['email' => 'x@example.com'])->assertForbidden();
 });
+
+it('shows an invitation error at the field of that member only', function () {
+    $parent = parentUser();
+    $max = invitedMember($parent);
+    $moritz = invitedMember($parent);
+
+    $this->actingAs($parent)->from('/family')
+        ->followingRedirects()
+        ->post('/family/members/'.$max->id.'/invite', ['email' => 'not-an-address', '_member' => $max->id])
+        ->assertOk()
+        ->assertSee('id="invite-error-'.$max->id.'"', false)
+        ->assertSee('value="not-an-address"', false)
+        ->assertDontSee('invite-error-'.$moritz->id, false);
+});

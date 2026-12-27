@@ -81,7 +81,7 @@ class TaskController extends Controller
         $user = $request->user();
         $this->tasks->complete($user, $task);
 
-        return redirect()->route('tasks.index');
+        return $this->backToList($request);
     }
 
     public function reopen(Request $request, Task $task): RedirectResponse
@@ -90,7 +90,7 @@ class TaskController extends Controller
         $user = $request->user();
         $this->tasks->reopen($user, $task);
 
-        return redirect()->route('tasks.index');
+        return $this->backToList($request);
     }
 
     public function pin(Request $request, Task $task): RedirectResponse
@@ -144,5 +144,11 @@ class TaskController extends Controller
         $this->tasks->delete($user, $task);
 
         return redirect()->route('tasks.index');
+    }
+
+    /** Plain forms: back to the page with the check box, the home page card or the task page. */
+    private function backToList(Request $request): RedirectResponse
+    {
+        return redirect()->route($request->input('from') === 'home' ? 'home' : 'tasks.index');
     }
 }
