@@ -237,7 +237,7 @@ it('works without JavaScript: several members, note, subtasks, pin', function ()
     $this->actingAs($erika)->get('/tasks')->assertOk()
         ->assertSee('for Max, Moritz')
         ->assertSee('0 of 3 steps')
-        ->assertSee('<a href="https://example.com/pool" class="btn-link break-all" target="_blank" rel="noopener noreferrer nofollow">', false);
+        ->assertSee('<a href="https://example.com/pool" class="text-link break-all" target="_blank" rel="noopener noreferrer nofollow">', false);
 
     $subtask = $task->subtasks->first();
     $this->actingAs($max->user)->put("/tasks/{$task->id}/subtasks/{$subtask->id}/done")->assertRedirect(route('tasks.index'));

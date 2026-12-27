@@ -149,6 +149,16 @@ describe('task page', function () {
             ->assertSee('<span class="avatar avatar-sm " title="Max">M</span>', false);
     });
 
+    it('says in words which open tasks are overdue', function () {
+        $erika = parentUser();
+        $own = ['family_id' => $erika->member->family_id];
+        Task::factory()->create([...$own, 'title' => 'Late', 'due_on' => now()->subDays(2)]);
+        $this->actingAs($erika)->get('/tasks')->assertOk()->assertSee('overdue since');
+
+        Task::query()->update(['due_on' => now()->addDays(2)]);
+        $this->actingAs($erika)->get('/tasks')->assertOk()->assertDontSee('overdue since')->assertSee('due ');
+    });
+
     it('searches, filters and sorts the list', function () {
         $erika = parentUser();
         $max = memberOf($erika, 'Max');

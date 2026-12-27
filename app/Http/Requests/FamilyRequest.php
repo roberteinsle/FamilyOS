@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\PlainName;
 use Illuminate\Foundation\Http\FormRequest;
 
 class FamilyRequest extends FormRequest
@@ -17,8 +18,8 @@ class FamilyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'family_name' => ['required', 'string', 'max:100'],
-            'name' => ['required', 'string', 'max:50'],
+            'family_name' => ['required', 'string', 'max:100', new PlainName],
+            'name' => ['required', 'string', 'max:50', new PlainName],
         ];
     }
 }

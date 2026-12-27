@@ -8,6 +8,7 @@ use App\Models\MagicLink;
 use App\Models\User;
 use App\Services\Family\InvitationAlreadyUsed;
 use App\Services\Family\InvitationService;
+use App\Services\Mail\SystemMailLimits;
 use App\Support\Email;
 use App\Support\SecureToken;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ class MagicLinkService
 
     private const PER_EMAIL_DECAY_SECONDS = 600;
 
-    public function __construct(private InvitationService $invitations) {}
+    public function __construct(private InvitationService $invitations, private SystemMailLimits $limits) {}
 
     /**
      * Sends a sign-in (or registration) link if the address may receive one.
@@ -44,6 +45,11 @@ class MagicLinkService
         $user = User::query()->where('email', $email)->first();
 
         if ($user === null && ! $this->mayRegister($email, $invitation)) {
+            return;
+        }
+
+        // New addresses only; invited people and the admin are always let in.
+        if ($user === null && $invitation === null && ! Email::isAdminEmail($email) && ! $this->limits->takeRegistration($email)) {
             return;
         }
 

@@ -10,6 +10,7 @@ it('shows the landing page to guests on /en', function () {
         ->assertViewIs('landing')
         ->assertSee(route('login'), false)
         ->assertSee('Get things done together as a family')
+        ->assertSee('Free of charge')
         ->assertDontSee('noindex', false);
 });
 
@@ -84,6 +85,18 @@ it('is translated into every UI language', function (string $locale, string $hea
     ['de', 'Gemeinsam als Familie mehr schaffen'],
     ['fr', 'Avancer ensemble, en famille'],
     ['es', 'Hacer las cosas juntos, en familia'],
+]);
+
+it('shows the app preview in the hero as one translated image', function (string $locale, string $task, string $push) {
+    $this->get('/'.$locale)->assertOk()
+        ->assertSee('class="hero-phone" role="img"', false)
+        ->assertSee($task)
+        ->assertSee($push);
+})->with([
+    ['en', 'Take out the rubbish', 'Mia finished a task'],
+    ['de', 'Müll rausbringen', 'Mia hat eine Aufgabe erledigt'],
+    ['fr', 'Sortir les poubelles', 'Mia a terminé une tâche'],
+    ['es', 'Sacar la basura', 'Mia ha terminado una tarea'],
 ]);
 
 it('has canonical, hreflang, Open Graph and JSON-LD for search engines', function () {

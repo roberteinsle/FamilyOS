@@ -21,7 +21,6 @@
         </p>
     @endif
     @error('member')<p class="error" role="alert">{{ $message }}</p>@enderror
-    @error('email')<p class="error" role="alert">{{ $message }}</p>@enderror
 
     <section class="card">
         <h2 class="text-lg font-semibold">{{ __('Members') }}</h2>
@@ -43,7 +42,12 @@
                             </p>
                         </div>
                         @if ($me->isParent() && ! $member->is($me))
-                            <form method="POST" action="{{ route('family.members.destroy', $member) }}">
+                            <form method="POST" action="{{ route('family.members.destroy', $member) }}"
+                                  data-confirm-title="{{ __('Remove :name?', ['name' => $member->name]) }}"
+                                  data-confirm-text="{{ $member->user_id
+                                      ? __(':name loses access to the family and its tasks right away. The account itself stays.', ['name' => $member->name])
+                                      : __(':name will be removed from the family. An open invitation stops working.', ['name' => $member->name]) }}"
+                                  data-confirm-action="{{ __('Remove member') }}">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn-link text-danger">{{ __('Remove') }}</button>
@@ -52,11 +56,19 @@
                     </div>
 
                     @if ($me->isParent() && ! $member->user_id)
-                        <form method="POST" action="{{ route('family.members.invite', $member) }}" class="mt-2 flex gap-2">
+                        @php($inviteError = old('_member') === $member->id ? $errors->first('email') : '')
+                        <form method="POST" action="{{ route('family.members.invite', $member) }}" class="mt-2" data-busy="{{ __('Sending…') }}">
                             @csrf
+                            <input type="hidden" name="_member" value="{{ $member->id }}">
                             <label for="invite-{{ $member->id }}" class="sr-only">{{ __('Email') }}</label>
-                            <input id="invite-{{ $member->id }}" name="email" type="email" required maxlength="255" class="input py-2" placeholder="{{ __('Email to invite') }}">
-                            <button type="submit" class="btn-secondary w-auto py-2">{{ __('Invite') }}</button>
+                            <div class="flex gap-2">
+                                <input id="invite-{{ $member->id }}" name="email" type="email" required maxlength="255" class="input py-2" placeholder="{{ __('Email to invite') }}"
+                                       value="{{ $inviteError !== '' ? old('email') : '' }}" @if ($inviteError !== '') aria-invalid="true" aria-describedby="invite-error-{{ $member->id }}" @endif>
+                                <button type="submit" class="btn-secondary w-auto py-2">{{ __('Invite') }}</button>
+                            </div>
+                            @if ($inviteError !== '')
+                                <p id="invite-error-{{ $member->id }}" class="error" role="alert">{{ $inviteError }}</p>
+                            @endif
                         </form>
                     @endif
                 </li>
@@ -68,7 +80,7 @@
         <section class="card">
             <h2 class="text-lg font-semibold">{{ __('Add member') }}</h2>
             <p class="mt-1 text-sm text-muted">{{ __('Children without a phone do not need an account; parents can tick off tasks for them.') }}</p>
-            <form method="POST" action="{{ route('family.members.store') }}" class="mt-4 space-y-4">
+            <form method="POST" action="{{ route('family.members.store') }}" class="mt-4 space-y-4" data-busy="{{ __('Saving…') }}">
                 @csrf
                 <div>
                     <label for="member-name" class="field-label">{{ __('First name') }}</label>
@@ -98,7 +110,7 @@
             @elseif ($mailSettings?->last_verified_at)
                 <p class="mt-2 text-sm text-muted">{{ __('Tested successfully on :date.', ['date' => $mailSettings->last_verified_at->timezone('Europe/Berlin')->locale(app()->getLocale())->isoFormat('lll')]) }}</p>
             @endif
-            <form method="POST" action="{{ route('family.mail.update') }}" class="mt-4 space-y-4" autocomplete="off">
+            <form method="POST" action="{{ route('family.mail.update') }}" class="mt-4 space-y-4" autocomplete="off" data-busy="{{ __('Saving…') }}">
                 @csrf
                 @method('PUT')
                 <div class="grid gap-4 sm:grid-cols-3">
@@ -153,11 +165,14 @@
             </form>
             @if ($mailSettings)
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <form method="POST" action="{{ route('family.mail.test') }}">
+                    <form method="POST" action="{{ route('family.mail.test') }}" data-busy="{{ __('Sending…') }}">
                         @csrf
                         <button type="submit" class="btn-secondary w-auto">{{ __('Send test email to me') }}</button>
                     </form>
-                    <form method="POST" action="{{ route('family.mail.destroy') }}">
+                    <form method="POST" action="{{ route('family.mail.destroy') }}"
+                          data-confirm-title="{{ __('Remove mail account?') }}"
+                          data-confirm-text="{{ __('The server details and the password will be deleted. After that, your family gets no more notifications by email.') }}"
+                          data-confirm-action="{{ __('Remove mail account') }}">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn-link text-danger">{{ __('Remove mail account') }}</button>

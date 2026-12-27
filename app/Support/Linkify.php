@@ -30,7 +30,7 @@ class Linkify
         foreach ($matches[0] as [$url, $position]) {
             $trimmed = rtrim($url, self::TRAILING);
             $html .= e(substr($text, $offset, $position - $offset));
-            $html .= '<a href="'.e($trimmed).'" class="btn-link break-all" target="_blank" rel="noopener noreferrer nofollow">'.e($trimmed).'</a>';
+            $html .= '<a href="'.e($trimmed).'" class="text-link break-all" target="_blank" rel="noopener noreferrer nofollow">'.e($trimmed).'</a>';
             $offset = $position + strlen($trimmed);
         }
 
