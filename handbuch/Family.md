@@ -14,6 +14,8 @@ After the first sign-in you create your family (family name and your first name)
 
 A parent can invite an email address into any member without an account. The invitation link is valid for 7 days. Opening it shows the family; pressing "Accept invitation" sends a sign-in link to the invited address. Signing in with it links the account to the member – even while registration is closed. An account that already belongs to a family cannot join a second one.
 
+An address can be invited three times a day, and the instance has a daily limit for all invitations together. Family and member names appear in the invitation, so they cannot contain web or email addresses.
+
 ## Your data: export and deletion
 
 Everyone finds **Your data** in the profile menu at the top right.
@@ -32,7 +34,7 @@ By default family notifications (a task was ticked off, a task was assigned to y
 
 - A **parent** enters the SMTP account on the family page under "Email notifications": server, port (587 with STARTTLS or 465 with SSL/TLS), user name, password, sender address and name, and how many mails per day at most (default 50). "Send test email to me" checks it.
 - The password is stored encrypted. It is never shown again, not sent to the apps, not logged and not part of the export; leave the field empty to keep it.
-- The server must be a public mail server; addresses in private networks are refused.
+- The server must be a public mail server; addresses in private networks are refused. FamilyOS only sends over an encrypted connection.
 - If sending fails, the parents see it on the family page. The action itself (for example ticking off) is never undone.
 - **Every member** chooses under **Notifications** in the profile menu, per type: push, email, both or off. Without a family mail account, "email" falls back to push.
 - Sign-in links and invitations never go through the family account; they always use the instance's own mail.

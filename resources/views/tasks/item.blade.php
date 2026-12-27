@@ -21,7 +21,9 @@
                 @include('tasks.avatars', ['task' => $task, 'me' => $me])
             @endif
             @if ($task->due_on)
-                <span aria-hidden="true">·</span> <span class="{{ $task->isOverdue() ? 'text-danger' : '' }}">{{ __('due :date', ['date' => $task->due_on->locale(app()->getLocale())->isoFormat('ll')]) }}</span>
+                @php($date = $task->due_on->locale(app()->getLocale())->isoFormat('ll'))
+                @if ($done)<span aria-hidden="true">·</span>@endif
+                <span class="{{ $task->isOverdue() ? 'text-danger' : '' }}">{{ $task->isOverdue() ? __('overdue since :date', ['date' => $date]) : __('due :date', ['date' => $date]) }}</span>
             @endif
             @if ($task->subtasks->isNotEmpty())
                 <span aria-hidden="true">·</span> <span>{{ __(':done of :total steps', ['done' => $subtasksDone, 'total' => $task->subtasks->count()]) }}</span>

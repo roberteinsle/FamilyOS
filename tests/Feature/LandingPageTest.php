@@ -10,6 +10,7 @@ it('shows the landing page to guests on /en', function () {
         ->assertViewIs('landing')
         ->assertSee(route('login'), false)
         ->assertSee('Get things done together as a family')
+        ->assertSee('Free of charge')
         ->assertDontSee('noindex', false);
 });
 
