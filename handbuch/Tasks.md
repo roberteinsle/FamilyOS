@@ -1,6 +1,8 @@
 # Tasks
 
-Tasks is the first module. The tab "Tasks" (`/tasks`) shows "To do" and, folded away, "Done recently" (the last 7 days, with their number; tap to open). The round "+" button next to the title opens the form for a new task. The home page shows a card with the next open tasks.
+Tasks is the first module. The tab "Tasks" (`/tasks`) shows "To do" and, folded away, "Done recently" (the last 7 days, with their number; tap to open). The round "+" button next to the title opens the form for a new task.
+
+The card on the home page shows how many tasks are open and how many of them are overdue, and lists the next five. Tick them off right there: the numbers change at once, and the task stays on the card (crossed out) until the page loads again, so a second tap undoes a mistake. This works offline too.
 
 ## The task list
 
@@ -20,12 +22,14 @@ Tasks is the first module. The tab "Tasks" (`/tasks`) shows "To do" and, folded 
 | Change or delete a task, pin it, add or remove subtasks and photos | yes | only their own | yes |
 | Tick off / reopen subtasks | yes | yes | yes |
 
+The app asks before it deletes a task or a photo. Without JavaScript the button deletes right away.
+
 ## A new task
 
 | Field | What it does |
 |---|---|
 | Title | Required, up to 200 characters. |
-| Due | Optional date. "Today" and "Tomorrow" fill in the date with one tap (device date). Overdue tasks show their date in red. |
+| Due | Optional date. "Today" and "Tomorrow" fill in the date with one tap (device date). Overdue tasks say "overdue since" with the date in red. |
 | For | Tap the members the task is for; "All" selects everyone (tap again to clear). Nobody chosen means "for everyone". |
 | Note | Optional, up to 2000 characters. Web addresses (`https://…`) become links that open in a new tab without a referrer; everything else is shown as plain text. |
 | Photos | Optional, from the gallery or the camera; up to 10 photos of 10 MB each. The server removes location and camera data (EXIF), turns the photo upright, scales it to at most 2048 px and saves it as WebP. Only members of the family can open them. |

@@ -19,4 +19,4 @@ Lost every passkey? On the server (e.g. the Coolify terminal) run `php artisan a
 
 The admin area has the same rate limit as the app (120 requests per minute per IP address). Operators should also put it behind Cloudflare Access (see [Operations](Operations)).
 
-Limits: 5 link requests per minute and 30 per hour per IP address, 3 per address in 10 minutes, 10 link openings per minute per IP address.
+Limits: 5 link requests per minute and 30 per hour per IP address, 3 per address in 10 minutes, 10 link openings per minute per IP address. An address without an account gets at most 5 registration links per day, and the instance has a daily limit for them (`MAIL_MAX_REGISTRATIONS_PER_DAY`).

@@ -1,7 +1,7 @@
 import { api, upload } from './api';
 import { queue } from './offline-queue';
 
-// Progressive enhancement of the task list on the home page: forms are sent
+// Progressive enhancement of the task page and the home page card: forms are sent
 // to the JSON API, the page changes right away, and without a network the
 // change waits in the offline queue. Without JavaScript the forms still work.
 
@@ -9,6 +9,9 @@ const list = {
     open: () => document.getElementById('open-tasks'),
     done: () => document.getElementById('done-tasks'),
 };
+
+/** The card on the home page (modules/tasks/widget.blade.php). */
+const homeCard = () => document.querySelector('[data-widget="tasks"]');
 
 function send(entry) {
     if (entry.file) {
@@ -87,7 +90,29 @@ function showError(message) {
     }
 }
 
+/** Shows the numbers of the home page card again after one of its tasks changed. */
+function changeCardCounts(item, step) {
+    const card = homeCard();
+    const counts = {
+        open: Math.max(0, Number(card.dataset.open) + step),
+        overdue: Math.max(0, Number(card.dataset.overdue) + (item.dataset.taskOverdue === '1' ? step : 0)),
+    };
+    for (const [key, count] of Object.entries(counts)) {
+        card.dataset[key] = String(count);
+        const box = card.querySelector(`[data-count="${key}"]`);
+        const label = box.querySelector('[data-count-label]');
+        box.querySelector('[data-count-number]').textContent = String(count);
+        label.textContent = count === 1 ? label.dataset.one : label.dataset.other;
+        box.hidden = count === 0;
+    }
+    card.querySelector('[data-task-counts]').hidden = counts.open === 0;
+    card.querySelector('[data-task-counts-empty]').hidden = counts.open > 0;
+}
+
 function updateEmptyState() {
+    if (!list.open()) {
+        return; // Home page card: see changeCardCounts().
+    }
     const empty = document.getElementById('no-open-tasks');
     if (empty) {
         empty.hidden = list.open().children.length > 0;
@@ -108,8 +133,9 @@ function applySubtaskToggle(item, done) {
     button.setAttribute('aria-label', done ? button.dataset.labelDone : button.dataset.labelOpen);
 }
 
-/** Moves a task between "to do" and "done" and flips its form. */
+/** Flips a task's form and moves it between "to do" and "done"; on the home page card it stays in place. */
 function applyToggle(item, done) {
+    const changed = item.dataset.done !== (done ? '1' : '0');
     item.dataset.done = done ? '1' : '0';
     const form = item.querySelector('[data-task-action="toggle"]');
     const button = form.querySelector('button');
@@ -117,17 +143,29 @@ function applyToggle(item, done) {
     methodField.value = done ? 'DELETE' : 'PUT';
     button.setAttribute('aria-pressed', done ? 'true' : 'false');
     button.setAttribute('aria-label', done ? button.dataset.labelDone : button.dataset.labelOpen);
+    if (!list.open()) {
+        if (changed) {
+            changeCardCounts(item, done ? -1 : 1);
+        }
+        return;
+    }
     (done ? list.done() : list.open()).prepend(item);
     updateEmptyState();
 }
 
 function applyDelete(item) {
+    if (!list.open() && item.dataset.done !== '1') {
+        changeCardCounts(item, -1);
+    }
     item.remove();
     updateEmptyState();
 }
 
 function applyCreate(id, title) {
     const template = document.getElementById('pending-task');
+    if (!template) {
+        return; // Home page card: new tasks appear once the server has them.
+    }
     const item = template.content.firstElementChild.cloneNode(true);
     item.dataset.pendingId = id;
     item.querySelector('.task-title').textContent = title;
@@ -338,8 +376,8 @@ function initFilter() {
 }
 
 export async function initTasks() {
-    if (!list.open()) {
-        return; // Not the task page.
+    if (!list.open() && !homeCard()) {
+        return; // Neither the task page nor the home page card.
     }
     initFormHelpers();
     initNewTaskDialog();

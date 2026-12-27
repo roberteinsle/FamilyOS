@@ -23,6 +23,8 @@ class FamilyMailerFactory
             'port' => $settings->port,
             'username' => $settings->username,
             'password' => $settings->password,
+            // Never send the password without encryption, even if the server offers no STARTTLS.
+            'require_tls' => true,
             'timeout' => self::TIMEOUT_SECONDS,
         ]);
     }
