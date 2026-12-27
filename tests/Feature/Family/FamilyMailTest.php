@@ -12,9 +12,11 @@ use App\Services\Mail\FamilyMailerFactory;
 use App\Services\Mail\HostResolver;
 use App\Services\Notifications\NotificationPreferenceService;
 use App\Services\Push\PushSender;
+use Illuminate\Mail\Mailer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Tests\Support\FakeFamilyMailerFactory;
 use Tests\Support\FakeHostResolver;
 use Tests\Support\FakePushSender;
@@ -95,6 +97,8 @@ it('rejects mail servers on private networks', function (string $host, array $ip
     'private' => ['mail.lan', ['192.168.1.10']],
     'link-local / metadata' => ['metadata.example.com', ['169.254.169.254']],
     'ipv6 loopback' => ['v6.example.com', ['::1']],
+    'shared address space' => ['shared.example.com', ['100.64.0.5']],
+    'private ipv4 inside ipv6' => ['mapped.example.com', ['::ffff:10.0.0.5']],
     'one private among public' => ['mixed.example.com', ['93.184.215.14', '10.0.0.5']],
     'unresolvable' => ['nowhere.example.com', []],
     'ip literal' => ['10.1.2.3', ['10.1.2.3']],
@@ -106,6 +110,17 @@ it('allows private hosts when the self-hoster turns it on', function () {
 
     $this->actingAs(parentUser())->putJson('/api/family/mail', mailSettings(['host' => 'mail.lan']))->assertOk();
 });
+
+it('requires encryption when it sends', function (int $port, string $encryption) {
+    $settings = (new FamilyMailSettings)->forceFill([...mailSettings(['port' => $port]), 'encryption' => $encryption]);
+
+    /** @var Mailer $mailer */
+    $mailer = (new FamilyMailerFactory)->make($settings);
+    $transport = $mailer->getSymfonyTransport();
+
+    expect($transport)->toBeInstanceOf(EsmtpTransport::class)
+        ->and($transport->isTlsRequired())->toBeTrue();
+})->with([[587, 'tls'], [465, 'ssl']]);
 
 it('only accepts the encrypted SMTP ports', function () {
     $this->actingAs(parentUser())->putJson('/api/family/mail', mailSettings(['port' => 25]))

@@ -104,8 +104,9 @@
                 <a href="{{ route('login') }}" class="btn-on-brand">{{ $registrationOpen ? __('Get started') : __('Sign in') }}</a>
                 <a href="#features" class="btn-on-brand-quiet">{{ __('Learn more') }}</a>
             </div>
+            <p class="mt-4 text-sm font-semibold">{{ __('Free of charge, without ads or a subscription.') }}</p>
             @unless ($registrationOpen)
-                <p class="mt-4 text-sm text-canvas/80">{{ __('Registration is by invitation only for now.') }}</p>
+                <p class="mt-2 text-sm text-canvas/80">{{ __('Registration is by invitation only for now.') }}</p>
             @endunless
         </div>
         <div class="hero-stage">
@@ -162,7 +163,7 @@
             {{ __(':app is open source under the AGPL-3.0 licence. Use it right here, or run it on your own server with Docker.', ['app' => $app]) }}
         </p>
         @if ($sourceUrl)
-            <p class="mt-4"><a href="{{ $sourceUrl }}" class="btn-link" rel="noopener">{{ __('View the source code') }}</a></p>
+            <p class="mt-4"><a href="{{ $sourceUrl }}" class="text-link text-sm" rel="noopener">{{ __('View the source code') }}</a></p>
         @endif
     </section>
 

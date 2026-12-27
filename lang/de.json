@@ -415,5 +415,11 @@
     ":name loses access to the family and its tasks right away. The account itself stays.": ":name verliert sofort den Zugang zur Familie und ihren Aufgaben. Das Konto selbst bleibt bestehen.",
     ":name will be removed from the family. An open invitation stops working.": ":name wird aus der Familie entfernt. Eine offene Einladung wird ungültig.",
     "Remove mail account?": "E-Mail-Konto entfernen?",
-    "The server details and the password will be deleted. After that, your family gets no more notifications by email.": "Die Serverdaten und das Passwort werden gelöscht. Danach bekommt deine Familie keine Benachrichtigungen mehr per E-Mail."
+    "The server details and the password will be deleted. After that, your family gets no more notifications by email.": "Die Serverdaten und das Passwort werden gelöscht. Danach bekommt deine Familie keine Benachrichtigungen mehr per E-Mail.",
+    "Please enter a name without web or email addresses.": "Bitte gib einen Namen ohne Web- oder E-Mail-Adresse ein.",
+    "This address has already been invited several times today. Please try again tomorrow.": "Diese Adresse wurde heute schon mehrmals eingeladen. Bitte versuche es morgen wieder.",
+    "No more invitations can be sent today. Please try again tomorrow.": "Heute können keine Einladungen mehr verschickt werden. Bitte versuche es morgen wieder.",
+    "Saving…": "Wird gespeichert …",
+    "One moment…": "Einen Moment …",
+    "Free of charge, without ads or a subscription.": "Kostenlos, ohne Werbung und ohne Abo."
 }

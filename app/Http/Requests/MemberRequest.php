@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Member;
+use App\Rules\PlainName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -24,7 +25,7 @@ class MemberRequest extends FormRequest
 
         return [
             'id' => $creating ? ['sometimes', 'nullable', 'uuid'] : ['prohibited'],
-            'name' => [$required, 'string', 'max:50'],
+            'name' => [$required, 'string', 'max:50', new PlainName],
             'role' => [$required, 'string', Rule::in(Member::ROLES)],
         ];
     }

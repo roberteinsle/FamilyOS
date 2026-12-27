@@ -6,6 +6,7 @@ use App\Mail\InvitationMail;
 use App\Models\Invitation;
 use App\Models\Member;
 use App\Models\User;
+use App\Services\Mail\SystemMailLimits;
 use App\Support\Email;
 use App\Support\SecureToken;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ use Throwable;
  */
 class InvitationService
 {
-    public function __construct(private FamilyService $families) {}
+    public function __construct(private FamilyService $families, private SystemMailLimits $limits) {}
 
     public function invite(User $actor, Member $member, string $email): Invitation
     {
@@ -35,6 +36,7 @@ class InvitationService
         }
 
         $email = Email::normalize($email);
+        $this->limits->takeInvitation($email);
         [$token, $hash] = SecureToken::generate();
 
         $invitation = DB::transaction(function () use ($member, $inviter, $email, $hash) {
