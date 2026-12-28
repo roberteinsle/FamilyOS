@@ -6,6 +6,7 @@
 --}}
 @php
     use App\Services\Seo\SeoSettings;
+    use App\Support\LandingFaq;
     use App\Support\LandingPage;
 
     $app = config('app.name');
@@ -39,9 +40,12 @@
         ],
     ];
 
-    $jsonLd = array_filter([
-        '@context' => 'https://schema.org',
+    $faq = LandingFaq::items();
+
+    // Structured data: only facts that are visible on this page, no ratings or invented details.
+    $software = array_filter([
         '@type' => 'SoftwareApplication',
+        '@id' => $canonical.'#app',
         'name' => $app,
         'description' => $description,
         'url' => $canonical,
@@ -58,6 +62,32 @@
         ),
         'sameAs' => $sourceUrl ? [$sourceUrl] : null,
     ]);
+
+    $jsonLd = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'WebSite',
+                '@id' => LandingPage::defaultUrl().'#website',
+                'name' => $app,
+                'url' => LandingPage::defaultUrl(),
+                'inLanguage' => array_keys($urls),
+            ],
+            $software,
+            [
+                '@type' => 'FAQPage',
+                '@id' => $canonical.'#faq',
+                'inLanguage' => $locale,
+                'about' => ['@id' => $canonical.'#app'],
+                'isPartOf' => ['@id' => LandingPage::defaultUrl().'#website'],
+                'mainEntity' => array_map(fn (array $item) => [
+                    '@type' => 'Question',
+                    'name' => $item['question'],
+                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['answer']],
+                ], $faq),
+            ],
+        ],
+    ];
 @endphp
 <x-layouts.app :document-title="$title" :description="$description" :indexable="$indexed" wide>
     <x-slot:head>
@@ -78,6 +108,11 @@
         <meta property="og:description" content="{{ $description }}">
         <meta property="og:url" content="{{ $canonical }}">
         <meta property="og:image" content="{{ $ogImage }}">
+        <meta property="og:image:alt" content="{{ $title }}">
+        @unless ($seo->hasCustomOgImage())
+            <meta property="og:image:width" content="{{ SeoSettings::DEFAULT_OG_IMAGE_WIDTH }}">
+            <meta property="og:image:height" content="{{ SeoSettings::DEFAULT_OG_IMAGE_HEIGHT }}">
+        @endunless
         <meta property="og:locale" content="{{ LandingPage::ogLocale($locale) }}">
         @foreach (array_keys($alternates) as $code)
             @if ($code !== $locale)
@@ -95,7 +130,7 @@
     {{-- Hero: split screen, the message on the left, the app at work on the right --}}
     <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-            <p class="text-sm font-semibold text-canvas/80">{{ __('Open source family app') }}</p>
+            <p class="text-sm font-semibold text-canvas/80">{{ __('Open source task app for families') }}</p>
             <h1 id="hero-title" class="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{{ __('Get things done together as a family') }}</h1>
             <p class="mt-4 max-w-xl text-lg text-pretty text-canvas/80">
                 {{ __(':app is a small app for families: share tasks, tick them off and know when something is done. On every phone and computer, even offline.', ['app' => $app]) }}
@@ -165,6 +200,19 @@
         @if ($sourceUrl)
             <p class="mt-4"><a href="{{ $sourceUrl }}" class="text-link text-sm" rel="noopener">{{ __('View the source code') }}</a></p>
         @endif
+    </section>
+
+    {{-- Frequently asked questions (App\Support\LandingFaq), always open: also for search engines and AI assistants --}}
+    <section id="faq" class="mt-6 scroll-mt-6" aria-labelledby="faq-title">
+        <h2 id="faq-title" class="text-center text-2xl font-semibold">{{ __('Frequently asked questions') }}</h2>
+        <div class="card mx-auto mt-6 max-w-3xl divide-y divide-line">
+            @foreach ($faq as $item)
+                <div class="py-4 first:pt-0 last:pb-0">
+                    <h3 class="font-semibold">{{ $item['question'] }}</h3>
+                    <p class="mt-1 text-pretty text-muted">{{ $item['answer'] }}</p>
+                </div>
+            @endforeach
+        </div>
     </section>
 
     {{-- Closing call to action --}}

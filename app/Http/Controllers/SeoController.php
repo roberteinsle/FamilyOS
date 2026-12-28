@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Modules\ModuleRegistry;
 use App\Modules\PlannedModules;
+use App\Services\Instance\InstanceService;
 use App\Services\Seo\SeoSettings;
 use App\Support\LandingPage;
 use Illuminate\Http\Response;
@@ -32,7 +33,7 @@ class SeoController extends Controller
     }
 
     /** Markdown summary for AI crawlers (llmstxt.org), always in English. */
-    public function llms(ModuleRegistry $modules, SeoSettings $seo): Response
+    public function llms(ModuleRegistry $modules, SeoSettings $seo, InstanceService $instance): Response
     {
         if (($custom = $seo->customLlms()) !== null) {
             return $this->text($custom);
@@ -45,6 +46,7 @@ class SeoController extends Controller
                 'activeModules' => $modules->active(),
                 'upcoming' => PlannedModules::upcoming($modules),
                 'urls' => $seo->indexedUrls(),
+                'legalLinks' => $instance->legalLinks(),
                 'sourceUrl' => LandingPage::sourceUrl(),
                 'registrationOpen' => (bool) config('familyos.registration_open'),
             ])
