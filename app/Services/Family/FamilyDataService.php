@@ -59,6 +59,7 @@ class FamilyDataService
                 'email' => $invitation->email,
                 'expires_at' => $invitation->expires_at->toIso8601String(),
                 'accepted_at' => $invitation->accepted_at?->toIso8601String(),
+                'parental_consent_at' => $invitation->parental_consent_at?->toIso8601String(),
             ])->all(),
             // Without username and password: exports never contain secrets.
             'mail_settings' => FamilyMailSettings::query()->where('family_id', $family->id)->first()

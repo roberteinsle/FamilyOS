@@ -12,7 +12,7 @@ Der Betreiber kann diese Instanz einstellen. Wir kündigen das mindestens 30 Tag
 
 ## Faire Nutzung
 
-Nutzt die Instanz nur für die Organisation eurer Familie. Speichert keine rechtswidrigen Inhalte und versucht nicht, auf Daten anderer Familien zuzugreifen oder den Dienst zu überlasten. Konten, die gegen diese Regeln verstoßen, können geschlossen werden.
+Wer sich selbst registriert, muss mindestens {{ $minimumAge }} Jahre alt sein. Jüngere Kinder bekommen ein Konto nur über die Einladung eines Elternteils. Nutzt die Instanz nur für die Organisation eurer Familie. Speichert keine rechtswidrigen Inhalte und versucht nicht, auf Daten anderer Familien zuzugreifen oder den Dienst zu überlasten. Konten, die gegen diese Regeln verstoßen, können geschlossen werden.
 
 ## Haftung
 

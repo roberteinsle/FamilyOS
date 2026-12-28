@@ -56,15 +56,53 @@ it('registers new accounts when registration is open', function () {
     config(['familyos.registration_open' => true]);
 
     $this->post('/login', ['email' => 'max@example.com']);
-    $this->post('/login/'.tokenFromUrl(sentMagicLinkUrl()));
+    $this->post('/login/'.tokenFromUrl(sentMagicLinkUrl()), ['age_confirmed' => '1']);
 
     $this->assertAuthenticated();
-    expect(User::where('email', 'max@example.com')->exists())->toBeTrue();
+    expect(User::where('email', 'max@example.com')->sole()->age_confirmed_at)->not->toBeNull();
+});
+
+it('creates no account without the age confirmation and keeps the link usable', function () {
+    config(['familyos.registration_open' => true]);
+
+    $this->post('/login', ['email' => 'max@example.com']);
+    $url = '/login/'.tokenFromUrl(sentMagicLinkUrl());
+
+    $this->get($url)->assertOk()->assertSee('I am at least 16 years old.');
+    $this->post($url)->assertRedirect($url)->assertSessionHasErrors('age_confirmed');
+    $this->assertGuest();
+    expect(User::count())->toBe(0)->and(MagicLink::sole()->used_at)->toBeNull();
+
+    $this->post($url, ['age_confirmed' => '1']);
+    $this->assertAuthenticated();
+});
+
+it('never asks existing accounts for their age', function () {
+    User::factory()->create(['email' => 'erika@example.com']);
+    $this->post('/login', ['email' => 'erika@example.com']);
+
+    $this->get('/login/'.tokenFromUrl(sentMagicLinkUrl()))->assertOk()->assertDontSee('name="age_confirmed"', false);
+});
+
+it('links the terms and the privacy policy where accounts are created', function () {
+    config([
+        'familyos.registration_open' => true,
+        'familyos.instance.terms_url' => 'https://example.com/terms',
+        'familyos.instance.privacy_url' => 'https://example.com/privacy',
+    ]);
+    $notice = ['These apply when you create an account:', 'https://example.com/terms', 'How we handle your data:', 'https://example.com/privacy'];
+
+    $this->get('/login')->assertSeeInOrder($notice);
+    $this->post('/login', ['email' => 'max@example.com']);
+    $this->get('/login/'.tokenFromUrl(sentMagicLinkUrl()))->assertSeeInOrder($notice);
+
+    config(['familyos.registration_open' => false]);
+    $this->get('/login')->assertDontSee($notice[0]);
 });
 
 it('lets the admin address register and makes it admin', function () {
     $this->post('/login', ['email' => 'admin@example.com']);
-    $this->post('/login/'.tokenFromUrl(sentMagicLinkUrl()));
+    $this->post('/login/'.tokenFromUrl(sentMagicLinkUrl()), ['age_confirmed' => '1']);
 
     expect(User::where('email', 'admin@example.com')->first()->is_admin)->toBeTrue();
 });

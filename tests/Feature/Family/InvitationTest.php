@@ -14,14 +14,14 @@ beforeEach(function () {
 
 function invitedMember(User $parent): Member
 {
-    return Member::factory()->create(['family_id' => $parent->member->family_id, 'name' => 'Max']);
+    return Member::factory()->child()->create(['family_id' => $parent->member->family_id, 'name' => 'Max']);
 }
 
 it('invites an email into a member and links the new account', function () {
     $parent = parentUser();
     $max = invitedMember($parent);
 
-    $this->actingAs($parent)->post('/family/members/'.$max->id.'/invite', ['email' => 'Max@Example.com'])->assertRedirect();
+    $this->actingAs($parent)->post('/family/members/'.$max->id.'/invite', ['email' => 'Max@Example.com', 'parental_consent' => '1'])->assertRedirect();
     $this->post('/logout');
 
     $invite = tokenFromUrl(sentInvitationUrl());
@@ -37,7 +37,9 @@ it('invites an email into a member and links the new account', function () {
     $user = User::where('email', 'max@example.com')->first();
     $this->assertAuthenticatedAs($user);
     expect($max->fresh()->user_id)->toBe($user->id)
-        ->and(Invitation::first()->accepted_at)->not->toBeNull();
+        ->and($user->age_confirmed_at)->toBeNull()
+        ->and(Invitation::first()->accepted_at)->not->toBeNull()
+        ->and(Invitation::first()->parental_consent_at)->not->toBeNull();
 });
 
 it('links an existing account without a family', function () {
@@ -45,7 +47,7 @@ it('links an existing account without a family', function () {
     $max = invitedMember($parent);
     $existing = User::factory()->create(['email' => 'max@example.com']);
 
-    $this->actingAs($parent)->postJson('/api/members/'.$max->id.'/invitation', ['email' => 'max@example.com'])->assertAccepted();
+    $this->actingAs($parent)->postJson('/api/members/'.$max->id.'/invitation', ['email' => 'max@example.com', 'parental_consent' => '1'])->assertAccepted();
     // The API call resolved the user through the Sanctum guard, which keeps it in memory.
     app('auth')->forgetGuards();
 
@@ -59,7 +61,7 @@ it('does not accept an invitation twice', function () {
     $parent = parentUser();
     $max = invitedMember($parent);
 
-    $this->actingAs($parent)->post('/family/members/'.$max->id.'/invite', ['email' => 'max@example.com']);
+    $this->actingAs($parent)->post('/family/members/'.$max->id.'/invite', ['email' => 'max@example.com', 'parental_consent' => '1']);
     $this->post('/logout');
     $invite = tokenFromUrl(sentInvitationUrl());
 
@@ -74,7 +76,7 @@ it('does not accept an invitation twice', function () {
 it('expires invitations', function () {
     $parent = parentUser();
     $max = invitedMember($parent);
-    $this->actingAs($parent)->post('/family/members/'.$max->id.'/invite', ['email' => 'max@example.com']);
+    $this->actingAs($parent)->post('/family/members/'.$max->id.'/invite', ['email' => 'max@example.com', 'parental_consent' => '1']);
     $this->post('/logout');
 
     $this->travel(8)->days();
@@ -110,4 +112,38 @@ it('shows an invitation error at the field of that member only', function () {
         ->assertSee('id="invite-error-'.$max->id.'"', false)
         ->assertSee('value="not-an-address"', false)
         ->assertDontSee('invite-error-'.$moritz->id, false);
+});
+
+it('invites a child only with the consent of the parent', function () {
+    $parent = parentUser();
+    $max = invitedMember($parent);
+    $url = '/api/members/'.$max->id.'/invitation';
+
+    $this->actingAs($parent)->postJson($url, ['email' => 'max@example.com'])->assertJsonValidationErrors('parental_consent');
+    $this->actingAs($parent)->postJson($url, ['email' => 'max@example.com', 'parental_consent' => false])->assertJsonValidationErrors('parental_consent');
+    Mail::assertNothingSent();
+    expect(Invitation::count())->toBe(0);
+
+    $this->actingAs($parent)->from('/family')->followingRedirects()
+        ->post('/family/members/'.$max->id.'/invite', ['email' => 'max@example.com', '_member' => $max->id])
+        ->assertSee('id="consent-error-'.$max->id.'"', false)
+        ->assertSee('value="max@example.com"', false);
+});
+
+it('asks an invited parent for the age instead of a consent', function () {
+    $parent = parentUser();
+    $paul = Member::factory()->create(['family_id' => $parent->member->family_id, 'name' => 'Paul']);
+
+    $this->actingAs($parent)->post('/family/members/'.$paul->id.'/invite', ['email' => 'paul@example.com'])->assertSessionHasNoErrors();
+    $this->post('/logout');
+    expect(Invitation::sole()->parental_consent_at)->toBeNull();
+
+    $this->post('/invite/'.tokenFromUrl(sentInvitationUrl()));
+    $login = '/login/'.tokenFromUrl(sentMagicLinkUrl());
+
+    $this->post($login)->assertSessionHasErrors('age_confirmed');
+    expect($paul->fresh()->user_id)->toBeNull();
+
+    $this->post($login, ['age_confirmed' => '1']);
+    expect($paul->fresh()->user_id)->not->toBeNull();
 });

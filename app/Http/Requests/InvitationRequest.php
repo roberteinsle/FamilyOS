@@ -24,6 +24,8 @@ class InvitationRequest extends FormRequest
     {
         return [
             'email' => ['required', 'string', 'email', 'max:255'],
+            // Needed for children only; InvitationService checks it.
+            'parental_consent' => ['sometimes', 'boolean'],
         ];
     }
 }

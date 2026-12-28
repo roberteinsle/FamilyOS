@@ -12,7 +12,7 @@ The operator may close this instance. We will announce it at least 30 days in ad
 
 ## Fair use
 
-Use the instance for your family's organisation only. Do not store illegal content and do not try to access other families' data or overload the service. Accounts that break these rules may be closed.
+You must be at least {{ $minimumAge }} years old to register on your own. Younger children get an account only through an invitation from a parent. Use the instance for your family's organisation only. Do not store illegal content and do not try to access other families' data or overload the service. Accounts that break these rules may be closed.
 
 ## Liability
 

@@ -19,8 +19,8 @@ use Laravel\Passkeys\PasskeyAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
- * Internal fields (is_admin, last_login_at, passkey_prompt_dismissed_at) are not
- * fillable; services set them with forceFill.
+ * Internal fields (is_admin, last_login_at, age_confirmed_at, passkey_prompt_dismissed_at)
+ * are not fillable; services set them with forceFill.
  *
  * @property int $id
  * @property string|null $name
@@ -28,6 +28,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string|null $locale
  * @property bool $is_admin
  * @property Carbon|null $last_login_at
+ * @property Carbon|null $age_confirmed_at
  * @property Carbon|null $passkey_prompt_dismissed_at
  * @property-read Member|null $member
  */
@@ -46,6 +47,7 @@ class User extends Authenticatable implements FilamentUser, HasName, PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'age_confirmed_at' => 'datetime',
             'passkey_prompt_dismissed_at' => 'datetime',
             'is_admin' => 'boolean',
         ];

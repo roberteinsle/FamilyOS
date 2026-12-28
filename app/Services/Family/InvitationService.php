@@ -23,7 +23,8 @@ class InvitationService
 {
     public function __construct(private FamilyService $families, private SystemMailLimits $limits) {}
 
-    public function invite(User $actor, Member $member, string $email): Invitation
+    /** Inviting a child needs the consent of the inviting parent; the time of it is kept with the invitation. */
+    public function invite(User $actor, Member $member, string $email, bool $parentalConsent = false): Invitation
     {
         $inviter = $this->families->parentOf($actor);
 
@@ -33,6 +34,10 @@ class InvitationService
 
         if ($member->user_id !== null) {
             throw ValidationException::withMessages(['email' => __('This member already has an account.')]);
+        }
+
+        if (! $member->isParent() && ! $parentalConsent) {
+            throw ValidationException::withMessages(['parental_consent' => __('Please agree that :name gets an account.', ['name' => $member->name])]);
         }
 
         $email = Email::normalize($email);
@@ -50,6 +55,7 @@ class InvitationService
                 'invited_by_id' => $inviter->id,
                 'email' => $email,
                 'token_hash' => $hash,
+                'parental_consent_at' => $member->isParent() ? null : now(),
                 'expires_at' => now()->addDays((int) config('familyos.invitation_ttl_days')),
             ])->save();
 

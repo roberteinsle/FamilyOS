@@ -110,6 +110,12 @@ return [
     'magic_link_ttl' => 15,
 
     /*
+    | Age a person confirms before creating an account on their own (GDPR,
+    | Art. 8). Younger children get an account when a parent invites them.
+    */
+    'minimum_age' => 16,
+
+    /*
     | Invitation links into a family: lifetime in days.
     */
     'invitation_ttl_days' => 7,

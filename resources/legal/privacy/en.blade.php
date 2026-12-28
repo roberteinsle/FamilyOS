@@ -50,7 +50,7 @@ The app only sets technically necessary cookies: a session cookie that keeps you
 
 ## Account and sign-in
 
-For your account we store your email address, your language and the time of your last sign-in. Signing in works without a password:
+For your account we store your email address, your language, the time of your last sign-in and, if you registered yourself, when you confirmed the minimum age. We do not ask for your date of birth. Signing in works without a password:
 
 - **Sign-in link by email:** the link is valid for 15 minutes and only once. We only store an irreversible hash of it.
 - **Passkey:** we only store the public key and the name of the passkey. Your fingerprint, face or PIN never leave your device.
@@ -63,7 +63,7 @@ We store your family's name, the names and roles of its members (parent or child
 
 ## Children
 
-Parents add their children to the family and are responsible for their data. Children under 16 only get an account of their own with their parents' consent.
+Parents add their children to the family and are responsible for their data. Children under 16 only get an account of their own with their parents' consent: a parent invites them and confirms the consent, and we store when that happened. Anyone registering without an invitation confirms that they are at least {{ $minimumAge }} years old.
 @if ($webPush)
 
 ## Push notifications

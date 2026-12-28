@@ -28,6 +28,10 @@
             <button type="submit" class="btn-primary">{{ __('Send link') }}</button>
         </form>
 
+        @if ($registrationOpen)
+            @include('auth.partials.legal-notice')
+        @endif
+
         <div data-passkey-supported data-passkey-scope hidden class="mt-4">
             <div class="my-4 flex items-center gap-3 text-xs uppercase tracking-wider text-muted">
                 <span class="h-px flex-1 bg-line"></span>{{ __('or') }}<span class="h-px flex-1 bg-line"></span>
