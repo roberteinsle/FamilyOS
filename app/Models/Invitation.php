@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string $email
  * @property Carbon $expires_at
  * @property Carbon|null $accepted_at
+ * @property Carbon|null $parental_consent_at
  * @property-read Family $family
  * @property-read Member $member
  */
@@ -34,6 +35,7 @@ class Invitation extends Model
         return [
             'expires_at' => 'datetime',
             'accepted_at' => 'datetime',
+            'parental_consent_at' => 'datetime',
         ];
     }
 

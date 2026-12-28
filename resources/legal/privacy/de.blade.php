@@ -50,7 +50,7 @@ Die App setzt nur technisch notwendige Cookies: ein Sitzungs-Cookie, das dich an
 
 ## Konto und Anmeldung
 
-Für dein Konto speichern wir deine E-Mail-Adresse, deine Sprache und den Zeitpunkt deiner letzten Anmeldung. Die Anmeldung funktioniert ohne Passwort:
+Für dein Konto speichern wir deine E-Mail-Adresse, deine Sprache, den Zeitpunkt deiner letzten Anmeldung und, wenn du dich selbst registriert hast, wann du das Mindestalter bestätigt hast. Nach deinem Geburtsdatum fragen wir nicht. Die Anmeldung funktioniert ohne Passwort:
 
 - **Anmeldelink per E-Mail:** Der Link gilt 15 Minuten und nur einmal. Wir speichern nur einen nicht umkehrbaren Hash davon.
 - **Passkey:** Wir speichern nur den öffentlichen Schlüssel und den Namen des Passkeys. Fingerabdruck, Gesichtserkennung oder PIN verlassen dein Gerät nie.
@@ -63,7 +63,7 @@ Wir speichern den Namen eurer Familie, Namen und Rollen der Mitglieder (Eltern o
 
 ## Kinder
 
-Eltern legen ihre Kinder in der Familie an und sind für deren Daten verantwortlich. Kinder unter 16 Jahren bekommen ein eigenes Konto nur mit Einwilligung der Eltern.
+Eltern legen ihre Kinder in der Familie an und sind für deren Daten verantwortlich. Kinder unter 16 Jahren bekommen ein eigenes Konto nur mit Einwilligung der Eltern: Ein Elternteil lädt sie ein und bestätigt dabei die Einwilligung, den Zeitpunkt speichern wir. Wer sich ohne Einladung registriert, bestätigt, mindestens {{ $minimumAge }} Jahre alt zu sein.
 @if ($webPush)
 
 ## Push-Benachrichtigungen

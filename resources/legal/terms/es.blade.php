@@ -12,7 +12,7 @@ El operador puede cerrar esta instancia. Lo anunciaremos con al menos 30 días d
 
 ## Uso razonable
 
-Usad la instancia solo para organizar vuestra familia. No guardéis contenidos ilegales ni intentéis acceder a los datos de otras familias o sobrecargar el servicio. Las cuentas que incumplan estas reglas pueden cerrarse.
+Para registrarse por cuenta propia hay que tener al menos {{ $minimumAge }} años. Los menores de esa edad solo obtienen una cuenta por invitación de su padre o madre. Usad la instancia solo para organizar vuestra familia. No guardéis contenidos ilegales ni intentéis acceder a los datos de otras familias o sobrecargar el servicio. Las cuentas que incumplan estas reglas pueden cerrarse.
 
 ## Responsabilidad
 

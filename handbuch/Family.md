@@ -14,6 +14,8 @@ After the first sign-in you create your family (family name and your first name)
 
 A parent can invite an email address into any member without an account. The invitation link is valid for 7 days. Opening it shows the family; pressing "Accept invitation" sends a sign-in link to the invited address. Signing in with it links the account to the member – even while registration is closed. An account that already belongs to a family cannot join a second one.
 
+To invite a **child**, the parent confirms being a parent or guardian and agreeing to the account. The time of that consent is stored with the invitation and part of the export. Children without an account need no consent step; they are only a name in the family.
+
 An address can be invited three times a day, and the instance has a daily limit for all invitations together. Family and member names appear in the invitation, so they cannot contain web or email addresses.
 
 ## Your data: export and deletion

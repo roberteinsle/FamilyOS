@@ -50,7 +50,7 @@ La aplicación solo usa cookies técnicamente necesarias: una cookie de sesión 
 
 ## Cuenta e inicio de sesión
 
-Para tu cuenta guardamos tu dirección de correo electrónico, tu idioma y la hora de tu último inicio de sesión. El inicio de sesión funciona sin contraseña:
+Para tu cuenta guardamos tu dirección de correo electrónico, tu idioma, la hora de tu último inicio de sesión y, si te registraste por tu cuenta, cuándo confirmaste la edad mínima. No pedimos tu fecha de nacimiento. El inicio de sesión funciona sin contraseña:
 
 - **Enlace de acceso por correo:** el enlace es válido durante 15 minutos y una sola vez. Solo guardamos un hash irreversible del mismo.
 - **Passkey:** solo guardamos la clave pública y el nombre de la passkey. Tu huella, tu rostro o tu PIN nunca salen de tu dispositivo.
@@ -63,7 +63,7 @@ Guardamos el nombre de vuestra familia, los nombres y funciones de sus miembros 
 
 ## Menores
 
-Los padres añaden a sus hijos a la familia y son responsables de sus datos. Los menores de 16 años solo obtienen una cuenta propia con el consentimiento de sus padres.
+Los padres añaden a sus hijos a la familia y son responsables de sus datos. Los menores de 16 años solo obtienen una cuenta propia con el consentimiento de sus padres: uno de ellos los invita y confirma el consentimiento, cuya fecha guardamos. Quien se registra sin invitación confirma que tiene al menos {{ $minimumAge }} años.
 @if ($webPush)
 
 ## Notificaciones push

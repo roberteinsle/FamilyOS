@@ -57,18 +57,29 @@
 
                     @if ($me->isParent() && ! $member->user_id)
                         @php($inviteError = old('_member') === $member->id ? $errors->first('email') : '')
+                        @php($consentError = old('_member') === $member->id ? $errors->first('parental_consent') : '')
                         <form method="POST" action="{{ route('family.members.invite', $member) }}" class="mt-2" data-busy="{{ __('Sending…') }}">
                             @csrf
                             <input type="hidden" name="_member" value="{{ $member->id }}">
                             <label for="invite-{{ $member->id }}" class="sr-only">{{ __('Email') }}</label>
                             <div class="flex gap-2">
                                 <input id="invite-{{ $member->id }}" name="email" type="email" required maxlength="255" class="input py-2" placeholder="{{ __('Email to invite') }}"
-                                       value="{{ $inviteError !== '' ? old('email') : '' }}" @if ($inviteError !== '') aria-invalid="true" aria-describedby="invite-error-{{ $member->id }}" @endif>
+                                       value="{{ $inviteError.$consentError !== '' ? old('email') : '' }}" @if ($inviteError !== '') aria-invalid="true" aria-describedby="invite-error-{{ $member->id }}" @endif>
                                 <button type="submit" class="btn-secondary w-auto py-2">{{ __('Invite') }}</button>
                             </div>
                             @if ($inviteError !== '')
                                 <p id="invite-error-{{ $member->id }}" class="error" role="alert">{{ $inviteError }}</p>
                             @endif
+                            @unless ($member->isParent())
+                                <label class="mt-1 flex min-h-11 items-center gap-3 text-sm">
+                                    <input type="checkbox" name="parental_consent" value="1" required class="size-5 shrink-0 accent-brand" @checked($inviteError !== '' && old('parental_consent'))
+                                           @if ($consentError !== '') aria-invalid="true" aria-describedby="consent-error-{{ $member->id }}" @endif>
+                                    {{ __('I am a parent or guardian of :name and agree to this account.', ['name' => $member->name]) }}
+                                </label>
+                                @if ($consentError !== '')
+                                    <p id="consent-error-{{ $member->id }}" class="error" role="alert">{{ $consentError }}</p>
+                                @endif
+                            @endunless
                         </form>
                     @endif
                 </li>

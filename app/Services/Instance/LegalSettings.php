@@ -233,6 +233,7 @@ class LegalSettings
             'url' => self::escape((string) config('app.url')),
             'webPush' => WebPushSender::configured(),
             'graceDays' => Family::DELETION_GRACE_DAYS,
+            'minimumAge' => (int) config('familyos.minimum_age'),
         ];
     }
 

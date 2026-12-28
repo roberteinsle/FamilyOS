@@ -50,7 +50,7 @@ L'application n'utilise que des cookies techniquement nécessaires : un cookie d
 
 ## Compte et connexion
 
-Pour votre compte, nous enregistrons votre adresse e-mail, votre langue et l'heure de votre dernière connexion. La connexion fonctionne sans mot de passe :
+Pour votre compte, nous enregistrons votre adresse e-mail, votre langue, l'heure de votre dernière connexion et, si vous vous êtes inscrit vous-même, le moment où vous avez confirmé l'âge minimum. Nous ne demandons pas votre date de naissance. La connexion fonctionne sans mot de passe :
 
 - **Lien de connexion par e-mail :** le lien est valable 15 minutes et une seule fois. Nous n'en enregistrons qu'une empreinte irréversible.
 - **Passkey :** nous n'enregistrons que la clé publique et le nom du passkey. Votre empreinte digitale, votre visage ou votre code PIN ne quittent jamais votre appareil.
@@ -63,7 +63,7 @@ Nous enregistrons le nom de votre famille, les noms et rôles de ses membres (pa
 
 ## Enfants
 
-Les parents ajoutent leurs enfants à la famille et sont responsables de leurs données. Les enfants de moins de 16 ans n'obtiennent un compte personnel qu'avec le consentement de leurs parents.
+Les parents ajoutent leurs enfants à la famille et sont responsables de leurs données. Les enfants de moins de 16 ans n'obtiennent un compte personnel qu'avec le consentement de leurs parents : un parent les invite et confirme ce consentement, dont nous enregistrons la date. Toute personne qui s'inscrit sans invitation confirme avoir au moins {{ $minimumAge }} ans.
 @if ($webPush)
 
 ## Notifications push

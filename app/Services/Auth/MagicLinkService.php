@@ -14,6 +14,7 @@ use App\Support\SecureToken;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class MagicLinkService
@@ -104,10 +105,24 @@ class MagicLinkService
     }
 
     /**
+     * New accounts confirm the minimum age, unless a parent already agreed to
+     * the account of an invited child. Existing accounts are never asked.
+     */
+    public function needsAgeConfirmation(MagicLink $link): bool
+    {
+        $invitation = $link->invitation;
+
+        return $this->wouldCreateAccount($link)
+            && ! ($invitation !== null && $invitation->isOpen() && $invitation->parental_consent_at !== null);
+    }
+
+    /**
      * Consumes the link atomically and returns the user to sign in, or null.
      * A double click cannot sign in twice: only one UPDATE ... WHERE used_at IS NULL wins.
+     *
+     * @throws ValidationException when a new account lacks the age confirmation; the link stays usable
      */
-    public function consume(string $token): ?User
+    public function consume(string $token, bool $ageConfirmed = false): ?User
     {
         $link = $this->findUsable($token);
 
@@ -116,13 +131,13 @@ class MagicLinkService
         }
 
         try {
-            return DB::transaction(fn () => $this->claim($link));
+            return DB::transaction(fn () => $this->claim($link, $ageConfirmed));
         } catch (InvitationAlreadyUsed) {
             return null;
         }
     }
 
-    private function claim(MagicLink $link): ?User
+    private function claim(MagicLink $link, bool $ageConfirmed): ?User
     {
         $claimed = MagicLink::query()
             ->whereKey($link->id)
@@ -142,8 +157,18 @@ class MagicLinkService
                 return null;
             }
 
+            $needsAge = $this->needsAgeConfirmation($link);
+            if ($needsAge && ! $ageConfirmed) {
+                // Rolls the claim back: nothing is stored and the link can be used again.
+                throw ValidationException::withMessages(['age_confirmed' => __('Please confirm that you are at least :age years old.', ['age' => config('familyos.minimum_age')])]);
+            }
+
             $user = new User;
-            $user->forceFill(['email' => $link->email, 'locale' => $link->locale])->save();
+            $user->forceFill([
+                'email' => $link->email,
+                'locale' => $link->locale,
+                'age_confirmed_at' => $needsAge ? now() : null,
+            ])->save();
         }
 
         // Joining fails quietly if the account already has a family; the sign-in still works.

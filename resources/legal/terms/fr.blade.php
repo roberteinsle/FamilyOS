@@ -12,7 +12,7 @@ L'exploitant peut fermer cette instance. Nous l'annoncerons au moins 30 jours à
 
 ## Usage loyal
 
-Utilisez l'instance uniquement pour l'organisation de votre famille. N'enregistrez aucun contenu illégal et n'essayez pas d'accéder aux données d'autres familles ni de surcharger le service. Les comptes qui enfreignent ces règles peuvent être fermés.
+Pour s'inscrire soi-même, il faut avoir au moins {{ $minimumAge }} ans. Les enfants plus jeunes n'obtiennent un compte que sur invitation d'un parent. Utilisez l'instance uniquement pour l'organisation de votre famille. N'enregistrez aucun contenu illégal et n'essayez pas d'accéder aux données d'autres familles ni de surcharger le service. Les comptes qui enfreignent ces règles peuvent être fermés.
 
 ## Responsabilité
 

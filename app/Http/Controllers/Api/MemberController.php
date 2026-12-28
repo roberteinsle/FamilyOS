@@ -74,7 +74,7 @@ class MemberController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $invitations->invite($user, $member, $request->string('email')->toString());
+        $invitations->invite($user, $member, $request->string('email')->toString(), $request->boolean('parental_consent'));
 
         return response()->json(['message' => __('Invitation sent.')], 202);
     }

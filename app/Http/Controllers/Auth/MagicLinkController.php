@@ -8,6 +8,7 @@ use App\Services\Auth\MagicLinkService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 
 class MagicLinkController extends Controller
 {
@@ -23,12 +24,18 @@ class MagicLinkController extends Controller
         return response()->view('auth.confirm', [
             'token' => $token,
             'createsAccount' => $magicLinks->wouldCreateAccount($link),
+            'needsAgeConfirmation' => $magicLinks->needsAgeConfirmation($link),
         ]);
     }
 
     public function consume(Request $request, string $token, MagicLinkService $magicLinks, LoginSession $login): RedirectResponse|Response
     {
-        $user = $magicLinks->consume($token);
+        try {
+            $user = $magicLinks->consume($token, $request->boolean('age_confirmed'));
+        } catch (ValidationException $e) {
+            // The page sends no referrer, so name the way back explicitly.
+            throw $e->redirectTo(route('magic-link.show', $token));
+        }
 
         if ($user === null) {
             return response()->view('auth.link-invalid', status: 410);

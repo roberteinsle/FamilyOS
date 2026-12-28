@@ -422,5 +422,12 @@
     "Saving…": "Enregistrement…",
     "One moment…": "Un instant…",
     "Free of charge, without ads or a subscription.": "Gratuit, sans publicité ni abonnement.",
-    "All rights reserved.": "Tous droits réservés."
+    "All rights reserved.": "Tous droits réservés.",
+    "These apply when you create an account:": "S'appliquent à la création d'un compte :",
+    "How we handle your data:": "Comment nous traitons vos données :",
+    "I am at least :age years old.": "J'ai au moins :age ans.",
+    "Younger? Ask a parent to create the family and invite you.": "Vous êtes plus jeune ? Demandez à un parent de créer la famille et de vous inviter.",
+    "Please confirm that you are at least :age years old.": "Veuillez confirmer que vous avez au moins :age ans.",
+    "I am a parent or guardian of :name and agree to this account.": "Je suis parent ou responsable légal de :name et j'accepte ce compte.",
+    "Please agree that :name gets an account.": "Veuillez accepter que :name obtienne un compte."
 }
