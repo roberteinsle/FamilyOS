@@ -87,7 +87,8 @@ Parents can optionally set up their own email account for their family. Notifica
 ## How long we keep data
 
 - Account and family data: until you delete them in the app. A deleted family is removed for good after {{ $graceDays }} days, including all photos.
-- Sign-in links: 15 minutes.
+- Sign-in links: valid for 15 minutes, then deleted automatically together with the email address.
+- Invitations nobody accepts: deleted automatically after {{ $invitationDays }} days.
 - Server logs: {{ $v['log_retention_days'] }} days.
 @if ($v['backup_retention_days'])
 - Backups: {{ $v['backup_retention_days'] }} days.

@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Auth\MagicLinkService;
 use App\Services\Family\FamilyDataService;
+use App\Services\Family\InvitationService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -12,8 +14,9 @@ use Throwable;
 
 /**
  * Lazy cleanup without a scheduler container: at most once an hour, after a
- * response has been sent, families whose deletion grace period is over are
- * purged. `php artisan families:purge` does the same from a cron job.
+ * response has been sent, families whose deletion grace period is over,
+ * expired sign-in links and invitations nobody accepted are deleted.
+ * `php artisan families:purge` does the same from a cron job.
  */
 class RunHousekeeping
 {
@@ -30,10 +33,17 @@ class RunHousekeeping
             return;
         }
 
-        try {
-            app(FamilyDataService::class)->purgeDueFamilies();
-        } catch (Throwable $e) {
-            Log::error('Housekeeping failed.', ['exception' => $e::class, 'message' => $e->getMessage()]);
+        // One failing step does not stop the others.
+        foreach ([
+            fn () => app(FamilyDataService::class)->purgeDueFamilies(),
+            fn () => app(MagicLinkService::class)->purgeExpired(),
+            fn () => app(InvitationService::class)->purgeExpired(),
+        ] as $step) {
+            try {
+                $step();
+            } catch (Throwable $e) {
+                Log::error('Housekeeping failed.', ['exception' => $e::class, 'message' => $e->getMessage()]);
+            }
         }
     }
 }

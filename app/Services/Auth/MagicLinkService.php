@@ -137,6 +137,12 @@ class MagicLinkService
         }
     }
 
+    /** Deletes expired links, so addresses that never finished signing up do not stay. */
+    public function purgeExpired(): int
+    {
+        return MagicLink::query()->where('expires_at', '<=', now())->delete();
+    }
+
     private function claim(MagicLink $link, bool $ageConfirmed): ?User
     {
         $claimed = MagicLink::query()

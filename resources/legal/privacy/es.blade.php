@@ -87,7 +87,8 @@ Los padres pueden configurar opcionalmente una cuenta de correo propia para su f
 ## Plazo de conservación
 
 - Datos de la cuenta y de la familia: hasta que los eliminéis en la aplicación. Una familia eliminada se borra definitivamente a los {{ $graceDays }} días, incluidas todas las fotos.
-- Enlaces de acceso: 15 minutos.
+- Enlaces de acceso: válidos durante 15 minutos; después se eliminan automáticamente junto con la dirección de correo.
+- Invitaciones no aceptadas: se eliminan automáticamente después de {{ $invitationDays }} días.
 - Registros del servidor: {{ $v['log_retention_days'] }} días.
 @if ($v['backup_retention_days'])
 - Copias de seguridad: {{ $v['backup_retention_days'] }} días.

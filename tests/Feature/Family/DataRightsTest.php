@@ -3,6 +3,7 @@
 use App\Http\Middleware\RunHousekeeping;
 use App\Models\Family;
 use App\Models\Invitation;
+use App\Models\MagicLink;
 use App\Models\Member;
 use App\Models\PushSubscription;
 use App\Models\Task;
@@ -189,6 +190,29 @@ it('purges lazily after a web request at most once an hour', function () {
 
     expect(Family::whereKey($family->id)->exists())->toBeFalse();
 });
+
+it('deletes expired sign-in links and invitations, but keeps open and accepted ones', function (string $way) {
+    [$family, $erika] = dataFamily();
+    $slot = $family->members()->where('name', 'Paul')->value('id');
+    foreach (['open' => [1, null], 'expired' => [-1, null], 'accepted' => [-1, now()->subDays(2)]] as $name => [$days, $acceptedAt]) {
+        Invitation::query()->forceCreate([
+            'family_id' => $family->id, 'member_id' => $slot, 'invited_by_id' => $erika->member->id, 'email' => $name.'@example.com',
+            'token_hash' => hash('sha256', $name), 'expires_at' => now()->addDays($days), 'accepted_at' => $acceptedAt,
+        ]);
+        MagicLink::query()->forceCreate(['email' => $name.'@example.com', 'token_hash' => hash('sha256', $name), 'expires_at' => now()->addDays($days)]);
+    }
+
+    if ($way === 'command') {
+        $this->artisan('families:purge')->assertSuccessful();
+    } else {
+        Cache::forget(RunHousekeeping::CACHE_KEY);
+        $this->get('/login')->assertOk();
+    }
+
+    expect(Invitation::query()->orderBy('email')->pluck('email')->all())->toBe(['accepted@example.com', 'open@example.com'])
+        ->and(MagicLink::query()->pluck('email')->all())->toBe(['open@example.com'])
+        ->and(Family::whereKey($family->id)->exists())->toBeTrue();
+})->with(['command', 'housekeeping']);
 
 it('explains publicly how to delete an account', function () {
     $this->get('/delete-account')->assertOk()->assertSee(__('Delete account'));
