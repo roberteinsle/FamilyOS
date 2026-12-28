@@ -87,7 +87,8 @@ Eltern können für ihre Familie optional ein eigenes E-Mail-Konto hinterlegen. 
 ## Speicherdauer
 
 - Konto- und Familiendaten: bis ihr sie in der App löscht. Eine gelöschte Familie wird nach {{ $graceDays }} Tagen endgültig entfernt, einschließlich aller Fotos.
-- Anmeldelinks: 15 Minuten.
+- Anmeldelinks: 15 Minuten gültig, danach automatisch samt E-Mail-Adresse gelöscht.
+- Nicht angenommene Einladungen: nach {{ $invitationDays }} Tagen automatisch gelöscht.
 - Server-Logs: {{ $v['log_retention_days'] }} Tage.
 @if ($v['backup_retention_days'])
 - Sicherungen: {{ $v['backup_retention_days'] }} Tage.

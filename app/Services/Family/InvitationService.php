@@ -94,6 +94,12 @@ class InvitationService
         return $invitation?->member === null ? null : $invitation;
     }
 
+    /** Deletes invitations nobody accepted in time; accepted ones stay as proof of the parental consent. */
+    public function purgeExpired(): int
+    {
+        return Invitation::query()->whereNull('accepted_at')->where('expires_at', '<=', now())->delete();
+    }
+
     public function allowsEmail(Invitation $invitation, string $email): bool
     {
         return hash_equals($invitation->email, Email::normalize($email));

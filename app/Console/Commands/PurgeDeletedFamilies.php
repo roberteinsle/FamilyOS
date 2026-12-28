@@ -2,11 +2,14 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Auth\MagicLinkService;
 use App\Services\Family\FamilyDataService;
+use App\Services\Family\InvitationService;
 use Illuminate\Console\Command;
 
 /**
- * Removes families whose deletion grace period is over. The app also does
+ * Removes families whose deletion grace period is over, expired sign-in links
+ * and invitations nobody accepted. The app also does
  * this lazily once an hour (RunHousekeeping); a cron job or a Coolify
  * scheduled task with this command makes it independent of traffic.
  */
@@ -14,11 +17,13 @@ class PurgeDeletedFamilies extends Command
 {
     protected $signature = 'families:purge';
 
-    protected $description = 'Delete families for good whose deletion grace period is over';
+    protected $description = 'Delete families whose grace period is over, expired sign-in links and invitations';
 
-    public function handle(FamilyDataService $data): int
+    public function handle(FamilyDataService $data, MagicLinkService $magicLinks, InvitationService $invitations): int
     {
         $this->info("Purged {$data->purgeDueFamilies()} families.");
+        $this->info("Deleted {$magicLinks->purgeExpired()} expired sign-in links.");
+        $this->info("Deleted {$invitations->purgeExpired()} expired invitations.");
 
         return self::SUCCESS;
     }

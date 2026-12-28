@@ -87,7 +87,8 @@ Les parents peuvent, en option, configurer leur propre compte e-mail pour leur f
 ## Durée de conservation
 
 - Données du compte et de la famille : jusqu'à leur suppression dans l'application. Une famille supprimée est effacée définitivement au bout de {{ $graceDays }} jours, photos comprises.
-- Liens de connexion : 15 minutes.
+- Liens de connexion : valables 15 minutes, puis supprimés automatiquement avec l'adresse e-mail.
+- Invitations non acceptées : supprimées automatiquement après {{ $invitationDays }} jours.
 - Journaux du serveur : {{ $v['log_retention_days'] }} jours.
 @if ($v['backup_retention_days'])
 - Sauvegardes : {{ $v['backup_retention_days'] }} jours.

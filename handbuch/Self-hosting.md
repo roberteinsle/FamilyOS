@@ -154,7 +154,7 @@ Migrations run on start. Make a backup first. To go back, set `FAMILYOS_TAG` to 
 
 ## Housekeeping
 
-Deleted families are removed for good 30 days after the request. The app does this itself, at most once an hour after a request. To make it independent of traffic, add a daily cron job:
+Deleted families are removed for good 30 days after the request, expired sign-in links and unaccepted invitations as soon as they are no longer valid. The app does this itself, at most once an hour after a request. To make it independent of traffic, add a daily cron job:
 
 ```
 docker compose exec -T app php artisan families:purge

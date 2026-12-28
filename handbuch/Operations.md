@@ -55,9 +55,9 @@ The privacy template describes what FamilyOS actually processes: server logs, se
 
 Generate the legal pages before you set `REGISTRATION_OPEN=true`.
 
-## Deleted families
+## Automatic deletion
 
-A family that a parent deleted is removed for good 30 days later. The app does this itself at most once an hour after a request (no scheduler container needed). To run it independently of traffic, add a daily cron job or Coolify scheduled task with:
+A family that a parent deleted is removed for good 30 days later. Expired sign-in links and invitations nobody accepted are deleted with their email addresses. The app does this itself at most once an hour after a request (no scheduler container needed). To run it independently of traffic, add a daily cron job or Coolify scheduled task with:
 
 ```bash
 php artisan families:purge
