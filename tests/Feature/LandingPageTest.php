@@ -3,6 +3,8 @@
 use App\Models\User;
 use App\Modules\ModuleRegistry;
 use App\Modules\Tasks\TasksModule;
+use App\Services\Seo\SeoSettings;
+use App\Support\LandingFaq;
 
 it('shows the landing page to guests on /en', function () {
     $this->get('/en')
@@ -114,7 +116,36 @@ it('has canonical, hreflang, Open Graph and JSON-LD for search engines', functio
         ->toContain('"@type":"SoftwareApplication"');
 
     preg_match('#<script type="application/ld\+json">(.*?)</script>#s', (string) $html, $match);
-    expect(json_decode($match[1], true, flags: JSON_THROW_ON_ERROR))->toMatchArray(['name' => config('app.name')]);
+    $graph = collect(json_decode($match[1], true, flags: JSON_THROW_ON_ERROR)['@graph'])->keyBy('@type');
+    expect($graph->keys()->all())->toBe(['WebSite', 'SoftwareApplication', 'FAQPage'])
+        ->and($graph['SoftwareApplication'])->toMatchArray(['name' => config('app.name'), 'url' => url('/de')])
+        ->and($graph['SoftwareApplication']['offers']['price'])->toBe('0');
+});
+
+it('answers the same questions on the page and in the structured data', function (string $locale, string $question) {
+    $html = (string) $this->get('/'.$locale)->assertOk()->assertSee($question)->getContent();
+
+    preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $match);
+    $faq = collect(json_decode($match[1], true, flags: JSON_THROW_ON_ERROR)['@graph'])->firstWhere('@type', 'FAQPage');
+
+    expect($faq['inLanguage'])->toBe($locale)->and($faq['mainEntity'])->toHaveCount(count(LandingFaq::items()));
+    foreach ($faq['mainEntity'] as $item) {
+        expect($html)->toContain('>'.e($item['name']).'</h3>')->toContain('>'.e($item['acceptedAnswer']['text']).'</p>');
+    }
+})->with([
+    ['en', 'What does '],
+    ['de', 'Können Kinder mitmachen?'],
+    ['fr', 'Les enfants peuvent-ils participer ?'],
+    ['es', '¿Pueden participar los niños?'],
+]);
+
+it('describes the default preview image with its real size', function () {
+    [$width, $height] = getimagesize(public_path(SeoSettings::DEFAULT_OG_IMAGE));
+
+    $this->get('/en')
+        ->assertSee('property="og:image:width" content="'.$width.'"', false)
+        ->assertSee('property="og:image:height" content="'.$height.'"', false)
+        ->assertSee('property="og:image:alt"', false);
 });
 
 it('only links the source code when an https URL is configured', function () {
@@ -164,5 +195,7 @@ it('serves llms.txt in English with the modules', function () {
         ->assertSee('# '.config('app.name'))
         ->assertSee('Tasks: Create tasks')
         ->assertSee('Shopping list:')
+        ->assertSee('Price: free of charge')
+        ->assertSee('### Can children take part?')
         ->assertHeaderMissing('X-Robots-Tag');
 });

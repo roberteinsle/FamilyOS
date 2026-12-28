@@ -65,12 +65,12 @@ php artisan families:purge
 
 ## Landing page and search engines
 
-The public landing page has one URL per UI language: `/en`, `/de`, `/fr` and `/es`, each with canonical and `hreflang` links, Open Graph tags and JSON-LD (`SoftwareApplication`). Signed-in people on `/` get the home page of the app. Guests on `/` are redirected (302) to the language they opened last, else their browser language, else English; that makes `/` the `hreflang="x-default"`. Old links with `?lang=de|fr|es|en` redirect permanently (301) to the language path. App, sign-in, API and admin area have no language in the path; they follow the account language.
+The public landing page has one URL per UI language: `/en`, `/de`, `/fr` and `/es`, each with canonical and `hreflang` links, Open Graph tags and JSON-LD (`WebSite`, `SoftwareApplication`, `FAQPage`). Signed-in people on `/` get the home page of the app. Guests on `/` are redirected (302) to the language they opened last, else their browser language, else English; that makes `/` the `hreflang="x-default"`. Old links with `?lang=de|fr|es|en` redirect permanently (301) to the language path. App, sign-in, API and admin area have no language in the path; they follow the account language.
 
 - `/robots.txt` allows the landing page in every indexed language and keeps crawlers out of the admin area, `/admin`, `/api/`, `/account`, `/family`, `/invite/`, `/login/…` and the page of every active module (e.g. `/tasks`), and points to the sitemap.
 - `/sitemap.xml` lists the landing page in every indexed language.
 - `/llms.txt` is a short English summary for AI crawlers.
-- `/og-image` serves the preview image uploaded in the admin area (404 when there is none; the landing page then uses the app icon).
+- `/og-image` serves the preview image uploaded in the admin area (404 when there is none; the landing page then uses the built-in social preview).
 - Every other response carries `X-Robots-Tag: noindex, nofollow`, so the app, sign-in, API and admin never end up in a search index.
 
 All of this works without any setup. Admins can adjust it in the admin area, see [SEO settings](SEO).

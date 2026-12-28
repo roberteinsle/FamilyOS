@@ -76,12 +76,12 @@ class SeoSettings
 
     public function defaultTitle(string $locale): string
     {
-        return __('The open source family organiser', [], $locale).' · '.config('app.name');
+        return __('Free task app for families', [], $locale).' · '.config('app.name');
     }
 
     public function defaultDescription(string $locale): string
     {
-        return __(':app helps families share tasks, tick them off and stay in the loop. Open source, works offline.', ['app' => config('app.name')], $locale);
+        return __('With :app, families share tasks, tick them off and hear when something is done. Free, without ads, open source, works offline too.', ['app' => config('app.name')], $locale);
     }
 
     public function customTitle(string $locale): ?string
@@ -120,6 +120,10 @@ class SeoSettings
 
     /** Default Open Graph image (1280×640), built by scripts/build-social-preview.sh. */
     public const DEFAULT_OG_IMAGE = '/images/social-preview.png';
+
+    public const DEFAULT_OG_IMAGE_WIDTH = 1280;
+
+    public const DEFAULT_OG_IMAGE_HEIGHT = 640;
 
     /** Absolute URL of the Open Graph image: the upload, or the social preview. */
     public function ogImageUrl(): string
