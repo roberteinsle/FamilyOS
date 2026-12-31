@@ -135,7 +135,6 @@ jobs:
           }
           screen
           if [ "$SHARED" = failed ]; then
-            find "$HOME/.maestro" screenshots -name maestro.log -exec grep -h -i -E 'tapping at|swipe|tap on' {} + | cut -c1-300 | tail -40 || true
             printf 'appId: %s\n---\n- tapOn: Video teilen\n- waitForAnimationToEnd\n' "$APP_BUNDLE_ID" > "$RUNNER_TEMP/sheet.yaml"
             maestro --device "$DEVICE" test "$RUNNER_TEMP/sheet.yaml" | tail -5 || true
             echo '--- share sheet'

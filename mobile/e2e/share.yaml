@@ -14,23 +14,18 @@ appId: ${APP_ID}
 - extendedWaitUntil: { visible: 'Video teilen', timeout: 60000 }
 - tapOn: 'Video teilen'
 - extendedWaitUntil: { visible: 'FamilyOS|Mehr|Kopieren', timeout: 90000 }
-# New apps stand at the end of the row, sometimes only behind "Mehr".
-- runFlow:
-    when: { notVisible: 'FamilyOS' }
-    commands:
-      - swipe: { start: '90%,62%', end: '10%,62%' }
-      - runFlow:
-          when: { notVisible: 'FamilyOS' }
-          commands:
-            - tapOn: { text: 'Mehr', optional: true }
 - extendedWaitUntil: { visible: 'FamilyOS', timeout: 30000 }
 - waitForAnimationToEnd
 - takeScreenshot: 6-teilen-menue
-- tapOn: 'FamilyOS'
+# iOS reports positions inside the share sheet without the place of the sheet on the screen,
+# so these taps need points: the second app in the row, and the button at the bottom.
+- tapOn: { point: '39%,74%' }
 - takeScreenshot: 6b-nach-dem-tippen
 - extendedWaitUntil: { visible: 'Gesendet', timeout: 90000 }
 - takeScreenshot: 7-gesendet
-- tapOn: 'Fertig'
+- assertVisible: 'Fertig'
+- tapOn: { point: '50%,92%' }
+- extendedWaitUntil: { notVisible: 'Gesendet', timeout: 20000 }
 - launchApp: { stopApp: false }
 - tapOn: 'Rezepte'
 - extendedWaitUntil: { visible: '.*Bereit zum Prüfen.*', timeout: 90000 }
