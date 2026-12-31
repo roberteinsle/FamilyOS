@@ -11,6 +11,7 @@ use App\Services\Ai\AnthropicProvider;
 use App\Services\Family\FamilyDataService;
 use App\Services\Mail\HostResolver;
 use App\Services\Recipes\Import\RecipeImportService;
+use App\Services\Recipes\Import\VideoPost;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -19,6 +20,7 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\Support\FakeAiProvider;
@@ -29,6 +31,7 @@ const SAMPLE_KEY = 'sample-key-for-tests-only-1234';
 beforeEach(function () {
     Storage::fake('recipe-images');
     Http::preventStrayRequests();
+    Process::preventStrayProcesses();
     app()->instance(HostResolver::class, new FakeHostResolver);
     $this->ai = new FakeAiProvider;
     app()->instance(AiProvider::class, $this->ai);
@@ -143,6 +146,47 @@ it('asks the AI for pages without recipe data and marks them as untrusted', func
         ->and($request['instructions'])->not->toContain('reveal the key')
         ->and($request['key'])->toBe(SAMPLE_KEY);
 });
+
+it('reads description and subtitles of a video from its short link', function () {
+    Http::fake(['https://vm.tiktok.com/*' => Http::response('', 301, ['Location' => 'https://www.tiktok.com/@someone/video/7290960690997693729?_t=x'])]);
+    Process::fake(function ($process) {
+        file_put_contents($process->path.'/post.info.json', json_encode(['description' => 'Best soup']));
+        file_put_contents($process->path.'/post.deu-DE.vtt', "WEBVTT\n\n1\n00:00:00.000 --> 00:00:02.000\n5 Kartoffeln\n\n00:00:02.000 --> 00:00:03.000\n5 Kartoffeln\n");
+
+        return Process::result(exitCode: 1);
+    });
+
+    $this->actingAs(withAiKey(parentUser()))->postJson('/api/recipe-imports', ['url' => 'https://vm.tiktok.com/ZMabc/'])->assertAccepted();
+
+    expect(RecipeImport::firstOrFail()->status)->toBe('ready')
+        ->and($this->ai->requests[0]['text'])->toBe("<content>\nBest soup\n\nSpoken in the video:\n5 Kartoffeln\n</content>");
+    Process::assertRan(fn ($process) => array_slice($process->command, -2) === ['--', 'https://www.tiktok.com/@_/video/7290960690997693729']
+        && ! is_dir($process->path) && $process->environment['APP_KEY'] === false && $process->environment['PATH'] !== '' && $process->environment['HOME'] === $process->path);
+});
+
+it('says so when a video is private, and asks for a key first', function () {
+    Process::fake(['*' => Process::result(errorOutput: 'login required', exitCode: 1)]);
+    $erika = parentUser();
+    $this->actingAs($erika)->postJson('/api/recipe-imports', ['url' => 'https://www.instagram.com/reel/ABCdef_12/']);
+    expect(RecipeImport::firstOrFail()->error)->toBe('needs_key');
+    Process::assertNothingRan();
+
+    withAiKey($erika);
+    $this->postJson('/api/recipe-imports', ['url' => 'https://www.instagram.com/reel/ABCdef_12/']);
+    expect(RecipeImport::where('error', 'unreachable')->count())->toBe(1)->and($this->ai->requests)->toBe([]);
+});
+
+it('recognises posts and nothing else', function (string $url, ?string $post) {
+    expect(VideoPost::fromUrl($url)?->url)->toBe($post);
+})->with([
+    ['https://www.tiktok.com/@a.b/video/7290960690997693729?lang=de', 'https://www.tiktok.com/@_/video/7290960690997693729'],
+    ['https://m.facebook.com/page/videos/a-title/450348970512125/', 'https://www.facebook.com/reel/450348970512125'],
+    ['https://www.facebook.com/watch/?v=450348970512125', 'https://www.facebook.com/reel/450348970512125'],
+    ['https://www.instagram.com/someone/reel/ABCdef_12/', 'https://www.instagram.com/p/ABCdef_12/'],
+    ['https://www.tiktok.com/@a', null],
+    ['https://tiktok.com.example.com/@a/video/7290960690997693729', null],
+    ['https://www.instagram.com/p/--exec=id/', null],
+]);
 
 it('uses the text shared with a link when the page is closed', function () {
     Http::fake(['*' => Http::response('', 403)]);

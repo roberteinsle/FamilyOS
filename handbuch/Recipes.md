@@ -10,7 +10,7 @@ Only the title is required. A photo of a handwritten recipe is a fine start; ing
 |---|---|
 | Title | Up to 200 characters |
 | Photo | One per recipe (JPEG, PNG or WebP, up to 10 MB). Location and camera data are removed. A new photo replaces the old one. |
-| Link | To the video or website the recipe comes from, e.g. TikTok, Instagram or Facebook. Text around a shared link is dropped. The recipe shows it as "Open the original"; the app itself never opens the link. |
+| Link | To the video or website the recipe comes from, e.g. TikTok, Instagram or Facebook. Text around a shared link is dropped. The recipe shows it as "Open the original". Only the import below opens links. |
 | Ingredients | One per line, typed or pasted, e.g. `500 g potatoes`, `1 1/2 tsp salt`, `1 onion (chopped)`. The app recognises amount and unit in English, German, French and Spanish; text in brackets at the end becomes a note. A line without a clear amount (`salt`, `2-3 eggs`) stays as it is. Up to 100. |
 | Preparation | One step per line. Pasted numbering ("1.", "2)") is dropped, the app numbers the steps itself. Up to 100. |
 | Category | Main course, starter, soup, salad, side dish, dessert, bread and baking, snack, drink or other |
@@ -25,12 +25,13 @@ Only the title is required. A photo of a handwritten recipe is a fine start; ing
 | Source | Needs an AI key? |
 |---|---|
 | Link to a recipe website that describes its recipe for search engines (most large ones do) | no |
-| Any other link, e.g. a blog or a public post | yes |
+| Public video on TikTok, Instagram or Facebook, also the short link of the share menu | yes |
+| Any other link, e.g. a blog | yes |
 | Photo of a cookbook page, a handwritten card or a screenshot | yes |
 | Pasted text, e.g. the description of a video | yes |
 
 - Reading takes up to a minute. You can close the page; the recipe then waits under "Not saved yet" for the member who started it and is deleted after 14 days.
-- The app does not watch videos. It reads what the page of a post shows without signing in; TikTok, Instagram and Facebook often show little. Then paste the description as text.
+- For a video the app reads its description and, where the platform offers them, its subtitles. It does not watch the pictures. If the recipe only appears on screen, take a screenshot and import that as a photo. Private posts and posts that need a sign-in cannot be read; paste their description as text.
 - The AI writes the recipe in your app language and keeps the original amounts. It can misread handwriting: compare amounts with the original.
 - The photo used for reading is not kept. Add it to the recipe if you want it there.
 

@@ -119,6 +119,12 @@ return [
     ],
 
     /*
+    | Program that reads description and subtitles of public video posts.
+    | It is part of the image; without it only the text of a post can be pasted.
+    */
+    'video' => ['yt_dlp' => env('YT_DLP_PATH', 'yt-dlp')],
+
+    /*
     | Version shown to clients (GET /api/instance). The image sets GIT_SHA.
     */
     'version' => env('APP_VERSION', env('GIT_SHA', 'dev')),

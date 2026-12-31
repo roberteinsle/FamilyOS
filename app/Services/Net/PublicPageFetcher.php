@@ -5,6 +5,7 @@ namespace App\Services\Net;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
 use GuzzleHttp\RequestOptions;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Psr\Http\Message\UriInterface;
 use Throwable;
@@ -31,34 +32,9 @@ class PublicPageFetcher
         $uri = new Uri((string) preg_replace('~^http://~i', 'https://', trim($url)));
 
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
-            $pin = $this->pin($uri);
-
-            try {
-                $response = Http::withUserAgent('Mozilla/5.0 (compatible; '.preg_replace('/[^A-Za-z0-9]/', '', (string) config('app.name')).')')
-                    ->accept('text/html,application/xhtml+xml')
-                    ->timeout(self::TIMEOUT)
-                    ->connectTimeout(5)
-                    ->withOptions([
-                        RequestOptions::ALLOW_REDIRECTS => false,
-                        RequestOptions::PROGRESS => function ($total, $loaded): void {
-                            if ($total > self::MAX_BYTES || $loaded > self::MAX_BYTES) {
-                                throw new PageUnreachable('Page too large.');
-                            }
-                        },
-                        'curl' => [CURLOPT_RESOLVE => [$pin]],
-                    ])
-                    ->get((string) $uri);
-            } catch (PageUnreachable $e) {
-                throw $e;
-            } catch (Throwable $e) {
-                throw new PageUnreachable('Request failed: '.$e::class);
-            }
-
+            $response = $this->request($uri);
             if ($response->redirect() && $response->header('Location') !== '') {
-                $uri = UriResolver::resolve($uri, new Uri($response->header('Location')))->withFragment('');
-                if ($uri->getScheme() === 'http') {
-                    $uri = $uri->withScheme('https');
-                }
+                $uri = $this->target($uri, $response->header('Location'));
 
                 continue;
             }
@@ -70,6 +46,48 @@ class PublicPageFetcher
         }
 
         throw new PageUnreachable('Too many redirects.');
+    }
+
+    /** Where a short link leads, without opening the target; null when it does not redirect. */
+    public function location(string $url): ?string
+    {
+        $uri = new Uri((string) preg_replace('~^http://~i', 'https://', trim($url)));
+        $response = $this->request($uri);
+
+        return $response->redirect() && $response->header('Location') !== '' ? (string) $this->target($uri, $response->header('Location')) : null;
+    }
+
+    private function target(UriInterface $from, string $location): UriInterface
+    {
+        $uri = UriResolver::resolve($from, new Uri($location))->withFragment('');
+
+        return $uri->getScheme() === 'http' ? $uri->withScheme('https') : $uri;
+    }
+
+    private function request(UriInterface $uri): Response
+    {
+        $pin = $this->pin($uri);
+
+        try {
+            return Http::withUserAgent('Mozilla/5.0 (compatible; '.preg_replace('/[^A-Za-z0-9]/', '', (string) config('app.name')).')')
+                ->accept('text/html,application/xhtml+xml')
+                ->timeout(self::TIMEOUT)
+                ->connectTimeout(5)
+                ->withOptions([
+                    RequestOptions::ALLOW_REDIRECTS => false,
+                    RequestOptions::PROGRESS => function ($total, $loaded): void {
+                        if ($total > self::MAX_BYTES || $loaded > self::MAX_BYTES) {
+                            throw new PageUnreachable('Page too large.');
+                        }
+                    },
+                    'curl' => [CURLOPT_RESOLVE => [$pin]],
+                ])
+                ->get((string) $uri);
+        } catch (PageUnreachable $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            throw new PageUnreachable('Request failed: '.$e::class);
+        }
     }
 
     /** Checks the address and returns the CURLOPT_RESOLVE entry for it. */

@@ -41,6 +41,16 @@ USER root
 # Pull Alpine security fixes newer than the base image (Trivy fails on HIGH)
 RUN apk upgrade --no-cache
 RUN install-php-extensions intl gd zip bcmath exif pdo_pgsql
+# yt-dlp reads description and subtitles of public video posts (recipe import).
+# Own environment; the versions are pinned in docker/yt-dlp and raised by Dependabot.
+COPY docker/yt-dlp/requirements.txt /tmp/yt-dlp.txt
+RUN apk add --no-cache python3 \
+    && python3 -m venv /opt/yt-dlp \
+    && /opt/yt-dlp/bin/pip install --no-cache-dir --only-binary :all: -r /tmp/yt-dlp.txt \
+    && /opt/yt-dlp/bin/pip uninstall -y pip \
+    && rm /tmp/yt-dlp.txt \
+    && ln -s /opt/yt-dlp/bin/yt-dlp /usr/local/bin/yt-dlp \
+    && yt-dlp --version
 # Legt fehlende storage-Ordner im Volume an, bevor AUTORUN läuft
 COPY --chmod=755 docker/entrypoint.d/40-storage.sh /etc/entrypoint.d/40-storage.sh
 USER www-data

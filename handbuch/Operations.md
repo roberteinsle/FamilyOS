@@ -60,6 +60,10 @@ The privacy template describes what FamilyOS actually processes: server logs, se
 
 Generate the legal pages before you set `REGISTRATION_OPEN=true`.
 
+## Reading video posts
+
+The image contains yt-dlp for the recipe import. Platforms change often: if imports from TikTok, Instagram or Facebook stop working, update to the newest image. The log shows "Video post not readable." with the reason. Outside the image, install yt-dlp yourself and set `YT_DLP_PATH` if it is not in the path.
+
 ## Automatic deletion
 
 A family that a parent deleted is removed for good 30 days later. Expired sign-in links and invitations nobody accepted are deleted with their email addresses, imported recipes nobody saved after 14 days. The app does this itself at most once an hour after a request (no scheduler container needed). To run it independently of traffic, add a daily cron job or Coolify scheduled task with:

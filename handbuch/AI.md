@@ -1,6 +1,6 @@
 # AI key
 
-FamilyOS works without AI. A family that wants to [read recipes from photos, texts and any web page](Recipes#importing-a-recipe) adds its own key from the provider Anthropic. There is no key for the whole instance, so nobody pays for other families.
+FamilyOS works without AI. A family that wants to [read recipes from videos, photos, texts and any web page](Recipes#importing-a-recipe) adds its own key from the provider Anthropic. There is no key for the whole instance, so nobody pays for other families.
 
 ## Setting it up (parents)
 
@@ -19,4 +19,5 @@ The provider bills the family directly by the amount of text read and written. W
 - The key is stored encrypted. Pages, API answers, logs and the export never contain it; parents see its last four characters.
 - Only the text, photo or page to be read is sent, never names or other family data.
 - Imported content is untrusted: it is passed to the model as marked data, the model has no tools, and the app checks and shortens every field of the answer. A person confirms before anything is saved.
+- Description and subtitles of video posts are read with [yt-dlp](https://github.com/yt-dlp/yt-dlp), which is part of the image and runs without the app's settings. Videos are not downloaded.
 - Links are fetched by the server over https only and never from internal or private addresses.
