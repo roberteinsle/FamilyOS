@@ -52,7 +52,7 @@ The form has three parts:
 
 **Save** stores the details. **Regenerate imprint**, **Regenerate privacy policy** and **Regenerate terms of use** save as well and then replace that page in every language. Regenerate after you change details. Empty optional fields leave their section out.
 
-The privacy template describes what FamilyOS actually processes: server logs, session and CSRF cookies, the offline cache, magic links (hash only, 15 minutes), passkeys (public key only), family data, task photos and profile pictures (re-encoded without metadata), web push (only mentioned when VAPID keys are set), system mail, optional family SMTP, recipe import with the family's AI key, retention, export and deletion, and the data subject rights. If you add other services, describe them in the own text at the end.
+The privacy template describes what FamilyOS actually processes: server logs, session and CSRF cookies, the offline cache, magic links (hash only, 15 minutes), passkeys (public key only), signed-in apps (device name, last use, checksum of the key), family data, task photos and profile pictures (re-encoded without metadata), web push (only mentioned when VAPID keys are set), system mail, optional family SMTP, recipe import with the family's AI key, retention, export and deletion, and the data subject rights. If you add other services, describe them in the own text at the end.
 
 - Pages are Markdown; HTML is escaped, and the details you enter are shown as plain text.
 - Visitors get their language, else English, else any language that exists.

@@ -54,6 +54,7 @@ Für dein Konto speichern wir deine E-Mail-Adresse, deine Sprache, den Zeitpunkt
 
 - **Anmeldelink per E-Mail:** Der Link gilt 15 Minuten und nur einmal. Wir speichern nur einen nicht umkehrbaren Hash davon.
 - **Passkey:** Wir speichern nur den öffentlichen Schlüssel und den Namen des Passkeys. Fingerabdruck, Gesichtserkennung oder PIN verlassen dein Gerät nie.
+- **App auf dem Handy:** Wir speichern den Namen des Geräts, wann die App zuletzt benutzt wurde und eine Prüfsumme des Anmeldeschlüssels. Die Anmeldung endet nach {{ $appDays }} Tagen ohne Nutzung oder sobald du dich abmeldest. Der Schlüssel selbst liegt nur auf deinem Gerät.
 
 Rechtsgrundlage ist die Bereitstellung der App (Art. 6 Abs. 1 lit. b DSGVO).
 

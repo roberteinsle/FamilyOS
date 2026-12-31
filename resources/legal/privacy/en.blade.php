@@ -54,6 +54,7 @@ For your account we store your email address, your language, the time of your la
 
 - **Sign-in link by email:** the link is valid for 15 minutes and only once. We only store an irreversible hash of it.
 - **Passkey:** we only store the public key and the name of the passkey. Your fingerprint, face or PIN never leave your device.
+- **App on your phone:** we store the name of the device, when the app was last used and a checksum of the sign-in key. The sign-in ends after {{ $appDays }} days without use or as soon as you sign out. The key itself is only on your device.
 
 The legal basis is providing the app (Art. 6(1)(b) GDPR).
 

@@ -54,6 +54,7 @@ Pour votre compte, nous enregistrons votre adresse e-mail, votre langue, l'heure
 
 - **Lien de connexion par e-mail :** le lien est valable 15 minutes et une seule fois. Nous n'en enregistrons qu'une empreinte irréversible.
 - **Passkey :** nous n'enregistrons que la clé publique et le nom du passkey. Votre empreinte digitale, votre visage ou votre code PIN ne quittent jamais votre appareil.
+- **Application sur le téléphone :** nous enregistrons le nom de l'appareil, la date de dernière utilisation de l'application et une empreinte de la clé de connexion. La connexion prend fin après {{ $appDays }} jours sans utilisation ou dès que vous vous déconnectez. La clé elle-même se trouve uniquement sur votre appareil.
 
 La base juridique est la fourniture de l'application (art. 6, par. 1, point b) RGPD).
 

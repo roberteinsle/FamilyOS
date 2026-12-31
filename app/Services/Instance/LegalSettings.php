@@ -241,6 +241,7 @@ class LegalSettings
             'invitationDays' => (int) config('familyos.invitation_ttl_days'),
             'aiProviders' => implode(', ', array_map(fn (AiProvider $provider) => $provider->name(), $aiProviders)),
             'openRouter' => isset($aiProviders['openrouter']),
+            'appDays' => (int) config('familyos.apps.token_ttl_days'),
             'importDays' => RecipeImportService::KEEP_DAYS,
             'minimumAge' => (int) config('familyos.minimum_age'),
         ];

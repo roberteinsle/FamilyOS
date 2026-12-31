@@ -54,6 +54,7 @@ Para tu cuenta guardamos tu dirección de correo electrónico, tu idioma, la hor
 
 - **Enlace de acceso por correo:** el enlace es válido durante 15 minutos y una sola vez. Solo guardamos un hash irreversible del mismo.
 - **Passkey:** solo guardamos la clave pública y el nombre de la passkey. Tu huella, tu rostro o tu PIN nunca salen de tu dispositivo.
+- **App en el móvil:** guardamos el nombre del dispositivo, cuándo se usó la app por última vez y una suma de comprobación de la clave de acceso. La sesión termina tras {{ $appDays }} días sin uso o en cuanto cierras sesión. La clave en sí solo está en tu dispositivo.
 
 La base jurídica es la prestación de la aplicación (art. 6, apdo. 1, letra b) RGPD).
 
