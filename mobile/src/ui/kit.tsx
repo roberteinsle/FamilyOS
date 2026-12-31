@@ -132,6 +132,9 @@ export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => v
 
 export function errorText(error: unknown): string {
   const status = error instanceof ApiError ? error.status : -1;
+  if (status === -1) {
+    console.warn(error);
+  }
 
   return status === 0 ? t('error.offline') : status === 429 ? t('error.tooMany') : t('error.server');
 }

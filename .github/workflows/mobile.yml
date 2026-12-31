@@ -51,7 +51,13 @@ jobs:
         with:
           node-version: '26'
       - run: npm ci
-      - run: npx expo prebuild --platform ios
+
+      # The native part takes long and changes rarely: it is reused until one of these files changes.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: native
+        with:
+          path: mobile/FamilyOS.app
+          key: simulator-${{ runner.arch }}-${{ hashFiles('mobile/package-lock.json', 'mobile/app.config.ts', 'mobile/plugins/**', 'mobile/share-extension/**', 'mobile/assets/**', 'mobile/src/i18n/*.json') }}
 
       # The first start takes minutes, so it runs next to the build.
       - name: Start a German iPhone
@@ -71,13 +77,28 @@ jobs:
           DEVICE="$DEVICE" nohup bash "$RUNNER_TEMP/boot.sh" > "$RUNNER_TEMP/boot.log" 2>&1 &
 
       - name: Build for the simulator
+        if: steps.native.outputs.cache-hit != 'true'
         run: |
-          set -o pipefail
+          npx expo prebuild --platform ios
           xcodebuild -version
           xcodebuild -workspace ios/FamilyOS.xcworkspace -scheme FamilyOS -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
             -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO > xcodebuild.log 2>&1 \
             || { grep -nE 'error:|BUILD FAILED' xcodebuild.log | head -40; tail -40 xcodebuild.log; exit 1; }
+          cp -R build/Build/Products/Release-iphonesimulator/FamilyOS.app .
+
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.native.outputs.cache-hit != 'true'
+        with:
+          path: mobile/FamilyOS.app
+          key: ${{ steps.native.outputs.cache-primary-key }}
+
+      - name: Put the current JavaScript into the reused app
+        if: steps.native.outputs.cache-hit == 'true'
+        run: |
+          npx expo export:embed --platform ios --dev false --entry-file node_modules/expo-router/entry.js \
+            --bundle-output FamilyOS.app/main.jsbundle --assets-dest FamilyOS.app
+          codesign --force --sign - --preserve-metadata=entitlements,identifier FamilyOS.app
 
       - name: Install Maestro
         run: |
@@ -93,12 +114,16 @@ jobs:
           xcrun simctl bootstatus "$DEVICE" -b | tail -3
           node e2e/server.mjs > server.log 2>&1 &
           xcrun simctl status_bar "$DEVICE" override --time 9:41 --batteryState charged --batteryLevel 100
-          xcrun simctl install "$DEVICE" build/Build/Products/Release-iphonesimulator/FamilyOS.app
+          xcrun simctl install "$DEVICE" FamilyOS.app
           maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/flow.yaml
           maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/share.yaml
 
-      - if: always()
-        run: cat server.log || true
+      - name: What was on the screen and in the logs
+        if: failure() && env.DEVICE != ''
+        run: |
+          cat server.log || true
+          maestro --device "$DEVICE" hierarchy 2> /dev/null | grep -oE '"(text|accessibilityText|value)" : "[^"]+"' | sort -u | head -60 || true
+          xcrun simctl spawn "$DEVICE" log show --last 6m --style compact --predicate '(process == "FamilyOS" OR process == "ShareExtension" OR process == "securityd") AND (messageType == error OR messageType == fault OR subsystem == "com.facebook.react.log")' | tail -60 | cut -c1-400 || true
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
