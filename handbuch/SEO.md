@@ -15,7 +15,7 @@ Below the fields a preview shows how the result might look in a search engine.
 
 ## Preview image
 
-The Open Graph image appears when someone shares the landing page in a messenger or social network. PNG, JPG or WebP, at most 2 MB, ideally 1200 × 630 pixels. It is stored privately in `storage/app/private/seo/` (keep `storage` on a volume) and served at `/og-image`. Without an upload the landing page uses the built-in social preview `public/images/social-preview.png` (1280 × 640, shows the name FamilyOS); instances with their own `APP_NAME` should upload their own image. Its source is `resources/brand/social-preview.svg`, rendered by `scripts/build-social-preview.sh`; the same PNG is the repository's social preview on GitHub.
+The Open Graph image appears when someone shares the landing page in a messenger or social network. PNG, JPG or WebP, at most 2 MB, ideally 1200 × 630 pixels. It is stored privately in `storage/app/private/seo/` (keep `storage` on a volume) and served at `/og-image`. Without an upload the landing page uses the built-in image `public/images/link-preview.png` (1200 × 630). It contains no text, so it fits every language and every `APP_NAME`. Its source is `resources/brand/link-preview.svg`, rendered by `scripts/build-social-preview.sh`. The repository's social preview on GitHub is a separate image with English text (`public/images/social-preview.png`).
 
 ## Sitemap
 

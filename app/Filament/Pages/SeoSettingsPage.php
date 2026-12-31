@@ -119,7 +119,7 @@ class SeoSettingsPage extends Page
                             ->visibility('private')
                             ->acceptedFileTypes(SeoSettings::OG_MIME_TYPES)
                             ->maxSize(SeoSettings::OG_MAX_KB)
-                            ->helperText(__('PNG, JPG or WebP, at most 2 MB, ideally 1200 × 630 pixels. Empty: the app icon.')),
+                            ->helperText(__('PNG, JPG or WebP, at most 2 MB, ideally 1200 × 630 pixels. Empty: the built-in image without text.')),
                     ]),
 
                 Section::make(__('Sitemap'))
