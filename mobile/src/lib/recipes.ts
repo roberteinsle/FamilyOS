@@ -14,8 +14,10 @@ export function searchRecipes(recipes: Recipe[], query: string): Recipe[] {
 /** "Käse" also finds "kase". */
 const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-export function ingredientText({ amount, unit, name, note }: Ingredient, format: (value: number) => string): string {
-  return [amount === null ? null : format(amount), unit, name, note ? `(${note})` : null].filter(Boolean).join(' ');
+export function ingredientText({ amount, amount_max: max, unit, name, note }: Ingredient, format: (value: number) => string): string {
+  const range = [amount, max].filter((value) => value !== null && value !== undefined).map(format).join('–');
+
+  return [range, unit, name, note ? `(${note})` : null].filter(Boolean).join(' ');
 }
 
 /** What an import is called before its recipe has a title: "tiktok.com" for a link. */

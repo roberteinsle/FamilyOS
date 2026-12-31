@@ -18,6 +18,7 @@ test('finds recipes by title, ingredient and tag, with or without accents', () =
 
 test('writes ingredients as one line', () => {
   expect(ingredientText({ amount: 500, unit: 'g', name: 'Mehl', note: 'gesiebt' }, String)).toBe('500 g Mehl (gesiebt)');
+  expect(ingredientText({ amount: 1, amount_max: 2, unit: 'Scheiben', name: 'Brot', note: null }, String)).toBe('1–2 Scheiben Brot');
   expect(ingredientText({ amount: null, unit: null, name: 'Salz', note: null }, String)).toBe('Salz');
 });
 

@@ -15,7 +15,8 @@ export type Instance = { name: string; api_version?: number; legal: Partial<Reco
 
 export type Me = { email: string; member: { id: string; name: string } | null; family: { id: string; name: string } | null };
 
-export type Ingredient = { amount: number | null; unit: string | null; name: string; note: string | null };
+/** `amount_max` is the upper end of a range such as "1–2 slices"; older servers leave it out. */
+export type Ingredient = { amount: number | null; amount_max?: number | null; unit: string | null; name: string; note: string | null };
 
 export type Recipe = {
   id: string;
