@@ -52,7 +52,8 @@ it('lists the active modules from the registry and the planned ones as coming so
         ->assertSee('data-module="tasks"', false)
         ->assertSee(app(ModuleRegistry::class)->active()[0]->description())
         ->assertSee('data-planned-module="shopping"', false)
-        ->assertSee('data-planned-module="recipes"', false);
+        ->assertSee('data-module="recipes"', false)
+        ->assertSee('data-planned-module="meal-plan"', false);
 });
 
 it('drops a planned module from "coming soon" once it is active', function () {

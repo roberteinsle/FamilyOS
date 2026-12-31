@@ -6,6 +6,7 @@ Every page in this folder becomes a wiki page.
 - [Family](Family) – members, roles and invitations
 - [Modules](Modules) – home page, navigation and how modules plug in
 - [Tasks](Tasks) – tasks, ticking off, offline use and installing the app
+- [Recipes](Recipes) – the family's recipe collection: photo, ingredients, steps, search and ratings
 - [API](API) – JSON API for the PWA and native apps
 - [Self-hosting](Self-hosting) – run your own instance with Docker: setup, mail, backups, upgrades
 - [Operations](Operations) – environment variables and deployment

@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        // Recipe photos: never public, only served by the recipe controllers after a family check.
+        'recipe-images' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/recipe-images'),
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

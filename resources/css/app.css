@@ -345,3 +345,22 @@
         text-decoration-color: transparent;
     }
 }
+
+@layer components {
+    .recipe-card {
+        @apply block h-full overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition hover:border-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none;
+    }
+}
+
+/* Printing (recipes): only the content, no navigation. */
+@media print {
+    body > header,
+    .tab-bar,
+    main > footer {
+        display: none;
+    }
+
+    body {
+        background: none;
+    }
+}
