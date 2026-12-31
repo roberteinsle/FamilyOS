@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\NotificationPreferenceController;
 use App\Http\Controllers\Api\PasskeyController;
 use App\Http\Controllers\Api\PushSubscriptionController;
+use App\Http\Controllers\Api\RecipeController;
 use App\Http\Controllers\Api\SubtaskController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TaskImageController;
@@ -82,6 +83,20 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::middleware('throttle:task-image')->group(function () {
         Route::post('/tasks/{task}/images', [TaskImageController::class, 'store'])->name('api.task-images.store');
         Route::delete('/tasks/{task}/images/{image}', [TaskImageController::class, 'destroy'])->name('api.task-images.destroy');
+    });
+
+    Route::get('/recipes', [RecipeController::class, 'index'])->name('api.recipes.index');
+    Route::get('/recipes/{recipe}', [RecipeController::class, 'show'])->name('api.recipes.show');
+    Route::get('/recipes/{recipe}/image/{size}', [RecipeController::class, 'image'])->whereIn('size', ['full', 'thumb'])->name('api.recipes.image.show');
+    Route::middleware('throttle:recipe-write')->group(function () {
+        Route::post('/recipes', [RecipeController::class, 'store'])->name('api.recipes.store');
+        Route::patch('/recipes/{recipe}', [RecipeController::class, 'update'])->name('api.recipes.update');
+        Route::delete('/recipes/{recipe}', [RecipeController::class, 'destroy'])->name('api.recipes.destroy');
+        Route::put('/recipes/{recipe}/rating', [RecipeController::class, 'rate'])->name('api.recipes.rate');
+        Route::delete('/recipes/{recipe}/rating', [RecipeController::class, 'unrate'])->name('api.recipes.unrate');
+        // POST: PHP only reads multipart bodies of POST requests.
+        Route::post('/recipes/{recipe}/image', [RecipeController::class, 'storeImage'])->name('api.recipes.image.store');
+        Route::delete('/recipes/{recipe}/image', [RecipeController::class, 'destroyImage'])->name('api.recipes.image.destroy');
     });
 
     Route::middleware('throttle:push-subscription')->group(function () {

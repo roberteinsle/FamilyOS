@@ -17,7 +17,7 @@ class PlannedModules
             // #21
             ['key' => 'shopping', 'label' => __('Shopping list'), 'description' => __('Shared lists for the supermarket, quick to fill and to tick off, even without signal.')],
             // #22
-            ['key' => 'recipes', 'label' => __('Recipes and meal plan'), 'description' => __('Collect your family recipes, plan the week and send the ingredients to the shopping list.')],
+            ['key' => 'meal-plan', 'label' => __('Meal plan'), 'description' => __('Plan the week with your family recipes and send the ingredients to the shopping list.')],
         ];
     }
 

@@ -32,7 +32,7 @@
             // Navigation built from the module registry (App\Modules\ModuleRegistry): home and the active modules. Family lives in the profile menu.
             $nav = [['route' => 'home', 'label' => __('Home'), 'icon' => 'components.icons.home', 'active' => request()->routeIs('home')]];
             foreach ($modules ?? [] as $module) {
-                $nav[] = ['route' => $module->routeName(), 'label' => $module->label(), 'icon' => $module->icon(), 'active' => request()->routeIs($module->routeName())];
+                $nav[] = ['route' => $module->routeName(), 'label' => $module->label(), 'icon' => $module->icon(), 'active' => request()->routeIs(\Illuminate\Support\Str::before($module->routeName(), '.').'.*')];
             }
         @endphp
     @endauth

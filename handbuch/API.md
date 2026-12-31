@@ -4,7 +4,7 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/instance` | Public, no sign-in: `name`, `version`, `url`, `operator`, `contact_email`, `registration_open`, `locales`, active `modules` (`key`, `label`), `legal` (URLs of `imprint`, `privacy`, `terms` that exist), `notice`, `limits` (`members`, `open_tasks`; `null` = no limit), `push` (`web_push`, `vapid_public_key`) |
+| GET | `/api/instance` | Public, no sign-in: `name`, `version`, `url`, `operator`, `contact_email`, `registration_open`, `locales`, active `modules` (`key`, `label`), `legal` (URLs of `imprint`, `privacy`, `terms` that exist), `notice`, `limits` (`members`, `open_tasks`, `recipes`; `null` = no limit), `push` (`web_push`, `vapid_public_key`) |
 | GET | `/api/me` | Signed-in account, its member and family |
 | GET | `/api/passkeys` | The signed-in account's passkeys (`id`, `name`, `created_at`, `last_used_at`; never the credential) |
 | GET | `/api/modules` | Active modules in navigation order: `key`, translated `label`, `web_path`, `api_prefix` |
@@ -43,6 +43,14 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | DELETE | `/api/tasks/{id}/images/{image}` | Delete a photo and its file (creator or parent) |
 | PUT | `/api/tasks/{id}/subtasks/{subtask}/done` | Tick off (any family member; idempotent) |
 | DELETE | `/api/tasks/{id}/subtasks/{subtask}/done` | Reopen (any family member) |
+| GET | `/api/recipes` | Recipes; `?since=<ISO 8601>` returns changes since then, including deleted recipes (`deleted_at`). Optional: `q` (every word must appear in title, note, tags or an ingredient, up to 100 characters), `category`, `tag`, `sort` (`newest` = default, `stars`, `title`) |
+| GET | `/api/recipes/{id}` | One recipe: `title`, `description`, `source_url` (http/https), `category`, `portions`, `prep_minutes`, `ingredients` (`amount`, `unit`, `name`, `note`), `steps` (list of texts), `tags`, `stars` (average or `null`), `ratings` (`member_id`, `stars`), `image_url`, `thumb_url`, `created_by_id` |
+| POST | `/api/recipes` | Create. Only `title` is required. `category`: `main`, `starter`, `soup`, `salad`, `side`, `dessert`, `baking`, `snack`, `drink`, `other` (default). `portions` 1–100 (default 4). Up to 100 `ingredients` and `steps`, up to 10 `tags`. `ingredients_text` (one ingredient per line, e.g. `500 g flour (sifted)`) can replace `ingredients`. Optional `image` (multipart) and `id` as UUID; the same `id` again returns the existing recipe (200). |
+| PATCH | `/api/recipes/{id}` | Change (creator or parent). Fields not sent stay as they are; `ingredients`, `steps` and `tags` replace the whole list. |
+| DELETE | `/api/recipes/{id}` | Delete (soft delete, the photo for good; creator or parent) |
+| PUT / DELETE | `/api/recipes/{id}/rating` | Set (`stars` 1–5) or remove the own rating (any family member) |
+| POST / DELETE | `/api/recipes/{id}/image` | Set or replace (multipart `image`, JPEG, PNG or WebP up to 10 MB) or remove the photo (creator or parent) |
+| GET | `/api/recipes/{id}/image/{size}` | The photo (`full` or `thumb`, `image/webp`), only for members of the family |
 | POST | `/api/push-subscriptions` | Save the browser's push subscription (`endpoint`, `keys.p256dh`, `keys.auth`, optional `content_encoding`). Only endpoints of known push services. |
 | DELETE | `/api/push-subscriptions` | Remove it (`endpoint`) |
 

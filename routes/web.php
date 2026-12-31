@@ -15,6 +15,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\MemberAvatarController;
+use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TaskController;
 use App\Http\Middleware\NoReferrer;
@@ -107,6 +108,18 @@ Route::middleware('auth')->group(function () {
         Route::match(['put', 'delete'], '/tasks/{task}/pin', [TaskController::class, 'pin'])->name('tasks.pin');
         Route::put('/tasks/{task}/subtasks/{subtask}/done', [TaskController::class, 'completeSubtask'])->name('tasks.subtasks.complete');
         Route::delete('/tasks/{task}/subtasks/{subtask}/done', [TaskController::class, 'reopenSubtask'])->name('tasks.subtasks.reopen');
+    });
+
+    Route::get('/recipes', [RecipeController::class, 'index'])->name('recipes.index');
+    Route::get('/recipes/new', [RecipeController::class, 'create'])->name('recipes.create');
+    Route::get('/recipes/{recipe}', [RecipeController::class, 'show'])->name('recipes.show');
+    Route::get('/recipes/{recipe}/edit', [RecipeController::class, 'edit'])->name('recipes.edit');
+    Route::get('/recipes/{recipe}/image/{size}', [RecipeController::class, 'image'])->whereIn('size', ['full', 'thumb'])->name('recipes.image');
+    Route::middleware('throttle:recipe-write')->group(function () {
+        Route::post('/recipes', [RecipeController::class, 'store'])->name('recipes.store');
+        Route::put('/recipes/{recipe}', [RecipeController::class, 'update'])->name('recipes.update');
+        Route::delete('/recipes/{recipe}', [RecipeController::class, 'destroy'])->name('recipes.destroy');
+        Route::put('/recipes/{recipe}/rating', [RecipeController::class, 'rate'])->name('recipes.rate');
     });
 
     Route::get('/family/new', [FamilyController::class, 'create'])->name('family.create');

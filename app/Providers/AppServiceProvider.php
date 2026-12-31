@@ -45,6 +45,7 @@ class AppServiceProvider extends ServiceProvider
         Route::pattern('task', self::UUID_PATTERN);
         Route::pattern('subtask', self::UUID_PATTERN);
         Route::pattern('image', self::UUID_PATTERN);
+        Route::pattern('recipe', self::UUID_PATTERN);
 
         $this->configureRateLimits();
     }
@@ -68,6 +69,8 @@ class AppServiceProvider extends ServiceProvider
         // Uploads decode and re-encode photos: stricter than other task writes.
         RateLimiter::for('task-image', fn (Request $request) => Limit::perMinute(20)->by('task-image:'.($request->user()->id ?? $request->ip())));
         RateLimiter::for('member-avatar', fn (Request $request) => Limit::perMinute(10)->by('avatar:'.($request->user()->id ?? $request->ip())));
+        // Saving a recipe may re-encode a photo in two sizes.
+        RateLimiter::for('recipe-write', fn (Request $request) => Limit::perMinute(30)->by('recipe:'.($request->user()->id ?? $request->ip())));
         RateLimiter::for('push-subscription', fn (Request $request) => Limit::perMinute(10)->by('push:'.($request->user()->id ?? $request->ip())));
         // Export builds the whole family's data: a few per hour are plenty.
         RateLimiter::for('export', fn (Request $request) => Limit::perHour(10)->by('export:'.($request->user()->id ?? $request->ip())));

@@ -1,7 +1,7 @@
 @php($heading = $isMe ? __('Profile picture') : __('Profile picture of :name', ['name' => $member->name]))
 <x-layouts.app :title="$heading">
     <div>
-        <nav class="text-sm text-muted" aria-label="{{ __('You are here') }}">
+        <nav class="text-sm text-muted" aria-label="{{ __('Breadcrumb') }}">
             <a href="{{ route('family.show') }}" class="text-link inline-flex min-h-11 items-center">{{ __('Family') }}</a>
             <span aria-hidden="true">›</span> <span aria-current="page">{{ $member->name }}</span>
         </nav>

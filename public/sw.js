@@ -2,9 +2,11 @@
 // offline. Pages in OFFLINE_PAGES: network first, the last copy as fallback. Built assets and
 // icons: cache first (build files carry a hash, icons a ?v= from App\Support\Brand). The API is never cached;
 // profile pictures are kept with the pages until sign-out; offline changes wait in IndexedDB (resources/js/offline-queue.js).
-const VERSION = 'v8';
+const VERSION = 'v9';
 // Signed-in pages kept for offline use (home and the module pages).
-const OFFLINE_PAGES = ['/', '/tasks'];
+const OFFLINE_PAGES = ['/', '/tasks', '/recipes'];
+// Recipes someone opened stay readable in a kitchen without signal.
+const RECIPE_PAGE = /^\/recipes\/[0-9a-f-]{36}$/;
 const PAGES = `pages-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 
@@ -41,7 +43,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (request.mode === 'navigate') {
-        if (OFFLINE_PAGES.includes(url.pathname)) {
+        if (OFFLINE_PAGES.includes(url.pathname) || RECIPE_PAGE.test(url.pathname)) {
             event.respondWith(offlinePage(request));
         }
         return;
@@ -75,6 +77,8 @@ async function offlinePage(request) {
             // Signed out (guests on / go to the landing page in their language) or no family:
             // a redirect cannot carry a readable header here, so forget all signed-in copies.
             await caches.delete(PAGES);
+        } else if (response.status === 404) {
+            await cache.delete(path); // Deleted recipe.
         }
         return response;
     } catch (error) {

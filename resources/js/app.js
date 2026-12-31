@@ -3,6 +3,7 @@ import { initAvatar } from './avatar';
 import { initBusy } from './busy';
 import { initConfirm } from './confirm';
 import { forgetPushSubscription, initPush } from './push';
+import { initRecipes } from './recipes';
 import { forgetLocalData, initTasks } from './tasks';
 
 if ('serviceWorker' in navigator) {
@@ -13,6 +14,7 @@ initConfirm();
 initAvatar();
 initBusy();
 initTasks();
+initRecipes();
 initPush().catch(() => {});
 
 // Sign-out: nothing of the family stays on the device, and it gets no more pushes.
