@@ -68,8 +68,9 @@ function EmailForm({ onSent }: { onSent: (email: string) => void }) {
         </Txt>
       </View>
 
+      {/* VoiceOver reads the label with the field, so the visible one is left out. */}
       <View style={styles.field}>
-        <Txt variant="subheadline">{t('signIn.email')}</Txt>
+        <Txt variant="subheadline" accessible={false}>{t('signIn.email')}</Txt>
         <TextInput
           accessibilityLabel={t('signIn.email')}
           style={[styles.input, type.body, { color: colors.label, backgroundColor: colors.cell }]}
@@ -91,7 +92,7 @@ function EmailForm({ onSent }: { onSent: (email: string) => void }) {
 
       {server !== null && (
         <View style={styles.field}>
-          <Txt variant="subheadline">{t('signIn.server')}</Txt>
+          <Txt variant="subheadline" accessible={false}>{t('signIn.server')}</Txt>
           <TextInput
             accessibilityLabel={t('signIn.server')}
             style={[styles.input, type.body, { color: colors.label, backgroundColor: colors.cell }]}
