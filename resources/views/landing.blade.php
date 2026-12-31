@@ -40,6 +40,14 @@
         ],
     ];
 
+    // Mental load: what goes round in a mother's head and what the app does about it.
+    // Notifications depend on each person's settings, so the texts say "can".
+    $thoughts = [
+        ['thought' => __('“I mustn’t forget that.”'), 'answer' => __('Write it down the moment you think of it, with a due date, a note or a photo. Then it is on the list and no longer in your head.')],
+        ['thought' => __('“If I don’t do it, nobody will.”'), 'answer' => __('Hand the task over to one person or to several, children included. Everyone sees who is doing what, and whoever it is assigned to can get a message on their phone.')],
+        ['thought' => __('“Have you done it yet?”'), 'answer' => __('No more asking. When someone ticks off a task you created, :app can let you know straight away.', ['app' => $app])],
+    ];
+
     $faq = LandingFaq::items();
 
     // Structured data: only facts that are visible on this page, no ratings or invented details.
@@ -130,14 +138,14 @@
     {{-- Hero: split screen, the message on the left, the app at work on the right --}}
     <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-            <p class="text-sm font-semibold text-canvas/80">{{ __('Open source task app for families') }}</p>
-            <h1 id="hero-title" class="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{{ __('Get things done together as a family') }}</h1>
+            <p class="text-sm font-semibold text-canvas/80">{{ __('For mothers who keep track of everything') }}</p>
+            <h1 id="hero-title" class="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{{ __('You don’t have to think of everything alone') }}</h1>
             <p class="mt-4 max-w-xl text-lg text-pretty text-canvas/80">
-                {{ __(':app is a small app for families: share tasks, tick them off and know when something is done. On every phone and computer, even offline.', ['app' => $app]) }}
+                {{ __('Swimming bags, a call to the doctor, a present for Grandma: your family’s mental load often ends up with you. With :app it moves out of your head into a shared list, and everyone does their part.', ['app' => $app]) }}
             </p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href="{{ route('login') }}" class="btn-on-brand">{{ $registrationOpen ? __('Get started') : __('Sign in') }}</a>
-                <a href="#features" class="btn-on-brand-quiet">{{ __('Learn more') }}</a>
+                <a href="#mental-load" class="btn-on-brand-quiet">{{ __('Learn more') }}</a>
             </div>
             <p class="mt-4 text-sm font-semibold">{{ __('Free of charge, without ads or a subscription.') }}</p>
             @unless ($registrationOpen)
@@ -149,8 +157,24 @@
         </div>
     </section>
 
+    {{-- The problem in the words of the people it is for, each thought with what the app does about it --}}
+    <section id="mental-load" class="mt-10 scroll-mt-6 sm:mt-16" aria-labelledby="mental-load-title">
+        <h2 id="mental-load-title" class="text-center text-2xl font-semibold text-balance">{{ __('Mental load: the work nobody sees') }}</h2>
+        <p class="mx-auto mt-3 max-w-2xl text-center text-pretty text-muted">
+            {{ __('Remembering, planning, asking again: mental load is the thinking behind everyday family life. It is on no list and often rests on one person, very often on Mum. :app makes it visible, so that you can share it.', ['app' => $app]) }}
+        </p>
+        <ul class="mt-6 grid gap-4 md:grid-cols-3">
+            @foreach ($thoughts as $item)
+                <li class="card">
+                    <h3 class="text-lg font-semibold text-balance text-brand">{{ $item['thought'] }}</h3>
+                    <p class="mt-2 text-pretty text-muted">{{ $item['answer'] }}</p>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+
     {{-- What works today: active modules from the registry, then the platform features --}}
-    <section id="features" class="mt-6 scroll-mt-6 sm:mt-10" aria-labelledby="features-title">
+    <section id="features" class="mt-10 scroll-mt-6 sm:mt-16" aria-labelledby="features-title">
         <h2 id="features-title" class="text-center text-2xl font-semibold">{{ __('What :app does today', ['app' => $app]) }}</h2>
         <ul class="mt-6 grid gap-4 sm:grid-cols-2">
             @foreach ($activeModules as $module)
@@ -217,7 +241,7 @@
 
     {{-- Closing call to action --}}
     <section class="py-10 text-center sm:py-14">
-        <h2 class="text-2xl font-semibold">{{ __('Ready to plan less and do more?') }}</h2>
+        <h2 class="text-2xl font-semibold">{{ __('Ready to share the mental load?') }}</h2>
         <p class="mt-2 text-muted">
             {{ $registrationOpen
                 ? __('Enter your email and create your family in a minute.')

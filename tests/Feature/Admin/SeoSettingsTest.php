@@ -44,7 +44,7 @@ it('uses the defaults from the code when nothing is set', function () {
     $html = (string) $this->get('/de')->assertOk()->getContent();
 
     expect($html)
-        ->toContain('<title>Kostenlose Aufgaben-App für Familien · '.config('app.name').'</title>')
+        ->toContain('<title>Mental Load teilen: kostenlose Aufgaben-App · '.config('app.name').'</title>')
         ->toContain('property="og:image" content="'.url(SeoSettings::DEFAULT_OG_IMAGE).'"');
 
     $this->get('/sitemap.xml')->assertOk()->assertSee('<loc>'.url('/fr').'</loc>', false);
