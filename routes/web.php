@@ -15,6 +15,7 @@ use App\Http\Controllers\FamilyMailController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LegalPageController;
+use App\Http\Controllers\MemberAvatarController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\RecipeImportController;
 use App\Http\Controllers\SeoController;
@@ -139,6 +140,13 @@ Route::middleware('auth')->group(function () {
     Route::middleware('throttle:family-write')->group(function () {
         Route::post('/family/members', [FamilyController::class, 'storeMember'])->name('family.members.store');
         Route::delete('/family/members/{member}', [FamilyController::class, 'destroyMember'])->name('family.members.destroy');
+    });
+    // Profile picture: page, private image, upload and removal (oneself or a parent).
+    Route::get('/family/members/{member}/picture', [MemberAvatarController::class, 'edit'])->name('family.members.avatar.edit');
+    Route::get('/family/members/{member}/avatar', [MemberAvatarController::class, 'show'])->name('family.members.avatar.show');
+    Route::middleware('throttle:member-avatar')->group(function () {
+        Route::post('/family/members/{member}/avatar', [MemberAvatarController::class, 'store'])->name('family.members.avatar.store');
+        Route::delete('/family/members/{member}/avatar', [MemberAvatarController::class, 'destroy'])->name('family.members.avatar.destroy');
     });
     Route::post('/family/members/{member}/invite', [FamilyController::class, 'invite'])
         ->middleware('throttle:invite')

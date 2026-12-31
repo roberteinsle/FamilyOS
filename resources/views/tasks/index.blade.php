@@ -48,7 +48,7 @@
                     @foreach ($members as $member)
                         <label class="member-pick">
                             <input type="checkbox" name="assignee_ids[]" value="{{ $member->id }}" class="sr-only" @checked(in_array($member->id, old('assignee_ids', []), true))>
-                            <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}</span>
+                            <x-avatar :member="$member" aria-hidden="true" />
                             <span>{{ $member->is($me) ? __('Me') : $member->name }}</span>
                         </label>
                     @endforeach

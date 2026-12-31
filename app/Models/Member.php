@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $user_id
  * @property string $name
  * @property string $role
+ * @property string|null $avatar_id profile picture, only set by MemberAvatarService
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
@@ -62,6 +63,24 @@ class Member extends Model
     public function invitations(): HasMany
     {
         return $this->hasMany(Invitation::class);
+    }
+
+    /** File of the profile picture on the disk "member-avatars", or null without one. */
+    public function avatarPath(): ?string
+    {
+        return $this->avatar_id === null ? null : "{$this->family_id}/{$this->id}/{$this->avatar_id}.webp";
+    }
+
+    /** URL of the profile picture for the browser; it changes with every new picture. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_id === null ? null : route('family.members.avatar.show', ['member' => $this->id, 'v' => $this->avatar_id]);
+    }
+
+    /** Shown in the avatar without a picture. */
+    public function initial(): string
+    {
+        return mb_strtoupper(mb_substr(trim($this->name), 0, 1));
     }
 
     public function isParent(): bool

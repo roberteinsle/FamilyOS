@@ -30,8 +30,16 @@
         <ul class="mt-3 divide-y divide-line">
             @foreach ($members as $member)
                 <li class="py-3">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
+                    <div class="flex items-center gap-3">
+                        @if ($me->isParent() || $member->is($me))
+                            <a href="{{ route('family.members.avatar.edit', $member) }}" class="avatar-edit" title="{{ __('Change picture') }}" aria-label="{{ __('Change profile picture of :name', ['name' => $member->name]) }}">
+                                <x-avatar :member="$member" class="avatar-md" aria-hidden="true" />
+                                <span class="avatar-badge" aria-hidden="true"><svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+                            </a>
+                        @else
+                            <x-avatar :member="$member" class="avatar-md" aria-hidden="true" />
+                        @endif
+                        <div class="min-w-0 flex-1">
                             <p class="font-medium">{{ $member->name }} @if ($member->is($me))<span class="text-sm text-muted">({{ __('you') }})</span>@endif</p>
                             <p class="text-sm text-muted">
                                 {{ $member->isParent() ? __('Parent') : __('Child') }} ·

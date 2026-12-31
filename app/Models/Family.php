@@ -24,9 +24,10 @@ class Family extends Model
 
     protected static function booted(): void
     {
-        // The database removes tasks and their image rows by cascade; the photo files go here.
+        // The database removes members, tasks and their image rows by cascade; the photo files go here.
         static::deleted(function (Family $family) {
             Storage::disk('task-images')->deleteDirectory($family->id);
+            Storage::disk('member-avatars')->deleteDirectory($family->id);
         });
     }
 

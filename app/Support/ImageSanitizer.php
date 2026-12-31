@@ -19,9 +19,10 @@ class ImageSanitizer
     private const QUALITY = 82;
 
     /**
+     * @param  bool  $square  crop to a square (profile pictures)
      * @return array{data: string, width: int, height: int}
      */
-    public function sanitize(string $path, int $maxSide): array
+    public function sanitize(string $path, int $maxSide, bool $square = false): array
     {
         $info = @getimagesize($path);
         $type = $info[2] ?? null;
@@ -44,6 +45,10 @@ class ImageSanitizer
 
         if ($type === IMAGETYPE_JPEG) {
             $image = $this->orient($image, $path);
+        }
+
+        if ($square) {
+            $image = $this->crop($image);
         }
 
         $image = $this->scale($image, $maxSide);
@@ -86,6 +91,23 @@ class ImageSanitizer
         }
 
         return $image;
+    }
+
+    /** Largest square: centred, but a third from the top in portrait photos, where the face usually is. */
+    private function crop(GdImage $image): GdImage
+    {
+        $width = imagesx($image);
+        $height = imagesy($image);
+        $side = min($width, $height);
+
+        $square = imagecrop($image, [
+            'x' => intdiv($width - $side, 2),
+            'y' => intdiv($height - $side, 3),
+            'width' => $side,
+            'height' => $side,
+        ]);
+
+        return $square instanceof GdImage ? $square : $image;
     }
 
     private function scale(GdImage $image, int $maxSide): GdImage

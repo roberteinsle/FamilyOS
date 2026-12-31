@@ -59,7 +59,7 @@ The legal basis is providing the app (Art. 6(1)(b) GDPR).
 
 ## Family and content
 
-We store your family's name, the names and roles of its members (parent or child), invitations with the email address of the invited person and everything you enter in the app, for example tasks with notes, due dates, assignees and subtasks. Photos you attach to tasks are saved anew on upload, which removes metadata such as the camera and the location. Photos are not public and only your family can open them (Art. 6(1)(b) GDPR).
+We store your family's name, the names and roles of its members (parent or child), invitations with the email address of the invited person and everything you enter in the app, for example tasks with notes, due dates, assignees and subtasks. Photos you attach to tasks or upload as a profile picture are saved anew on upload, which removes metadata such as the camera and the location. Photos are not public and only your family can open them (Art. 6(1)(b) GDPR).
 
 ## Importing recipes and AI
 

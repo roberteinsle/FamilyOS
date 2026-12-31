@@ -1,8 +1,8 @@
 // FamilyOS service worker: keeps the home page and the module pages usable
 // offline. Pages in OFFLINE_PAGES: network first, the last copy as fallback. Built assets and
 // icons: cache first (build files carry a hash, icons a ?v= from App\Support\Brand). The API is never cached;
-// offline changes wait in IndexedDB (resources/js/offline-queue.js).
-const VERSION = 'v8';
+// profile pictures are kept with the pages until sign-out; offline changes wait in IndexedDB (resources/js/offline-queue.js).
+const VERSION = 'v9';
 // Signed-in pages kept for offline use (home and the module pages).
 const OFFLINE_PAGES = ['/', '/tasks', '/recipes'];
 // Recipes someone opened stay readable in a kitchen without signal.
@@ -49,6 +49,11 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    if (/^\/family\/members\/[^/]+\/avatar$/.test(url.pathname)) {
+        event.respondWith(avatar(request));
+        return;
+    }
+
     if (url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/') || url.pathname === '/manifest.webmanifest' || url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico') {
         event.respondWith(cacheFirst(request));
     }
@@ -83,6 +88,22 @@ async function offlinePage(request) {
         }
         throw error;
     }
+}
+
+// Profile pictures: the URL changes with every new picture (?v=), so the copy never gets
+// stale. Kept with the signed-in pages, so signing out removes them too.
+async function avatar(request) {
+    const cache = await caches.open(PAGES);
+    const cached = await cache.match(request);
+    if (cached) {
+        return cached;
+    }
+    const response = await fetch(request);
+    if (response.ok && !response.redirected) {
+        await cache.delete(request, { ignoreSearch: true });
+        await cache.put(request, response.clone());
+    }
+    return response;
 }
 
 async function cacheFirst(request) {

@@ -37,6 +37,8 @@ Recipe photos work the same way on the private disk `recipe-images` (`storage/ap
 
 Limits live in `config/familyos.php` (`task_images`): 10 photos per task, 10 MB per upload, longest side 2048 px. PHP's upload limits in the image (`PHP_UPLOAD_MAX_FILE_SIZE=25M`, `PHP_POST_MAX_SIZE=30M`) are above that. Every photo is decoded and saved again as WebP, which drops EXIF/GPS data; the image needs the PHP extensions `gd` (with WebP) and `exif`.
 
+Profile pictures work the same way on the private disk `member-avatars` (`storage/app/private/member-avatars/{family}/{member}/{picture}.webp`), with a side of at most 512 px (`avatars.side`) and the same upload limit.
+
 ## Legal pages
 
 An instance that other families use needs an imprint, a privacy policy and terms of use (in the EU at least). FamilyOS keeps them out of the repository: the operator fills in their details once in the admin area under **Legal** (`/verwaltung/legal`), and the app generates the pages in every UI language (English, German, French, Spanish) from templates in `resources/legal/{type}/{locale}.blade.php`. The templates are a starting point, not legal advice.
@@ -49,7 +51,7 @@ The form has three parts:
 
 **Save** stores the details. **Regenerate imprint**, **Regenerate privacy policy** and **Regenerate terms of use** save as well and then replace that page in every language. Regenerate after you change details. Empty optional fields leave their section out.
 
-The privacy template describes what FamilyOS actually processes: server logs, session and CSRF cookies, the offline cache, magic links (hash only, 15 minutes), passkeys (public key only), family data, task photos (re-encoded without metadata), web push (only mentioned when VAPID keys are set), system mail, optional family SMTP, recipe import with the family's AI key, retention, export and deletion, and the data subject rights. If you add other services, describe them in the own text at the end.
+The privacy template describes what FamilyOS actually processes: server logs, session and CSRF cookies, the offline cache, magic links (hash only, 15 minutes), passkeys (public key only), family data, task photos and profile pictures (re-encoded without metadata), web push (only mentioned when VAPID keys are set), system mail, optional family SMTP, recipe import with the family's AI key, retention, export and deletion, and the data subject rights. If you add other services, describe them in the own text at the end.
 
 - Pages are Markdown; HTML is escaped, and the details you enter are shown as plain text.
 - Visitors get their language, else English, else any language that exists.
