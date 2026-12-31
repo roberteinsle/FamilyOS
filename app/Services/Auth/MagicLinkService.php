@@ -29,9 +29,10 @@ class MagicLinkService
     /**
      * Sends a sign-in (or registration) link if the address may receive one.
      * Callers run this after the response (defer) and always show the same
-     * message, so the response reveals nothing about the address.
+     * message, so the response reveals nothing about the address. A native app
+     * passes its challenge; only that app can exchange the link (AppTokenService).
      */
-    public function request(string $email, string $locale, ?Invitation $invitation = null): void
+    public function request(string $email, string $locale, ?Invitation $invitation = null, ?string $appChallenge = null): void
     {
         $email = Email::normalize($email);
 
@@ -56,7 +57,7 @@ class MagicLinkService
 
         [$token, $hash] = SecureToken::generate();
 
-        DB::transaction(function () use ($email, $hash, $locale, $invitation) {
+        DB::transaction(function () use ($email, $hash, $locale, $invitation, $appChallenge) {
             // A new request invalidates all older open links of this address.
             MagicLink::query()->where('email', $email)->whereNull('used_at')->delete();
 
@@ -66,23 +67,24 @@ class MagicLinkService
                 'invitation_id' => $invitation?->id,
                 'token_hash' => $hash,
                 'locale' => $locale,
+                'app_challenge' => $appChallenge,
                 'expires_at' => now()->addMinutes((int) config('familyos.magic_link_ttl')),
             ])->save();
         });
 
         try {
             $mailLocale = $this->supportedLocale($user?->locale) ?? $locale;
-            Mail::to($email)->locale($mailLocale)->send(new MagicLinkMail($this->url($token), $user === null));
+            Mail::to($email)->locale($mailLocale)->send(new MagicLinkMail($this->url($token, $appChallenge !== null), $user === null));
         } catch (Throwable $e) {
             // Standard: report a failed mail, never undo the action. The token is not in the message.
             report($e);
         }
     }
 
-    public function url(string $token): string
+    public function url(string $token, bool $forApp = false): string
     {
         // Host only from APP_URL, never from the request (host header poisoning).
-        return rtrim((string) config('app.url'), '/').'/login/'.$token;
+        return rtrim((string) config('app.url'), '/').($forApp ? '/app/login/' : '/login/').$token;
     }
 
     /** Returns the link if it can still be used, without consuming it (confirmation page). */

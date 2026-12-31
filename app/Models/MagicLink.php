@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
  * @property string $email
  * @property string|null $invitation_id
  * @property string|null $locale
+ * @property string|null $app_challenge
  * @property Carbon $expires_at
  * @property Carbon|null $used_at
  * @property-read Invitation|null $invitation

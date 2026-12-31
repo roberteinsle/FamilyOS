@@ -111,6 +111,18 @@ return [
     'magic_link_ttl' => 15,
 
     /*
+    | Native apps. ios_app_id = "<Apple team ID>.<bundle ID>"; with it iOS opens
+    | sign-in and invitation links in the app. Empty: links open the browser page,
+    | which has a button for the app. An app that is not used for token_ttl_days
+    | has to sign in again.
+    */
+    'apps' => [
+        'scheme' => 'familyos',
+        'ios_app_id' => env('IOS_APP_ID'),
+        'token_ttl_days' => 90,
+    ],
+
+    /*
     | Age a person confirms before creating an account on their own (GDPR,
     | Art. 8). Younger children get an account when a parent invites them.
     */

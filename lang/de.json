@@ -514,5 +514,16 @@
     "Save recipe": "Rezept speichern",
     "Link (optional)": "Link (optional)",
     "To the video or website the recipe comes from, e.g. TikTok, Instagram or Facebook.": "Zum Video oder zur Webseite, von der das Rezept stammt, z. B. TikTok, Instagram oder Facebook.",
-    "Open the original": "Original öffnen"
+    "Open the original": "Original öffnen",
+    "Sign in to the app": "In der App anmelden",
+    "Tap the button on the phone where you entered your email address.": "Tippe auf den Knopf auf dem Handy, auf dem du deine E-Mail-Adresse eingegeben hast.",
+    "Open the app": "App öffnen",
+    "The app does not open, or you are on another device?": "Die App öffnet sich nicht, oder du bist an einem anderen Gerät?",
+    "Continue in the browser": "Im Browser weitermachen",
+    "The app is signed out.": "Die App ist abgemeldet.",
+    "Phones with the app": "Handys mit der App",
+    "Lost a phone? Sign it out here.": "Handy verloren? Hier kannst du es abmelden.",
+    "Sign out :name?": ":name abmelden?",
+    "The app on this phone has to sign in again. Your family's data stays.": "Die App auf diesem Handy muss sich neu anmelden. Die Daten deiner Familie bleiben.",
+    "Sign out phone": "Handy abmelden"
 }

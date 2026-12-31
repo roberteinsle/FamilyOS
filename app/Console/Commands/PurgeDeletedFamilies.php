@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Auth\AppTokenService;
 use App\Services\Auth\MagicLinkService;
 use App\Services\Family\FamilyDataService;
 use App\Services\Family\InvitationService;
@@ -19,11 +20,12 @@ class PurgeDeletedFamilies extends Command
 
     protected $description = 'Delete families whose grace period is over, expired sign-in links and invitations';
 
-    public function handle(FamilyDataService $data, MagicLinkService $magicLinks, InvitationService $invitations): int
+    public function handle(FamilyDataService $data, MagicLinkService $magicLinks, InvitationService $invitations, AppTokenService $appTokens): int
     {
         $this->info("Purged {$data->purgeDueFamilies()} families.");
         $this->info("Deleted {$magicLinks->purgeExpired()} expired sign-in links.");
         $this->info("Deleted {$invitations->purgeExpired()} expired invitations.");
+        $this->info("Deleted {$appTokens->purgeExpired()} expired app sign-ins.");
 
         return self::SUCCESS;
     }

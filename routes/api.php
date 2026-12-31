@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\Auth\MagicLinkController;
+use App\Http\Controllers\Api\Auth\TokenController;
 use App\Http\Controllers\Api\DataController;
 use App\Http\Controllers\Api\FamilyController;
 use App\Http\Controllers\Api\FamilyMailController;
@@ -14,14 +16,28 @@ use App\Http\Controllers\Api\RecipeController;
 use App\Http\Controllers\Api\SubtaskController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TaskImageController;
+use App\Support\SecureToken;
 use Illuminate\Support\Facades\Route;
 
 // Public: what a client needs to know about this instance before sign-in.
 Route::get('/instance', InstanceController::class)->middleware('throttle:api')->name('api.instance');
 
+// Sign-in of native apps: ask for a link, then exchange it for a token. Same rules and limits as the web.
+Route::middleware('throttle:magic-link-request')->group(function () {
+    Route::post('/auth/magic-link', [MagicLinkController::class, 'store'])->name('api.auth.magic-link');
+    Route::post('/invitations/{token}', [MagicLinkController::class, 'invitation'])
+        ->where('token', SecureToken::PATTERN)
+        ->name('api.invitations.accept');
+});
+Route::post('/auth/token', [TokenController::class, 'store'])->middleware('throttle:magic-link-consume')->name('api.auth.token.store');
+
 // JSON API for the PWA (session cookie via Sanctum) and later native apps (tokens).
 Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
-    Route::get('/me', MeController::class)->name('api.me');
+    Route::get('/me', [MeController::class, 'show'])->name('api.me');
+    Route::patch('/me', [MeController::class, 'update'])->middleware('throttle:family-write')->name('api.me.update');
+    Route::delete('/auth/token', [TokenController::class, 'destroyCurrent'])->name('api.auth.token.destroy');
+    Route::get('/auth/tokens', [TokenController::class, 'index'])->name('api.auth.tokens.index');
+    Route::delete('/auth/tokens/{appToken}', [TokenController::class, 'destroy'])->name('api.auth.tokens.destroy');
     Route::get('/modules', ModuleController::class)->name('api.modules.index');
     Route::get('/passkeys', [PasskeyController::class, 'index'])->name('api.passkeys.index');
 
