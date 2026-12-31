@@ -118,14 +118,14 @@ class SeoSettings
         return $this->ogImagePath() !== null;
     }
 
-    /** Default Open Graph image (1280×640), built by scripts/build-social-preview.sh. */
-    public const DEFAULT_OG_IMAGE = '/images/social-preview.png';
+    /** Default Open Graph image (1200×630, no text, so it fits every language), built by scripts/build-social-preview.sh. */
+    public const DEFAULT_OG_IMAGE = '/images/link-preview.png';
 
-    public const DEFAULT_OG_IMAGE_WIDTH = 1280;
+    public const DEFAULT_OG_IMAGE_WIDTH = 1200;
 
-    public const DEFAULT_OG_IMAGE_HEIGHT = 640;
+    public const DEFAULT_OG_IMAGE_HEIGHT = 630;
 
-    /** Absolute URL of the Open Graph image: the upload, or the social preview. */
+    /** Absolute URL of the Open Graph image: the upload, or the built-in image. */
     public function ogImageUrl(): string
     {
         return $this->hasCustomOgImage() ? route('seo.og-image') : url(self::DEFAULT_OG_IMAGE);

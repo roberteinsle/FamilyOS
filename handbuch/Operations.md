@@ -72,7 +72,7 @@ The public landing page has one URL per UI language: `/en`, `/de`, `/fr` and `/e
 - `/robots.txt` allows the landing page in every indexed language and keeps crawlers out of the admin area, `/admin`, `/api/`, `/account`, `/family`, `/invite/`, `/login/…` and the page of every active module (e.g. `/tasks`), and points to the sitemap.
 - `/sitemap.xml` lists the landing page in every indexed language.
 - `/llms.txt` is a short English summary for AI crawlers.
-- `/og-image` serves the preview image uploaded in the admin area (404 when there is none; the landing page then uses the built-in social preview).
+- `/og-image` serves the preview image uploaded in the admin area (404 when there is none; the landing page then uses the built-in image without text).
 - Every other response carries `X-Robots-Tag: noindex, nofollow`, so the app, sign-in, API and admin never end up in a search index.
 
 All of this works without any setup. Admins can adjust it in the admin area, see [SEO settings](SEO).
