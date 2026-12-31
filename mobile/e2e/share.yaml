@@ -3,8 +3,14 @@ appId: ${APP_ID}
 ---
 # The workflow has opened http://localhost:8088/video in Safari.
 # Safari introduces its menu on the first start, on top of the page.
-- extendedWaitUntil: { visible: 'Video teilen|Schließen', timeout: 60000 }
-- tapOn: { text: 'Schließen', optional: true }
+- extendedWaitUntil: { visible: 'Video teilen|Einblendmenü schließen', timeout: 60000 }
+- waitForAnimationToEnd
+- repeat:
+    times: 4
+    while: { visible: 'Einblendmenü schließen' }
+    commands:
+      - tapOn: { text: 'Einblendmenü schließen', optional: true }
+      - waitForAnimationToEnd
 - extendedWaitUntil: { visible: 'Video teilen', timeout: 60000 }
 - tapOn: 'Video teilen'
 - extendedWaitUntil: { visible: 'FamilyOS|Mehr|Kopieren', timeout: 90000 }
