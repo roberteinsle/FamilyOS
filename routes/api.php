@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\DataController;
+use App\Http\Controllers\Api\FamilyAiController;
 use App\Http\Controllers\Api\FamilyController;
 use App\Http\Controllers\Api\FamilyMailController;
 use App\Http\Controllers\Api\InstanceController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Api\NotificationPreferenceController;
 use App\Http\Controllers\Api\PasskeyController;
 use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\RecipeController;
+use App\Http\Controllers\Api\RecipeImportController;
 use App\Http\Controllers\Api\SubtaskController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TaskImageController;
@@ -39,6 +41,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     });
 
     // The family's own SMTP account for family notifications (parents only; password never returned).
+    Route::get('/family/ai', [FamilyAiController::class, 'show'])->name('api.family.ai.show');
+    Route::middleware('throttle:ai-key')->group(function () {
+        Route::put('/family/ai', [FamilyAiController::class, 'update'])->name('api.family.ai.update');
+        Route::post('/family/ai/test', [FamilyAiController::class, 'test'])->name('api.family.ai.test');
+    });
+    Route::delete('/family/ai', [FamilyAiController::class, 'destroy'])->middleware('throttle:family-write')->name('api.family.ai.destroy');
+
     Route::get('/family/mail', [FamilyMailController::class, 'show'])->name('api.family.mail.show');
     Route::middleware('throttle:family-write')->group(function () {
         Route::put('/family/mail', [FamilyMailController::class, 'update'])->name('api.family.mail.update');
@@ -84,6 +93,11 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::post('/tasks/{task}/images', [TaskImageController::class, 'store'])->name('api.task-images.store');
         Route::delete('/tasks/{task}/images/{image}', [TaskImageController::class, 'destroy'])->name('api.task-images.destroy');
     });
+
+    Route::get('/recipe-imports', [RecipeImportController::class, 'index'])->name('api.recipe-imports.index');
+    Route::post('/recipe-imports', [RecipeImportController::class, 'store'])->middleware('throttle:recipe-import')->name('api.recipe-imports.store');
+    Route::get('/recipe-imports/{import}', [RecipeImportController::class, 'show'])->name('api.recipe-imports.show');
+    Route::delete('/recipe-imports/{import}', [RecipeImportController::class, 'destroy'])->middleware('throttle:recipe-write')->name('api.recipe-imports.destroy');
 
     Route::get('/recipes', [RecipeController::class, 'index'])->name('api.recipes.index');
     Route::get('/recipes/{recipe}', [RecipeController::class, 'show'])->name('api.recipes.show');

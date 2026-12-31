@@ -61,6 +61,10 @@ La base jurídica es la prestación de la aplicación (art. 6, apdo. 1, letra b)
 
 Guardamos el nombre de vuestra familia, los nombres y funciones de sus miembros (madre/padre o hijo/a), las invitaciones con la dirección de correo de la persona invitada y todo lo que introducís en la aplicación, por ejemplo tareas con notas, fechas de vencimiento, responsables y subtareas. Las fotos que adjuntáis a las tareas o subís como foto de perfil se vuelven a guardar al subirlas, lo que elimina metadatos como la cámara y el lugar de la toma. Las fotos no son públicas y solo vuestra familia puede abrirlas (art. 6, apdo. 1, letra b) RGPD).
 
+## Importar recetas e IA
+
+Cuando importas una receta desde un enlace, nuestro servidor abre esa página; su operador ve la dirección de nuestro servidor, no la tuya. La IA solo se usa si un padre o una madre guarda la clave propia de la familia para el proveedor Anthropic PBC (EE. UU.). El texto, la foto o el contenido de la página que se va a leer se envía entonces a Anthropic en el marco del contrato propio de la familia; no se envían nombres, cuentas ni otros datos de la familia. Guardamos la clave cifrada y no conservamos las fotos enviadas para la lectura. Las recetas importadas que nadie guarda se eliminan a los {{ $importDays }} días. Sin clave, ningún dato llega a un proveedor de IA (art. 6.1.b del RGPD). No importes fotos ni textos que contengan datos personales de otras personas.
+
 ## Menores
 
 Los padres añaden a sus hijos a la familia y son responsables de sus datos. Los menores de 16 años solo obtienen una cuenta propia con el consentimiento de sus padres: uno de ellos los invita y confirma el consentimiento, cuya fecha guardamos. Quien se registra sin invitación confirma que tiene al menos {{ $minimumAge }} años.

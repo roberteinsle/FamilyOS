@@ -61,6 +61,10 @@ Rechtsgrundlage ist die Bereitstellung der App (Art. 6 Abs. 1 lit. b DSGVO).
 
 Wir speichern den Namen eurer Familie, Namen und Rollen der Mitglieder (Eltern oder Kind), Einladungen mit der E-Mail-Adresse der eingeladenen Person und alles, was ihr in der App eintragt, zum Beispiel Aufgaben mit Notizen, Fälligkeit, Zuständigen und Unteraufgaben. Fotos, die ihr an Aufgaben hängt oder als Profilbild hochladet, werden beim Hochladen neu gespeichert: Metadaten wie Kamera und Aufnahmeort werden dabei entfernt. Fotos liegen nicht öffentlich und sind nur für eure Familie abrufbar (Art. 6 Abs. 1 lit. b DSGVO).
 
+## Rezepte einlesen und KI
+
+Wenn du ein Rezept aus einem Link einliest, ruft unser Server diese Seite auf; deren Betreiber sieht die Adresse unseres Servers, nicht deine. KI wird nur genutzt, wenn ein Elternteil den eigenen Schlüssel der Familie für den Anbieter Anthropic PBC (USA) hinterlegt. Der Text, das Foto oder der Seiteninhalt, der gelesen werden soll, geht dann im Rahmen des eigenen Vertrags der Familie an Anthropic; Namen, Konten und andere Familiendaten werden nicht gesendet. Den Schlüssel speichern wir verschlüsselt, zum Einlesen gesendete Fotos bewahren wir nicht auf. Eingelesene Rezepte, die niemand speichert, werden nach {{ $importDays }} Tagen gelöscht. Ohne Schlüssel gehen keine Daten an einen KI-Anbieter (Art. 6 Abs. 1 lit. b DSGVO). Bitte lies keine Fotos oder Texte ein, die personenbezogene Daten anderer enthalten.
+
 ## Kinder
 
 Eltern legen ihre Kinder in der Familie an und sind für deren Daten verantwortlich. Kinder unter 16 Jahren bekommen ein eigenes Konto nur mit Einwilligung der Eltern: Ein Elternteil lädt sie ein und bestätigt dabei die Einwilligung, den Zeitpunkt speichern wir. Wer sich ohne Einladung registriert, bestätigt, mindestens {{ $minimumAge }} Jahre alt zu sein.

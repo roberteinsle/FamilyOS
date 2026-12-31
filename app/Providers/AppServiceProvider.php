@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Http\Responses\AdminLogoutResponse;
 use App\Http\Responses\PasskeyConfirmationResponse;
 use App\Http\Responses\PasskeyLoginResponse;
+use App\Services\Ai\AiProvider;
+use App\Services\Ai\AnthropicProvider;
 use App\Services\Push\PushSender;
 use App\Services\Push\WebPushSender;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse as FilamentLogoutResponseContract;
@@ -31,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(FilamentLogoutResponseContract::class, AdminLogoutResponse::class);
 
         $this->app->bind(PushSender::class, WebPushSender::class);
+        $this->app->bind(AiProvider::class, AnthropicProvider::class);
     }
 
     public function boot(): void
@@ -46,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         Route::pattern('subtask', self::UUID_PATTERN);
         Route::pattern('image', self::UUID_PATTERN);
         Route::pattern('recipe', self::UUID_PATTERN);
+        Route::pattern('import', self::UUID_PATTERN);
 
         $this->configureRateLimits();
     }
@@ -71,6 +75,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('member-avatar', fn (Request $request) => Limit::perMinute(10)->by('avatar:'.($request->user()->id ?? $request->ip())));
         // Saving a recipe may re-encode a photo in two sizes.
         RateLimiter::for('recipe-write', fn (Request $request) => Limit::perMinute(30)->by('recipe:'.($request->user()->id ?? $request->ip())));
+        // Fetches a page and asks the AI; the daily limit per family is in FamilyAiService.
+        RateLimiter::for('recipe-import', fn (Request $request) => [
+            Limit::perMinute(6)->by('recipe-import:'.($request->user()->id ?? $request->ip())),
+            Limit::perDay(100)->by('recipe-import-d:'.($request->user()->id ?? $request->ip())),
+        ]);
+        // Every save or test asks the provider: no guessing of keys through this server.
+        RateLimiter::for('ai-key', fn (Request $request) => Limit::perHour(10)->by('ai-key:'.($request->user()->id ?? $request->ip())));
         RateLimiter::for('push-subscription', fn (Request $request) => Limit::perMinute(10)->by('push:'.($request->user()->id ?? $request->ip())));
         // Export builds the whole family's data: a few per hour are plenty.
         RateLimiter::for('export', fn (Request $request) => Limit::perHour(10)->by('export:'.($request->user()->id ?? $request->ip())));

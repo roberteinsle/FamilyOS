@@ -51,6 +51,12 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | PUT / DELETE | `/api/recipes/{id}/rating` | Set (`stars` 1–5) or remove the own rating (any family member) |
 | POST / DELETE | `/api/recipes/{id}/image` | Set or replace (multipart `image`, JPEG, PNG or WebP up to 10 MB) or remove the photo (creator or parent) |
 | GET | `/api/recipes/{id}/image/{size}` | The photo (`full` or `thumb`, `image/webp`), only for members of the family |
+| POST | `/api/recipe-imports` | Read a recipe from `url` (text around the link is dropped; optional `text` shared with it), or from `text` (up to 20,000 characters), or from `image` (multipart). Optional `id` as UUID; the same `id` returns the same import. Answers 202 at once, reading continues afterwards. At most 3 at a time per member. |
+| GET | `/api/recipe-imports/{id}` | Status for the member who started it: `status` (`reading`, `ready`, `failed`), `kind`, `source_url`, `error` (`needs_key`, `unreachable`, `no_recipe`, `invalid_key`, `quota`, `daily_limit`, `failed`), `error_message` (translated), `draft` (the fields of `POST /api/recipes`; nothing is saved yet) |
+| GET | `/api/recipe-imports` | Own open imports; `meta.ai_available` tells whether the family has an AI key. Links to pages with recipe data work without one. |
+| DELETE | `/api/recipe-imports/{id}` | Discard, also after saving the recipe |
+| GET / PUT / DELETE | `/api/family/ai` | The family's AI key (parents): `provider`, `last4`, `model`, `daily_limit`, `used_today`, `last_verified_at`, or `null`. PUT takes `api_key` and checks it with the provider. The key is never returned. |
+| POST | `/api/family/ai/test` | Check the saved key (parents) |
 | POST | `/api/push-subscriptions` | Save the browser's push subscription (`endpoint`, `keys.p256dh`, `keys.auth`, optional `content_encoding`). Only endpoints of known push services. |
 | DELETE | `/api/push-subscriptions` | Remove it (`endpoint`) |
 

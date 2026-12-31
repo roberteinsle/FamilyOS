@@ -46,7 +46,7 @@ You create your family and become its first parent. Parents add members and invi
 | Area | What it does |
 |---|---|
 | [Tasks](https://github.com/roberteinsle/FamilyOS/wiki/Tasks) | Due date, several assignees or "for everyone", notes with links, photos, subtasks, pinning; search, filter by member and sort |
-| [Recipes](https://github.com/roberteinsle/FamilyOS/wiki/Recipes) | The family's recipe collection: photo, ingredients, steps, categories and tags, search by ingredient, star ratings, print |
+| [Recipes](https://github.com/roberteinsle/FamilyOS/wiki/Recipes) | The family's recipe collection: photo, ingredients, steps, categories and tags, search by ingredient, star ratings, print, import from a link, photo or text (AI only with the family's own key) |
 | [Push notifications](https://github.com/roberteinsle/FamilyOS/wiki/Tasks#notifications) | The creator hears when a task is done, assignees when they get one; optionally by email through the family's own mail account |
 | [Offline & install](https://github.com/roberteinsle/FamilyOS/wiki/Tasks#offline) | Installable web app (PWA); changes queue on the device and sync later |
 | [Family](https://github.com/roberteinsle/FamilyOS/wiki/Family) | Parents and children, members without an account, invitations by email |

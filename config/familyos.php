@@ -109,6 +109,16 @@ return [
     ],
 
     /*
+    | AI features. Every family brings its own provider key (family page);
+    | there is deliberately no key for the whole instance.
+    */
+    'ai' => [
+        'model' => env('AI_MODEL', 'claude-opus-5-6'),
+        // Per family, against surprises on the family's bill.
+        'daily_requests' => (int) env('FAMILY_MAX_AI_REQUESTS_PER_DAY', 30),
+    ],
+
+    /*
     | Version shown to clients (GET /api/instance). The image sets GIT_SHA.
     */
     'version' => env('APP_VERSION', env('GIT_SHA', 'dev')),

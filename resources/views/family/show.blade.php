@@ -11,6 +11,9 @@
                 @case('mail-saved') {{ __('Mail account saved.') }} @break
                 @case('mail-deleted') {{ __('Mail account removed.') }} @break
                 @case('mail-test-sent') {{ __('Test email sent. Check your inbox.') }} @break
+                @case('ai-saved') {{ __('AI key checked and saved.') }} @break
+                @case('ai-deleted') {{ __('AI key removed.') }} @break
+                @case('ai-tested') {{ __('The AI key works.') }} @break
             @endswitch
         </p>
     @endif
@@ -195,6 +198,46 @@
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn-link text-danger">{{ __('Remove mail account') }}</button>
+                    </form>
+                </div>
+            @endif
+        </section>
+
+        <section class="card" id="family-ai">
+            <h2 class="text-lg font-semibold">{{ __('AI key') }}</h2>
+            <p class="mt-1 text-sm text-muted">{{ __('Optional: with an AI key of your own, the app reads recipes from photos, texts and any web page. The provider bills your family directly, usually a few cents per recipe.') }}</p>
+            <p class="mt-2 text-sm text-muted">{{ __('What you import is sent to the provider Anthropic (USA). Nothing else about your family is sent. Without a key nothing is sent.') }}</p>
+            @if ($aiSettings)
+                <p class="mt-3">{{ __('Saved key: ends in :last4', ['last4' => $aiSettings->last4]) }}</p>
+                @if ($aiSettings->last_verified_at)
+                    <p class="text-sm text-muted">{{ __('Tested successfully on :date.', ['date' => $aiSettings->last_verified_at->timezone('Europe/Berlin')->locale(app()->getLocale())->isoFormat('lll')]) }}</p>
+                @endif
+            @endif
+            <form method="POST" action="{{ route('family.ai.update') }}" class="mt-4 space-y-4" autocomplete="off" data-busy="{{ __('Checking…') }}">
+                @csrf
+                @method('PUT')
+                <div>
+                    <label for="ai-key" class="field-label">{{ $aiSettings ? __('New API key from Anthropic') : __('API key from Anthropic') }}</label>
+                    {{-- The stored key is never sent to the browser. --}}
+                    <input id="ai-key" name="api_key" type="password" required maxlength="500" class="input" autocomplete="off" placeholder="sk-ant-…" @error('api_key') aria-invalid="true" aria-describedby="ai-key-error" @enderror>
+                    <p class="mt-1 text-sm text-muted">{{ __('Create it at platform.claude.com under "API keys" and set a monthly spending limit there.') }}</p>
+                    @error('api_key')<p id="ai-key-error" class="error" role="alert">{{ $message }}</p>@enderror
+                </div>
+                <button type="submit" class="btn-primary">{{ __('Check and save key') }}</button>
+            </form>
+            @if ($aiSettings)
+                <div class="mt-4 flex flex-wrap gap-3">
+                    <form method="POST" action="{{ route('family.ai.test') }}" data-busy="{{ __('Checking…') }}">
+                        @csrf
+                        <button type="submit" class="btn-secondary w-auto">{{ __('Test key') }}</button>
+                    </form>
+                    <form method="POST" action="{{ route('family.ai.destroy') }}"
+                          data-confirm-title="{{ __('Remove AI key?') }}"
+                          data-confirm-text="{{ __('The key will be deleted here. Reading recipes from photos and texts stops working for your family. Saved recipes stay.') }}"
+                          data-confirm-action="{{ __('Remove AI key') }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-link text-danger">{{ __('Remove AI key') }}</button>
                     </form>
                 </div>
             @endif
