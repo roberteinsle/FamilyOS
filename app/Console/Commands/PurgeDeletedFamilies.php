@@ -6,6 +6,7 @@ use App\Services\Auth\AppTokenService;
 use App\Services\Auth\MagicLinkService;
 use App\Services\Family\FamilyDataService;
 use App\Services\Family\InvitationService;
+use App\Services\Recipes\Import\RecipeImportService;
 use Illuminate\Console\Command;
 
 /**
@@ -20,12 +21,13 @@ class PurgeDeletedFamilies extends Command
 
     protected $description = 'Delete families whose grace period is over, expired sign-in links and invitations';
 
-    public function handle(FamilyDataService $data, MagicLinkService $magicLinks, InvitationService $invitations, AppTokenService $appTokens): int
+    public function handle(FamilyDataService $data, MagicLinkService $magicLinks, InvitationService $invitations, RecipeImportService $imports, AppTokenService $appTokens): int
     {
         $this->info("Purged {$data->purgeDueFamilies()} families.");
         $this->info("Deleted {$magicLinks->purgeExpired()} expired sign-in links.");
         $this->info("Deleted {$invitations->purgeExpired()} expired invitations.");
         $this->info("Deleted {$appTokens->purgeExpired()} expired app sign-ins.");
+        $this->info("Deleted {$imports->purgeExpired()} old recipe drafts.");
 
         return self::SUCCESS;
     }

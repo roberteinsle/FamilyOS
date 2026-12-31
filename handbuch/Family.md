@@ -31,7 +31,7 @@ An address can be invited three times a day, and the instance has a daily limit 
 
 Everyone finds **Your data** in the profile menu at the top right.
 
-- **Export (parents):** downloads everything the family stored as one JSON file: the family, its members (with the email address of each account), invitations, the family mail account (server and sender only), everyone's notification settings and the data of every module (for example all tasks). Never included: passkeys, sign-in or invitation tokens, push keys, mail username and password.
+- **Export (parents):** downloads everything the family stored as one JSON file: the family, its members (with the email address of each account), invitations, the family mail account (server and sender only), everyone's notification settings and the data of every module (for example all tasks). Never included: passkeys, sign-in or invitation tokens, push keys, mail username and password, the AI key.
 - **Delete family (parents):** type the family name to confirm. The family is deleted for good after **30 days**; until then every member sees the date and any parent can press "Keep the family". Deleting removes members, invitations and the data of every module. Accounts stay; their owners can delete them or start a new family.
 - **Delete account (everyone):** type your email address to confirm. The account, the profile picture, its passkeys, push subscriptions and app tokens are deleted right away. The name stays in the family as a member without an account. The last parent with an account cannot leave others behind: make someone else a parent or delete the family. If nobody else in the family has an account, the family is deleted together with the account.
 

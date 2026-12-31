@@ -15,6 +15,7 @@
             <h2 class="text-lg font-semibold">{{ __('No recipes yet') }}</h2>
             <p class="mt-1 text-muted">{{ __('Start with a favorite of your family. A title is enough, and a photo of a handwritten recipe works too.') }}</p>
             <a href="{{ route('recipes.create') }}" class="btn-primary mt-4">{{ __('Add the first recipe') }}</a>
+            <a href="{{ route('recipes.import') }}" class="btn-secondary mt-3">{{ __('Import from a link, photo or text') }}</a>
         </section>
     @else
         <form method="GET" action="{{ route('recipes.index') }}" class="grid grid-cols-2 gap-3 {{ $tags !== [] ? 'sm:grid-cols-3' : '' }}" role="search" data-auto-filter>

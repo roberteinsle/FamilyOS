@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\MagicLinkController;
+use App\Http\Controllers\FamilyAiController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\FamilyMailController;
 use App\Http\Controllers\HomeController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\MemberAvatarController;
 use App\Http\Controllers\RecipeController;
+use App\Http\Controllers\RecipeImportController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TaskController;
 use App\Http\Middleware\NoReferrer;
@@ -103,6 +105,12 @@ Route::middleware('auth')->group(function () {
     });
     Route::post('/family/mail/test', [FamilyMailController::class, 'test'])->middleware('throttle:mail-test')->name('family.mail.test');
 
+    Route::middleware('throttle:ai-key')->group(function () {
+        Route::put('/family/ai', [FamilyAiController::class, 'update'])->name('family.ai.update');
+        Route::post('/family/ai/test', [FamilyAiController::class, 'test'])->name('family.ai.test');
+    });
+    Route::delete('/family/ai', [FamilyAiController::class, 'destroy'])->middleware('throttle:family-write')->name('family.ai.destroy');
+
     Route::post('/logout', LogoutController::class)->name('logout');
 
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
@@ -121,6 +129,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/recipes', [RecipeController::class, 'index'])->name('recipes.index');
     Route::get('/recipes/new', [RecipeController::class, 'create'])->name('recipes.create');
+    Route::get('/recipes/import', [RecipeImportController::class, 'create'])->name('recipes.import');
+    Route::post('/recipes/import', [RecipeImportController::class, 'store'])->middleware('throttle:recipe-import')->name('recipes.import.store');
+    Route::get('/recipes/import/{import}', [RecipeImportController::class, 'show'])->name('recipes.import.show');
+    Route::delete('/recipes/import/{import}', [RecipeImportController::class, 'destroy'])->middleware('throttle:recipe-write')->name('recipes.import.destroy');
     Route::get('/recipes/{recipe}', [RecipeController::class, 'show'])->name('recipes.show');
     Route::get('/recipes/{recipe}/edit', [RecipeController::class, 'edit'])->name('recipes.edit');
     Route::get('/recipes/{recipe}/image/{size}', [RecipeController::class, 'image'])->whereIn('size', ['full', 'thumb'])->name('recipes.image');

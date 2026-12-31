@@ -6,6 +6,7 @@ use App\Models\Family;
 use App\Models\LegalPage;
 use App\Models\Setting;
 use App\Services\Push\WebPushSender;
+use App\Services\Recipes\Import\RecipeImportService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -234,6 +235,7 @@ class LegalSettings
             'webPush' => WebPushSender::configured(),
             'graceDays' => Family::DELETION_GRACE_DAYS,
             'invitationDays' => (int) config('familyos.invitation_ttl_days'),
+            'importDays' => RecipeImportService::KEEP_DAYS,
             'minimumAge' => (int) config('familyos.minimum_age'),
         ];
     }

@@ -7,9 +7,16 @@
 
     <h1 class="text-2xl font-semibold">{{ $title }}</h1>
 
+    @if ($import ?? null)
+        <p class="notice" role="status">{{ __('The recipe was read for you and is not saved yet. Please compare the amounts with the original, then save.') }}</p>
+    @elseif (! $recipe->exists)
+        <a href="{{ route('recipes.import') }}" class="btn-secondary">{{ __('Import from a link, photo or text') }}</a>
+    @endif
+
     <form method="POST" action="{{ $recipe->exists ? route('recipes.update', $recipe) : route('recipes.store') }}" enctype="multipart/form-data" class="card flex flex-col gap-5" data-busy="{{ __('Saving…') }}">
         @csrf
         @if ($recipe->exists) @method('PUT') @endif
+        @if ($import ?? null)<input type="hidden" name="import" value="{{ $import->id }}">@endif
 
         <div>
             <label for="recipe-title" class="field-label">{{ __('Title') }}</label>

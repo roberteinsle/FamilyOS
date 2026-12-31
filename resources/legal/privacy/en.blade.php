@@ -61,6 +61,10 @@ The legal basis is providing the app (Art. 6(1)(b) GDPR).
 
 We store your family's name, the names and roles of its members (parent or child), invitations with the email address of the invited person and everything you enter in the app, for example tasks with notes, due dates, assignees and subtasks. Photos you attach to tasks or upload as a profile picture are saved anew on upload, which removes metadata such as the camera and the location. Photos are not public and only your family can open them (Art. 6(1)(b) GDPR).
 
+## Importing recipes and AI
+
+When you import a recipe from a link, our server opens that page; its operator sees our server's address, not yours. AI is only used if a parent stores the family's own key for the provider Anthropic PBC (USA). The text, photo or page content to be read is then sent to Anthropic under the family's own contract with that provider; names, accounts and other family data are not sent. We store the key encrypted and do not keep photos sent for reading. Imported recipes nobody saves are deleted after {{ $importDays }} days. Without a key, no data goes to an AI provider (Art. 6(1)(b) GDPR). Please do not import photos or texts that contain personal data of others.
+
 ## Children
 
 Parents add their children to the family and are responsible for their data. Children under 16 only get an account of their own with their parents' consent: a parent invites them and confirms the consent, and we store when that happened. Anyone registering without an invitation confirms that they are at least {{ $minimumAge }} years old.
