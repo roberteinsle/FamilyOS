@@ -11,7 +11,7 @@ Only the title is required. A photo of a handwritten recipe is a fine start; ing
 | Title | Up to 200 characters |
 | Photo | One per recipe (JPEG, PNG or WebP, up to 10 MB). Location and camera data are removed. A new photo replaces the old one. |
 | Link | To the video or website the recipe comes from, e.g. TikTok, Instagram or Facebook. Text around a shared link is dropped. The recipe shows it as "Open the original". Only the import below opens links. |
-| Ingredients | One per line, typed or pasted, e.g. `500 g potatoes`, `1 1/2 tsp salt`, `1 onion (chopped)`. The app recognises amount and unit in English, German, French and Spanish; text in brackets at the end becomes a note. A line without a clear amount (`salt`, `2-3 eggs`) stays as it is. Up to 100. |
+| Ingredients | One per line, typed or pasted, e.g. `500 g potatoes`, `1 1/2 tsp salt`, `1 onion (chopped)`. The app recognises amount and unit in English, German, French and Spanish; text in brackets at the end becomes a note. Ranges such as `2-3 eggs` or `1–2 slices cheese` work too. A line without a clear amount (`salt`) stays as it is. Up to 100. |
 | Preparation | One step per line. Pasted numbering ("1.", "2)") is dropped, the app numbers the steps itself. Up to 100. |
 | Category | Main course, starter, soup, salad, side dish, dessert, bread and baking, snack, drink or other |
 | Portions, minutes | Portions 1–100 (4 by default); the time is optional |
@@ -43,6 +43,7 @@ How a family sets up its key: [AI key](AI).
 - **Search** looks at title, ingredients, tags and note. With several words, all of them have to appear.
 - **Category buttons** show all recipes of one category. Only categories that contain a recipe appear.
 - **Filter** by tag, **sort** by newest, best rated or A to Z. Tapping a tag on a recipe shows all recipes with it.
+- **Back to the recipes** at the top of a recipe returns to the list with the same search, filter and place. On larger screens the path at the top does the same.
 - Opened recipes and the last full list stay readable without a connection. Adding, changing and rating need one.
 
 ## Rating

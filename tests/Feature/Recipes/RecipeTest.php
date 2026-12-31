@@ -97,7 +97,7 @@ it('creates through the API once per client id', function () {
     $body = ['id' => $id, 'title' => 'Apple pie', 'ingredients' => [['amount' => 1.5, 'unit' => 'Schuss', 'name' => 'milk']], 'steps' => ['Bake.'], 'tags' => ['Sweet']];
 
     $this->actingAs($erika)->postJson('/api/recipes', $body)->assertCreated()
-        ->assertJsonPath('data.ingredients.0', ['amount' => 1.5, 'unit' => 'Schuss', 'name' => 'milk', 'note' => null])
+        ->assertJsonPath('data.ingredients.0', ['amount' => 1.5, 'amount_max' => null, 'unit' => 'Schuss', 'name' => 'milk', 'note' => null])
         ->assertJsonPath('data.tags', ['sweet']);
     $this->actingAs($erika)->postJson('/api/recipes', $body)->assertOk();
     $this->actingAs(recipeStranger())->postJson('/api/recipes', $body)->assertJsonValidationErrors('id');
@@ -137,6 +137,8 @@ it('rejects invalid input', function (array $input, string $field) {
     [['tags' => [['x']]], 'tags.0'],
     [['tags' => array_map(strval(...), range(1, 11))], 'tags'],
     [['ingredients' => [['amount' => -1, 'name' => 'x']]], 'ingredients.0.amount'],
+    [['ingredients' => [['amount' => 2, 'amount_max' => 1, 'name' => 'x']]], 'ingredients.0.amount_max'],
+    [['ingredients' => [['amount_max' => 1, 'name' => 'x']]], 'ingredients.0.amount_max'],
     [['ingredients' => [['amount' => 1]]], 'ingredients.0.name'],
     [['ingredients_text' => str_repeat("egg\n", 101)], 'ingredients_text'],
     [['ingredients_text' => str_repeat('x', 256)], 'ingredients_text'],
@@ -292,4 +294,41 @@ it('sends people without a family to the form for one', function () {
     $this->actingAs($user)->get('/recipes')->assertRedirect('/family/new');
     $this->actingAs($user)->get('/recipes/new')->assertRedirect('/family/new');
     $this->actingAs($user)->postJson('/api/recipes', ['title' => 'X'])->assertForbidden();
+});
+
+it('keeps ranges like 1–2 slices as an amount', function () {
+    $erika = parentUser();
+    $this->actingAs($erika)->post('/recipes', ['title' => 'Toast', 'ingredients_text' => '1-2 slices cheese'])->assertSessionHasNoErrors();
+    $recipe = Recipe::firstOrFail();
+
+    $this->get("/recipes/{$recipe->id}")->assertSee('>1–2 slices</span>', false);
+    $this->getJson("/api/recipes/{$recipe->id}")->assertJsonPath('data.ingredients.0.amount', 1)->assertJsonPath('data.ingredients.0.amount_max', 2);
+
+    // Unchanged lines of the form and the API both keep the range.
+    $this->put("/recipes/{$recipe->id}", ['ingredients_text' => $recipe->ingredients[0]->line()]);
+    expect($recipe->fresh()->ingredients[0]->line())->toBe('1–2 slices cheese');
+    $this->patchJson("/api/recipes/{$recipe->id}", ['ingredients' => [['amount' => 2, 'amount_max' => 3, 'name' => 'eggs']]])->assertOk()
+        ->assertJsonPath('data.ingredients.0.amount_max', 3);
+});
+
+it('turns ranges stored as text into amounts', function () {
+    $this->actingAs(parentUser())->post('/recipes', ['title' => 'Toast', 'ingredients_text' => "salt\n7-Up"]);
+    $recipe = Recipe::firstOrFail();
+    $recipe->ingredients()->make(['name' => '1–2 Scheiben Käse', 'note' => 'mild'])->forceFill(['position' => 2])->save();
+    $migration = require database_path('migrations/2026_12_31_000005_add_amount_ranges_to_recipe_ingredients.php');
+    $migration->down();
+    $migration->up();
+
+    expect($recipe->fresh()->ingredients->map->line()->all())->toBe(['salt', '7-Up', '1–2 Scheiben Käse (mild)'])
+        ->and($recipe->fresh()->ingredients[2])->unit->toBe('Scheiben')->name->toBe('Käse')->amount_max->toBe('2.00');
+});
+
+it('offers a way back on every recipe page', function () {
+    $this->actingAs(parentUser())->post('/recipes', ['title' => 'Toast']);
+    $recipe = Recipe::firstOrFail();
+
+    foreach (["/recipes/{$recipe->id}", '/recipes/new', '/recipes/import'] as $page) {
+        $this->get($page)->assertSee('Back to the recipes')->assertSee('data-recipes-back', false);
+    }
+    $this->get("/recipes/{$recipe->id}/edit")->assertSee('Back to the recipe')->assertDontSee('Back to the recipes');
 });

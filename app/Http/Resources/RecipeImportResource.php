@@ -34,7 +34,10 @@ class RecipeImportResource extends JsonResource
                 'ingredients' => array_map(function (string $line) {
                     $ingredient = IngredientText::parse($line);
 
-                    return ['amount' => $ingredient['amount'] === null ? null : (float) $ingredient['amount']] + $ingredient;
+                    return [
+                        'amount' => $ingredient['amount'] === null ? null : (float) $ingredient['amount'],
+                        'amount_max' => $ingredient['amount_max'] === null ? null : (float) $ingredient['amount_max'],
+                    ] + $ingredient;
                 }, $draft['ingredients']),
             ],
             // The picture found with the recipe; POST /api/recipes with "import" takes it over.

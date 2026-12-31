@@ -26,6 +26,7 @@ class RecipeResource extends JsonResource
             'prep_minutes' => $this->prep_minutes,
             'ingredients' => $this->ingredients->map(fn (RecipeIngredient $ingredient) => [
                 'amount' => $ingredient->amount === null ? null : (float) $ingredient->amount,
+                'amount_max' => $ingredient->amount_max === null ? null : (float) $ingredient->amount_max,
                 'unit' => $ingredient->unit,
                 'name' => $ingredient->name,
                 'note' => $ingredient->note,

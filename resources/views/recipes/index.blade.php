@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('Recipes')">
-    <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center justify-between gap-3" data-recipe-list>
         <div class="min-w-0">
             <p class="text-sm text-muted">{{ $family->name }}</p>
             <h1 class="text-2xl font-semibold">{{ __('Recipes') }}</h1>

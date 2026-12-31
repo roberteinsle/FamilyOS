@@ -21,7 +21,7 @@ use Illuminate\Validation\ValidationException;
  * recipes and rates them; changing or deleting one is up to its creator and
  * the parents. Creating with the same client UUID is idempotent.
  *
- * @phpstan-type RecipeInput array{id?: string|null, title?: string, description?: string|null, source_url?: string|null, category?: string, portions?: int, prep_minutes?: int|null, steps?: list<string>, tags?: list<string>, ingredients?: list<array{amount?: float|int|string|null, unit?: string|null, name: string, note?: string|null}>, ingredients_text?: string|null}
+ * @phpstan-type RecipeInput array{id?: string|null, title?: string, description?: string|null, source_url?: string|null, category?: string, portions?: int, prep_minutes?: int|null, steps?: list<string>, tags?: list<string>, ingredients?: list<array{amount?: float|int|string|null, amount_max?: float|int|string|null, unit?: string|null, name: string, note?: string|null}>, ingredients_text?: string|null}
  */
 class RecipeService
 {
@@ -231,7 +231,7 @@ class RecipeService
      * Lines the user did not touch keep their exact values, e.g. a unit that
      * came in through the API and that IngredientText does not know.
      *
-     * @return list<array{amount: string|null, unit: string|null, name: string, note: string|null}>
+     * @return list<array{amount: string|null, amount_max: string|null, unit: string|null, name: string, note: string|null}>
      */
     private function readIngredients(Recipe $recipe, string $text): array
     {
@@ -244,13 +244,13 @@ class RecipeService
             $same = $known[$line] ?? null;
 
             return $same instanceof RecipeIngredient
-                ? ['amount' => $same->amount, 'unit' => $same->unit, 'name' => $same->name, 'note' => $same->note]
+                ? ['amount' => $same->amount, 'amount_max' => $same->amount_max, 'unit' => $same->unit, 'name' => $same->name, 'note' => $same->note]
                 : IngredientText::parse($line);
         }, IngredientText::lines($text));
     }
 
     /**
-     * @param  list<array{amount?: float|int|string|null, unit?: string|null, name: string, note?: string|null}>  $ingredients
+     * @param  list<array{amount?: float|int|string|null, amount_max?: float|int|string|null, unit?: string|null, name: string, note?: string|null}>  $ingredients
      */
     private function replaceIngredients(Recipe $recipe, array $ingredients): void
     {

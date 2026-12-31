@@ -1,3 +1,4 @@
+import { forgetRecipeList } from './recipes';
 import { api, upload } from './api';
 import { queue } from './offline-queue';
 
@@ -405,6 +406,7 @@ export async function initTasks() {
 
 /** Called on sign-out: nothing of the family stays on the device. */
 export async function forgetLocalData() {
+    forgetRecipeList();
     navigator.serviceWorker?.controller?.postMessage('clear');
     if ('indexedDB' in window) {
         await queue.clear().catch(() => {});
