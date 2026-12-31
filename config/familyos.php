@@ -21,6 +21,14 @@ return [
     ],
 
     /*
+    | Profile pictures of members. Private disk "member-avatars", square WebP
+    | without metadata, side in pixels; the upload limit is the one of task photos.
+    */
+    'avatars' => [
+        'side' => 512,
+    ],
+
+    /*
     | Supported UI languages. The first entry is the default and the fallback
     | for browser language detection.
     */

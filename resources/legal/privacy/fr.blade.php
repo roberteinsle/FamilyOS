@@ -59,7 +59,7 @@ La base juridique est la fourniture de l'application (art. 6, par. 1, point b) R
 
 ## Famille et contenus
 
-Nous enregistrons le nom de votre famille, les noms et rôles de ses membres (parent ou enfant), les invitations avec l'adresse e-mail de la personne invitée et tout ce que vous saisissez dans l'application, par exemple des tâches avec notes, échéances, responsables et sous-tâches. Les photos jointes aux tâches sont réenregistrées lors de l'envoi, ce qui supprime les métadonnées comme l'appareil photo et le lieu de prise de vue. Les photos ne sont pas publiques et seule votre famille peut les ouvrir (art. 6, par. 1, point b) RGPD).
+Nous enregistrons le nom de votre famille, les noms et rôles de ses membres (parent ou enfant), les invitations avec l'adresse e-mail de la personne invitée et tout ce que vous saisissez dans l'application, par exemple des tâches avec notes, échéances, responsables et sous-tâches. Les photos jointes aux tâches ou envoyées comme photo de profil sont réenregistrées lors de l'envoi, ce qui supprime les métadonnées comme l'appareil photo et le lieu de prise de vue. Les photos ne sont pas publiques et seule votre famille peut les ouvrir (art. 6, par. 1, point b) RGPD).
 
 ## Enfants
 

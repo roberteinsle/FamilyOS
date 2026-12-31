@@ -55,12 +55,19 @@
                 {{-- Profile menu: native <details>, works without JavaScript and with the keyboard. --}}
                 <details class="profile-menu" data-profile-menu>
                     <summary class="profile-button" aria-label="{{ __('Profile menu') }}" title="{{ $me->name ?: $me->email }}">
-                        <span aria-hidden="true">{{ $initial }}</span>
+                        @if ($avatarUrl = $me->member?->avatarUrl())
+                            <img src="{{ $avatarUrl }}" alt="" class="avatar-img">
+                        @else
+                            <span aria-hidden="true">{{ $initial }}</span>
+                        @endif
                     </summary>
                     <div class="profile-panel">
                         <p class="truncate px-4 pt-3 pb-2 text-sm text-muted">{{ $me->name ?: $me->email }}</p>
                         <nav aria-label="{{ __('Profile menu') }}">
                             <a href="{{ route('family.show') }}" class="profile-item">{{ __('Family') }}</a>
+                            @if ($me->member)
+                                <a href="{{ route('family.members.avatar.edit', $me->member) }}" class="profile-item">{{ __('Profile picture') }}</a>
+                            @endif
                             <a href="{{ route('account.passkeys') }}" class="profile-item">{{ __('Passkeys') }}</a>
                             <a href="{{ route('account.notifications') }}" class="profile-item">{{ __('Notifications') }}</a>
                             <a href="{{ route('account.data') }}" class="profile-item">{{ __('Your data') }}</a>

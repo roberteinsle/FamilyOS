@@ -103,6 +103,9 @@ class FamilyService
 
         $this->assertKeepsAParent($member);
 
+        // The picture goes with the member; only the name stays as a tombstone.
+        app(MemberAvatarService::class)->forget($member);
+
         DB::transaction(function () use ($member) {
             // The account stays; it just leaves the family. Soft delete keeps a tombstone for offline clients.
             $member->forceFill(['user_id' => null])->save();

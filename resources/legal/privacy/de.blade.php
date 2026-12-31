@@ -59,7 +59,7 @@ Rechtsgrundlage ist die Bereitstellung der App (Art. 6 Abs. 1 lit. b DSGVO).
 
 ## Familie und Inhalte
 
-Wir speichern den Namen eurer Familie, Namen und Rollen der Mitglieder (Eltern oder Kind), Einladungen mit der E-Mail-Adresse der eingeladenen Person und alles, was ihr in der App eintragt, zum Beispiel Aufgaben mit Notizen, Fälligkeit, Zuständigen und Unteraufgaben. Fotos, die ihr an Aufgaben hängt, werden beim Hochladen neu gespeichert: Metadaten wie Kamera und Aufnahmeort werden dabei entfernt. Fotos liegen nicht öffentlich und sind nur für eure Familie abrufbar (Art. 6 Abs. 1 lit. b DSGVO).
+Wir speichern den Namen eurer Familie, Namen und Rollen der Mitglieder (Eltern oder Kind), Einladungen mit der E-Mail-Adresse der eingeladenen Person und alles, was ihr in der App eintragt, zum Beispiel Aufgaben mit Notizen, Fälligkeit, Zuständigen und Unteraufgaben. Fotos, die ihr an Aufgaben hängt oder als Profilbild hochladet, werden beim Hochladen neu gespeichert: Metadaten wie Kamera und Aufnahmeort werden dabei entfernt. Fotos liegen nicht öffentlich und sind nur für eure Familie abrufbar (Art. 6 Abs. 1 lit. b DSGVO).
 
 ## Kinder
 

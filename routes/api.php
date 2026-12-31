@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\FamilyController;
 use App\Http\Controllers\Api\FamilyMailController;
 use App\Http\Controllers\Api\InstanceController;
 use App\Http\Controllers\Api\MeController;
+use App\Http\Controllers\Api\MemberAvatarController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\ModuleController;
 use App\Http\Controllers\Api\NotificationPreferenceController;
@@ -53,6 +54,11 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::post('/members', [MemberController::class, 'store'])->name('api.members.store');
         Route::patch('/members/{member}', [MemberController::class, 'update'])->name('api.members.update');
         Route::delete('/members/{member}', [MemberController::class, 'destroy'])->name('api.members.destroy');
+    });
+    Route::get('/members/{member}/avatar', [MemberAvatarController::class, 'show'])->name('api.members.avatar.show');
+    Route::middleware('throttle:member-avatar')->group(function () {
+        Route::post('/members/{member}/avatar', [MemberAvatarController::class, 'store'])->name('api.members.avatar.store');
+        Route::delete('/members/{member}/avatar', [MemberAvatarController::class, 'destroy'])->name('api.members.avatar.destroy');
     });
     Route::post('/members/{member}/invitation', [MemberController::class, 'invite'])
         ->middleware('throttle:invite')

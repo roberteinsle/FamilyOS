@@ -20,6 +20,7 @@ class MemberResource extends JsonResource
             'role' => $this->role,
             'has_account' => $this->user_id !== null,
             'is_me' => $this->user_id !== null && $this->user_id === $request->user()?->id,
+            'avatar_url' => $this->avatar_id === null ? null : route('api.members.avatar.show', ['member' => $this->id, 'v' => $this->avatar_id]),
             'updated_at' => $this->updated_at->toIso8601String(),
             'deleted_at' => $this->deleted_at?->toIso8601String(),
         ];

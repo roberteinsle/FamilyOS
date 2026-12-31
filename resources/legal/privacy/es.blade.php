@@ -59,7 +59,7 @@ La base jurídica es la prestación de la aplicación (art. 6, apdo. 1, letra b)
 
 ## Familia y contenidos
 
-Guardamos el nombre de vuestra familia, los nombres y funciones de sus miembros (madre/padre o hijo/a), las invitaciones con la dirección de correo de la persona invitada y todo lo que introducís en la aplicación, por ejemplo tareas con notas, fechas de vencimiento, responsables y subtareas. Las fotos que adjuntáis a las tareas se vuelven a guardar al subirlas, lo que elimina metadatos como la cámara y el lugar de la toma. Las fotos no son públicas y solo vuestra familia puede abrirlas (art. 6, apdo. 1, letra b) RGPD).
+Guardamos el nombre de vuestra familia, los nombres y funciones de sus miembros (madre/padre o hijo/a), las invitaciones con la dirección de correo de la persona invitada y todo lo que introducís en la aplicación, por ejemplo tareas con notas, fechas de vencimiento, responsables y subtareas. Las fotos que adjuntáis a las tareas o subís como foto de perfil se vuelven a guardar al subirlas, lo que elimina metadatos como la cámara y el lugar de la toma. Las fotos no son públicas y solo vuestra familia puede abrirlas (art. 6, apdo. 1, letra b) RGPD).
 
 ## Menores
 
