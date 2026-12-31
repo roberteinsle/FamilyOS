@@ -18,19 +18,11 @@
             <a href="{{ route('recipes.import') }}" class="btn-secondary mt-3">{{ __('Import from a link, photo or text') }}</a>
         </section>
     @else
-        <form method="GET" action="{{ route('recipes.index') }}" class="grid grid-cols-2 gap-3 {{ $tags !== [] ? 'sm:grid-cols-3' : '' }}" role="search" data-auto-filter>
+        <form method="GET" action="{{ route('recipes.index') }}" class="grid grid-cols-2 gap-3" role="search" data-auto-filter>
+            @if ($filter->category)<input type="hidden" name="category" value="{{ $filter->category }}">@endif
             <div class="col-span-full">
                 <label for="recipe-search" class="field-label">{{ __('Search recipes') }}</label>
                 <input id="recipe-search" name="q" type="search" maxlength="{{ \App\Services\Recipes\RecipeFilter::MAX_SEARCH }}" class="input" placeholder="{{ __('Title or ingredient') }}" value="{{ $filter->search }}">
-            </div>
-            <div>
-                <label for="recipe-category" class="field-label">{{ __('Category') }}</label>
-                <select id="recipe-category" name="category" class="input">
-                    <option value="">{{ __('All') }}</option>
-                    @foreach (\App\Models\Recipe::categoryLabels() as $value => $label)
-                        <option value="{{ $value }}" @selected($filter->category === $value)>{{ $label }}</option>
-                    @endforeach
-                </select>
             </div>
             @if ($tags !== [])
                 <div>
@@ -43,7 +35,7 @@
                     </select>
                 </div>
             @endif
-            <div class="{{ $tags !== [] ? 'col-span-2 sm:col-span-1' : '' }}">
+            <div>
                 <label for="recipe-sort" class="field-label">{{ __('Sort') }}</label>
                 <select id="recipe-sort" name="sort" class="input">
                     @foreach (['newest' => __('Newest first'), 'stars' => __('Best rated first'), 'title' => __('A to Z')] as $value => $label)
@@ -58,6 +50,15 @@
                 @endif
             </div>
         </form>
+
+        {{-- Only categories the family uses; search, tag and order stay as they are. --}}
+        <nav aria-label="{{ __('Category') }}">
+            <ul class="flex flex-wrap gap-2">
+                @foreach ([null, ...$categories] as $category)
+                    <li><a href="{{ route('recipes.index', array_filter(['category' => $category, 'q' => $filter->search, 'tag' => $filter->tag, 'sort' => $filter->sort === 'newest' ? null : $filter->sort])) }}" class="filter-chip" @if ($filter->category === $category) aria-current="true" @endif>{{ $category === null ? __('All') : \App\Models\Recipe::categoryLabels()[$category] }}</a></li>
+                @endforeach
+            </ul>
+        </nav>
 
         @if ($recipes->isEmpty())
             <p class="card text-muted">{{ __('No recipe matches. Try another word or reset the filters.') }}</p>

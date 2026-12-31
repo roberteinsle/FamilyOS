@@ -37,6 +37,8 @@ class RecipeImportResource extends JsonResource
                     return ['amount' => $ingredient['amount'] === null ? null : (float) $ingredient['amount']] + $ingredient;
                 }, $draft['ingredients']),
             ],
+            // The picture found with the recipe; POST /api/recipes with "import" takes it over.
+            'image_url' => $this->hasImage() ? route('api.recipe-imports.image', $this->id) : null,
             'created_at' => $this->created_at->toIso8601String(),
         ];
     }

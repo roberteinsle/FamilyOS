@@ -57,6 +57,16 @@ class RecipeImportController extends Controller
         };
     }
 
+    /** The picture found with the recipe, shown before it is saved. */
+    public function image(Request $request, string $import): Response
+    {
+        return response($this->imports->image($this->user($request), $import), 200, [
+            'Content-Type' => 'image/webp',
+            'Content-Disposition' => 'inline',
+            'Cache-Control' => 'private, max-age=3600',
+        ]);
+    }
+
     public function destroy(Request $request, string $import): RedirectResponse
     {
         $this->imports->delete($this->user($request), $import);

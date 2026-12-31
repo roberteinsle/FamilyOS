@@ -623,5 +623,6 @@
     ":provider does not accept this key. Check the chosen provider and copy the key again completely.": ":provider no acepta esta clave. Comprueba el proveedor elegido y copia la clave de nuevo completa.",
     "This AI provider is not available here.": "Este proveedor de IA no está disponible aquí.",
     "Provider": "Proveedor",
-    "Google allows this only with a paid account, and its terms exclude apps that under-18s use. Choosing it is your own responsibility.": "Google solo lo permite con una cuenta de pago y sus condiciones excluyen las apps que usan menores de 18 años. Elegirlo es responsabilidad tuya."
+    "Google allows this only with a paid account, and its terms exclude apps that under-18s use. Choosing it is your own responsibility.": "Google solo lo permite con una cuenta de pago y sus condiciones excluyen las apps que usan menores de 18 años. Elegirlo es responsabilidad tuya.",
+    "Choose a file to replace the photo.": "Elige un archivo para sustituir la foto."
 }

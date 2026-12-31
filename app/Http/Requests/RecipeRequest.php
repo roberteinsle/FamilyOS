@@ -88,6 +88,8 @@ class RecipeRequest extends FormRequest
             // Web form and creating through the API; later changes through the API use POST /api/recipes/{id}/image.
             'image' => ['sometimes', 'nullable', ...array_slice(TaskImageRequest::imageRules(), 1)],
             'remove_image' => ['sometimes', 'boolean'],
+            // The import this recipe comes from: its picture becomes the photo, then it is discarded.
+            'import' => $creating ? ['sometimes', 'nullable', 'uuid'] : ['prohibited'],
         ];
     }
 
@@ -109,6 +111,13 @@ class RecipeRequest extends FormRequest
         $photo = $this->file('image');
 
         return $photo instanceof UploadedFile ? $photo : null;
+    }
+
+    public function importId(): ?string
+    {
+        $id = $this->validated('import');
+
+        return is_string($id) ? $id : null;
     }
 
     private function checkLines(string $attribute, mixed $value, Closure $fail): void

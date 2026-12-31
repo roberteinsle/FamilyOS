@@ -11,8 +11,8 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Reads the description and the platform's subtitles of a public video post
- * with yt-dlp. The video itself is not downloaded.
+ * Reads the description, the platform's subtitles and the addresses of the
+ * preview pictures of a public video post with yt-dlp. The video itself is not downloaded.
  */
 class VideoPostReader
 {
@@ -39,11 +39,11 @@ class VideoPostReader
     }
 
     /**
-     * @return string untrusted text; empty when the post has none
+     * @return array{text: string, images: list<string>} untrusted; best picture first, the text may be empty
      *
      * @throws PageUnreachable
      */
-    public function text(VideoPost $post, string $locale): string
+    public function read(VideoPost $post, string $locale): array
     {
         $folder = sys_get_temp_dir().'/post-'.Str::random(24);
         File::makeDirectory($folder, 0700);
@@ -70,7 +70,10 @@ class VideoPostReader
             $description = is_array($info) ? ($info['description'] ?? $info['title'] ?? '') : '';
             $spoken = $this->subtitles($folder, $locale);
 
-            return trim((is_string($description) ? $description : '').($spoken === '' ? '' : "\n\nSpoken in the video:\n".$spoken));
+            return [
+                'text' => trim((is_string($description) ? $description : '').($spoken === '' ? '' : "\n\nSpoken in the video:\n".$spoken)),
+                'images' => self::images(is_array($info) ? $info : []),
+            ];
         } catch (PageUnreachable $e) {
             throw $e;
         } catch (Throwable $e) {
@@ -79,6 +82,19 @@ class VideoPostReader
         } finally {
             File::deleteDirectory($folder);
         }
+    }
+
+    /**
+     * yt-dlp lists the best picture last and repeats it as "thumbnail".
+     *
+     * @param  array<mixed>  $info
+     * @return list<string>
+     */
+    private static function images(array $info): array
+    {
+        $listed = is_array($info['thumbnails'] ?? null) ? array_reverse(array_column($info['thumbnails'], 'url')) : [];
+
+        return array_values(array_unique(array_filter([$info['thumbnail'] ?? null, ...$listed], is_string(...))));
     }
 
     /** Subtitles in the reader's language, else the first ones; the text without times. */

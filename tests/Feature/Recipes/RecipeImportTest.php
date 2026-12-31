@@ -59,6 +59,11 @@ function childIn(User $parent): User
     return $user;
 }
 
+function sampleJpeg(): string
+{
+    return (string) UploadedFile::fake()->image('dish.jpg', 60, 40)->getContent();
+}
+
 function recipePageHtml(array $recipe = []): string
 {
     $json = json_encode(['@context' => 'https://schema.org', '@graph' => [['@type' => 'WebPage'], [
@@ -206,6 +211,56 @@ it('says so when a video is private, and asks for a key first', function () {
     $this->postJson('/api/recipe-imports', ['url' => 'https://www.instagram.com/reel/ABCdef_12/']);
     expect(RecipeImport::where('error', 'unreachable')->count())->toBe(1)->and($this->ai->requests)->toBe([]);
 });
+
+it('offers the picture of a video as the photo of the recipe', function () {
+    // The first address is broken, the second one works.
+    Http::fake([
+        'https://cdn.example.com/cover' => Http::response(sampleJpeg(), 200, ['Content-Type' => 'image/jpeg']),
+        'https://cdn.example.com/*' => Http::response('', 403),
+    ]);
+    Process::fake(function ($process) {
+        file_put_contents($process->path.'/post.info.json', json_encode(['description' => 'Best soup', 'thumbnail' => 'https://cdn.example.com/origin',
+            'thumbnails' => [['url' => 'https://cdn.example.com/cover'], ['url' => 'https://cdn.example.com/origin']]]));
+
+        return Process::result();
+    });
+    $erika = withAiKey(parentUser());
+    $id = $this->actingAs($erika)->postJson('/api/recipe-imports', ['url' => 'https://www.tiktok.com/@a/video/7290960690997693729'])->json('data.id');
+
+    $url = $this->getJson("/api/recipe-imports/{$id}")->assertOk()->assertJsonPath('data.status', 'ready')->json('data.image_url');
+    $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp');
+    $this->get("/recipes/new?import={$id}")->assertOk()->assertSee("/recipes/import/{$id}/image")->assertSee('Remove the photo');
+    $this->get("/recipes/import/{$id}/image")->assertOk();
+    $this->actingAs(childIn($erika))->get("/recipes/import/{$id}/image")->assertNotFound();
+
+    $this->actingAs($erika)->postJson('/api/recipes', ['title' => 'Soup', 'import' => $id])->assertCreated();
+    $recipe = Recipe::firstOrFail();
+    expect($recipe->image_id)->not->toBeNull()->and(RecipeImport::count())->toBe(0);
+    $this->get("/recipes/{$recipe->id}/image/thumb")->assertOk();
+});
+
+it('takes the picture of a page, unless the person removes or replaces it', function (array $input, bool $photo) {
+    Http::fake([
+        'https://example.com/suppe' => Http::response(recipePageHtml(['image' => [['@type' => 'ImageObject', 'url' => '/soup.jpg']]]), 200, ['Content-Type' => 'text/html']),
+        'https://example.com/soup.jpg' => Http::response(sampleJpeg(), 200, ['Content-Type' => 'image/jpeg']),
+    ]);
+    $this->actingAs(parentUser())->post('/recipes/import', ['url' => 'https://example.com/suppe']);
+
+    $this->post('/recipes', ['import' => RecipeImport::firstOrFail()->id, 'title' => 'Suppe', ...$input])->assertSessionHasNoErrors();
+    expect(Recipe::firstOrFail()->image_id !== null)->toBe($photo);
+})->with([[[], true], [['remove_image' => '1'], false]]);
+
+it('reads the recipe also when its picture is unusable or internal', function (string $image) {
+    app()->instance(HostResolver::class, new FakeHostResolver(['intern.example.com' => ['10.0.0.5']]));
+    Http::fake([
+        'https://example.com/suppe' => Http::response(recipePageHtml(['image' => $image]), 200, ['Content-Type' => 'text/html']),
+        'https://example.com/*' => Http::response('no picture', 200, ['Content-Type' => 'image/jpeg']),
+    ]);
+    $this->actingAs(parentUser())->post('/recipes/import', ['url' => 'https://example.com/suppe']);
+
+    expect(RecipeImport::firstOrFail())->status->toBe('ready')->image->toBeNull();
+    Http::assertNotSent(fn ($request) => ! str_starts_with($request->url(), 'https://example.com/'));
+})->with(['https://example.com/broken.jpg', 'https://intern.example.com/a.jpg', 'https://127.0.0.1/a.jpg', 'http:///bad']);
 
 it('recognises posts and nothing else', function (string $url, ?string $post) {
     expect(VideoPost::fromUrl($url)?->url)->toBe($post);

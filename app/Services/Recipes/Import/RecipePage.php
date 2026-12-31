@@ -5,6 +5,9 @@ namespace App\Services\Recipes\Import;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
+use GuzzleHttp\Psr7\Exception\MalformedUriException;
+use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Psr7\UriResolver;
 
 /**
  * Reads the HTML of a recipe page. Most recipe sites describe the recipe for
@@ -54,6 +57,39 @@ final class RecipePage
         }
 
         return null;
+    }
+
+    /**
+     * Pictures of the dish, best first: from the recipe data, then the link preview.
+     *
+     * @return list<string> absolute addresses, untrusted
+     */
+    public function images(string $pageUrl): array
+    {
+        $images = [];
+        foreach ($this->xpath->query('//script[@type="application/ld+json"]') ?: [] as $script) {
+            $image = self::findRecipe(json_decode(trim($script->textContent), true), 0)['image'] ?? null;
+            foreach (is_array($image) && array_is_list($image) ? $image : [$image] as $one) {
+                $images[] = is_array($one) ? ($one['url'] ?? $one['contentUrl'] ?? null) : $one;
+            }
+        }
+        $meta = $this->xpath->query("//meta[@property='og:image' or @name='og:image' or @name='twitter:image']/@content");
+        foreach ($meta ?: [] as $content) {
+            $images[] = $content->nodeValue;
+        }
+
+        $absolute = [];
+        foreach ($images as $image) {
+            try {
+                if (is_string($image) && trim($image) !== '') {
+                    $absolute[] = (string) UriResolver::resolve(new Uri($pageUrl), new Uri(trim($image)));
+                }
+            } catch (MalformedUriException) {
+                // Not an address: the next one may be.
+            }
+        }
+
+        return array_values(array_unique($absolute));
     }
 
     /** Title, preview description and visible text, for the AI. */

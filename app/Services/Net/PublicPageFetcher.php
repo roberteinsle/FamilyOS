@@ -11,13 +11,15 @@ use Psr\Http\Message\UriInterface;
 use Throwable;
 
 /**
- * Fetches a web page whose address a user typed. Every hop is checked: https
+ * Fetches a web page whose address a user typed, or a picture such a page names. Every hop is checked: https
  * on port 443 only, public addresses only, and the connection is pinned to
  * the checked address so a second DNS answer cannot redirect it (rebinding).
  */
 class PublicPageFetcher
 {
     private const MAX_BYTES = 3 * 1024 * 1024;
+
+    private const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
     private const MAX_REDIRECTS = 5;
 
@@ -28,21 +30,32 @@ class PublicPageFetcher
     /** @return string the HTML of the page */
     public function html(string $url): string
     {
+        return substr($this->fetch($url, 'text/html,application/xhtml+xml', 'html', self::MAX_BYTES), 0, self::MAX_BYTES);
+    }
+
+    /** @return string the untrusted bytes of a picture, for ImageSanitizer */
+    public function image(string $url): string
+    {
+        return $this->fetch($url, 'image/jpeg,image/webp,image/png', 'image/', self::MAX_IMAGE_BYTES);
+    }
+
+    private function fetch(string $url, string $accept, string $type, int $maxBytes): string
+    {
         // Links are often shared as http; the server itself only speaks https.
         $uri = new Uri((string) preg_replace('~^http://~i', 'https://', trim($url)));
 
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
-            $response = $this->request($uri);
+            $response = $this->request($uri, $accept, $maxBytes);
             if ($response->redirect() && $response->header('Location') !== '') {
                 $uri = $this->target($uri, $response->header('Location'));
 
                 continue;
             }
-            if (! $response->successful() || ! str_contains(strtolower($response->header('Content-Type')), 'html')) {
+            if (! $response->successful() || ! str_contains(strtolower($response->header('Content-Type')), $type)) {
                 throw new PageUnreachable('Status '.$response->status());
             }
 
-            return substr($response->body(), 0, self::MAX_BYTES);
+            return $response->body();
         }
 
         throw new PageUnreachable('Too many redirects.');
@@ -64,19 +77,19 @@ class PublicPageFetcher
         return $uri->getScheme() === 'http' ? $uri->withScheme('https') : $uri;
     }
 
-    private function request(UriInterface $uri): Response
+    private function request(UriInterface $uri, string $accept = 'text/html', int $maxBytes = self::MAX_BYTES): Response
     {
         $pin = $this->pin($uri);
 
         try {
             return Http::withUserAgent('Mozilla/5.0 (compatible; '.preg_replace('/[^A-Za-z0-9]/', '', (string) config('app.name')).')')
-                ->accept('text/html,application/xhtml+xml')
+                ->accept($accept)
                 ->timeout(self::TIMEOUT)
                 ->connectTimeout(5)
                 ->withOptions([
                     RequestOptions::ALLOW_REDIRECTS => false,
-                    RequestOptions::PROGRESS => function ($total, $loaded): void {
-                        if ($total > self::MAX_BYTES || $loaded > self::MAX_BYTES) {
+                    RequestOptions::PROGRESS => function ($total, $loaded) use ($maxBytes): void {
+                        if ($total > $maxBytes || $loaded > $maxBytes) {
                             throw new PageUnreachable('Page too large.');
                         }
                     },

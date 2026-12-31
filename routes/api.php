@@ -113,6 +113,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('/recipe-imports', [RecipeImportController::class, 'index'])->name('api.recipe-imports.index');
     Route::post('/recipe-imports', [RecipeImportController::class, 'store'])->middleware('throttle:recipe-import')->name('api.recipe-imports.store');
     Route::get('/recipe-imports/{import}', [RecipeImportController::class, 'show'])->name('api.recipe-imports.show');
+    Route::get('/recipe-imports/{import}/image', [RecipeImportController::class, 'image'])->whereUuid('import')->name('api.recipe-imports.image');
     Route::delete('/recipe-imports/{import}', [RecipeImportController::class, 'destroy'])->middleware('throttle:recipe-write')->name('api.recipe-imports.destroy');
 
     Route::get('/recipes', [RecipeController::class, 'index'])->name('api.recipes.index');
