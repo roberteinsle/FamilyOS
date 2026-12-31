@@ -122,19 +122,30 @@ jobs:
           maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/flow.yaml || failed=1
           # The first start of Safari can take longer than simctl waits.
           for _ in 1 2 3; do xcrun simctl openurl "$DEVICE" "$APP_SERVER_URL/video" && break; sleep 10; done
-          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/share.yaml || failed=1
+          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/share.yaml || { failed=1; echo SHARED=failed >> "$GITHUB_ENV"; }
           exit "${failed:-0}"
 
       - name: What was on the screen and in the logs
         if: failure() && env.DEVICE != ''
         run: |
           cat server.log || true
-          maestro --device "$DEVICE" hierarchy 2> /dev/null | grep -E '"(text|accessibilityText|value|hintText|bounds|focused)" : "[^"]+"' | tr -d '\n' | sed 's/"accessibilityText"/\n&/g' | cut -c1-300 | head -60 || true
+          screen() {
+            maestro --device "$DEVICE" hierarchy 2> /dev/null | grep -E '"(text|accessibilityText|value|hintText|bounds|focused)" : "[^"]+"' | tr -d '\n' | sed 's/"accessibilityText"/\n&/g' | cut -c1-300 | head -90 || true
+            echo
+          }
+          screen
+          if [ "$SHARED" = failed ]; then
+            find "$HOME/.maestro" screenshots -name maestro.log -exec grep -h -i -E 'tapping at|swipe|tap on' {} + | cut -c1-300 | tail -40 || true
+            printf 'appId: %s\n---\n- tapOn: Video teilen\n- waitForAnimationToEnd\n' "$APP_BUNDLE_ID" > "$RUNNER_TEMP/sheet.yaml"
+            maestro --device "$DEVICE" test "$RUNNER_TEMP/sheet.yaml" | tail -5 || true
+            echo '--- share sheet'
+            screen
+          fi
           LOG=(xcrun simctl spawn "$DEVICE" log show --last 12m --style compact)
           "${LOG[@]}" --predicate '(process == "FamilyOS" AND (messageType == error OR messageType == fault)) OR subsystem == "com.facebook.react.log"' | grep -v -i haptic | tail -30 | cut -c1-400 || true
           echo '--- share extension'
           "${LOG[@]}" --info --predicate 'process == "ShareExtension"' | head -80 | cut -c1-400 || true
-          "${LOG[@]}" --predicate 'process != "ShareExtension" AND process != "FamilyOS" AND (eventMessage CONTAINS "familyos.share" OR eventMessage CONTAINS "ShareExtension")' | tail -60 | cut -c1-500 || true
+          "${LOG[@]}" --predicate 'process != "ShareExtension" AND process != "FamilyOS" AND (eventMessage CONTAINS "familyos.share") AND NOT eventMessage CONTAINS "single-match" AND NOT eventMessage CONTAINS "Installed plugins"' | tail -40 | cut -c1-500 || true
           for report in "$HOME"/Library/Logs/DiagnosticReports/{ShareExtension,FamilyOS}*.ips; do
             [ -f "$report" ] && echo "--- $report" && head -c 6000 "$report"
           done || true
