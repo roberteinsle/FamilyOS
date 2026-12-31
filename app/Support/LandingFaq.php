@@ -36,6 +36,10 @@ class LandingFaq
                 'answer' => __('In the app, only the members of your family see your tasks and photos. There are no ads and no tracking. Parents can export all family data as a file or delete the family at any time.'),
             ],
             [
+                'question' => __('Can :app read recipes from photos or websites?', ['app' => $app]),
+                'answer' => __('Yes. Many recipe websites can be imported by their link. For photos, texts and other pages, a family can add its own AI key; the AI provider bills the family directly. You always check a recipe before it is saved. Without a key, :app uses no AI.', ['app' => $app]),
+            ],
+            [
                 'question' => __('Do I need a password?'),
                 'answer' => __('No. You sign in with a link sent to your email or with a passkey, for example your fingerprint or face.'),
             ],

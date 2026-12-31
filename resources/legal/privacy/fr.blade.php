@@ -61,6 +61,10 @@ La base juridique est la fourniture de l'application (art. 6, par. 1, point b) R
 
 Nous enregistrons le nom de votre famille, les noms et rôles de ses membres (parent ou enfant), les invitations avec l'adresse e-mail de la personne invitée et tout ce que vous saisissez dans l'application, par exemple des tâches avec notes, échéances, responsables et sous-tâches. Les photos jointes aux tâches sont réenregistrées lors de l'envoi, ce qui supprime les métadonnées comme l'appareil photo et le lieu de prise de vue. Les photos ne sont pas publiques et seule votre famille peut les ouvrir (art. 6, par. 1, point b) RGPD).
 
+## Import de recettes et IA
+
+Lorsque vous importez une recette à partir d'un lien, notre serveur ouvre cette page ; son exploitant voit l'adresse de notre serveur, pas la vôtre. L'IA n'est utilisée que si un parent enregistre la propre clé de la famille pour le fournisseur Anthropic PBC (États-Unis). Le texte, la photo ou le contenu de la page à lire est alors envoyé à Anthropic dans le cadre du contrat propre de la famille ; les noms, les comptes et les autres données de la famille ne sont pas envoyés. Nous enregistrons la clé sous forme chiffrée et ne conservons pas les photos envoyées pour la lecture. Les recettes importées que personne n'enregistre sont supprimées après {{ $importDays }} jours. Sans clé, aucune donnée n'est transmise à un fournisseur d'IA (art. 6, par. 1, point b) du RGPD). Merci de ne pas importer de photos ou de textes contenant des données personnelles d'autres personnes.
+
 ## Enfants
 
 Les parents ajoutent leurs enfants à la famille et sont responsables de leurs données. Les enfants de moins de 16 ans n'obtiennent un compte personnel qu'avec le consentement de leurs parents : un parent les invite et confirme ce consentement, dont nous enregistrons la date. Toute personne qui s'inscrit sans invitation confirme avoir au moins {{ $minimumAge }} ans.

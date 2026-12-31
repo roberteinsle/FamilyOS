@@ -6,12 +6,14 @@ use App\Http\Controllers\Api\TaskImageController;
 use App\Http\Requests\RecipeRequest;
 use App\Models\Recipe;
 use App\Models\User;
+use App\Services\Recipes\Import\RecipeImportService;
 use App\Services\Recipes\RecipeFilter;
 use App\Services\Recipes\RecipeImageService;
 use App\Services\Recipes\RecipeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -20,7 +22,7 @@ class RecipeController extends Controller
 {
     public const PER_PAGE = 24;
 
-    public function __construct(private RecipeService $recipes) {}
+    public function __construct(private RecipeService $recipes, private RecipeImportService $imports) {}
 
     public function index(Request $request): View|RedirectResponse
     {
@@ -49,12 +51,23 @@ class RecipeController extends Controller
             return redirect()->route('family.create');
         }
 
-        return view('recipes.form', ['recipe' => new Recipe(['category' => 'main'])]);
+        // Filled from a link, text or photo (RecipeImportService); still unsaved.
+        $import = $request->query('import');
+        $import = is_string($import) && Str::isUuid($import) ? $this->imports->find($this->user($request), $import) : null;
+
+        return view('recipes.form', [
+            'recipe' => $import !== null ? $this->imports->asRecipe($import) : new Recipe(['category' => 'main']),
+            'import' => $import,
+        ]);
     }
 
     public function store(RecipeRequest $request): RedirectResponse
     {
         $recipe = $this->recipes->create($this->user($request), $request->recipeData(), $request->photo());
+
+        if (Str::isUuid($request->input('import'))) {
+            $this->imports->delete($this->user($request), (string) $request->input('import'));
+        }
 
         return redirect()->route('recipes.show', $recipe);
     }

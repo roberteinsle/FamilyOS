@@ -7,10 +7,10 @@ use App\Models\Family;
 use App\Models\FamilyMailSettings;
 use App\Models\User;
 use App\Services\Family\FamilyService;
+use App\Services\Net\PublicHostGuard;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\IpUtils;
 use Throwable;
 
 /**
@@ -24,15 +24,9 @@ class FamilyMailService
     /** Ports with transport encryption: 587 STARTTLS, 465 implicit TLS. */
     public const PORTS = [587 => 'tls', 465 => 'ssl'];
 
-    /** Not public although PHP's filter flags let them pass: shared address space (CGNAT, VPNs), benchmarking, multicast, IPv4 inside IPv6. */
-    private const BLOCKED_RANGES = [
-        '100.64.0.0/10', '192.0.0.0/24', '198.18.0.0/15', '224.0.0.0/4',
-        '::ffff:0:0/96', '64:ff9b::/96', '64:ff9b:1::/48', '2002::/16', 'ff00::/8',
-    ];
-
     public function __construct(
         private readonly FamilyService $families,
-        private readonly HostResolver $resolver,
+        private readonly PublicHostGuard $hosts,
         private readonly FamilyMailerFactory $mailers,
     ) {}
 
@@ -156,15 +150,12 @@ class FamilyMailService
             return;
         }
 
-        $ips = $this->resolver->resolve($host);
+        $ips = $this->hosts->resolve($host);
         if ($ips === []) {
             throw ValidationException::withMessages(['host' => __('This mail server could not be found.')]);
         }
-        foreach ($ips as $ip) {
-            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false
-                || IpUtils::checkIp($ip, self::BLOCKED_RANGES)) {
-                throw $invalid();
-            }
+        if (! $this->hosts->allPublic($ips)) {
+            throw $invalid();
         }
     }
 
