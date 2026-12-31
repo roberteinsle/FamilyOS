@@ -55,7 +55,7 @@
             <div>
                 <label for="import-url" class="field-label">{{ __('Link to the recipe') }}</label>
                 <input id="import-url" name="url" type="text" inputmode="url" autocapitalize="none" autocomplete="off" required maxlength="2048" class="input" placeholder="https://…" value="{{ old('url', $failed?->source_url) }}" {!! $fieldError('import-url', 'url') !!}>
-                <p class="mt-1 text-sm text-muted">{{ __('Copy the link of the page or post and paste it here.') }}</p>
+                <p class="mt-1 text-sm text-muted">{{ __('Of a web page or a video on TikTok, Instagram or Facebook. Copy the link there and paste it here.') }}</p>
                 @error('url')<p id="import-url-error" class="error">{{ $message }}</p>@enderror
             </div>
             <button type="submit" class="btn-primary">{{ __('Read recipe') }}</button>
@@ -93,8 +93,8 @@
         <p class="text-sm text-muted">{{ __('Texts, photos and pages without recipe data are sent to the AI provider your family chose. Nothing else about your family is sent.') }}</p>
     @else
         <section class="card">
-            <h2 class="text-lg font-semibold">{{ __('Photos, texts and more pages') }}</h2>
-            <p class="mt-1 text-muted">{{ __('Many recipe websites work right away. For photos, texts and all other pages your family needs its own AI key.') }}</p>
+            <h2 class="text-lg font-semibold">{{ __('Videos, photos, texts and more') }}</h2>
+            <p class="mt-1 text-muted">{{ __('Many recipe websites work right away. For videos, photos, texts and all other pages your family needs its own AI key.') }}</p>
             @if ($me->isParent())
                 <a href="{{ route('family.show') }}#family-ai" class="btn-secondary mt-4">{{ __('Set up the AI key') }}</a>
             @else

@@ -28,6 +28,8 @@ use function Illuminate\Support\defer;
  * reading runs after the response, so a phone can share a link and be put
  * away; clients ask for the status. The result is a draft for the recipe
  * form, never a saved recipe.
+ *
+ * @phpstan-import-type Draft from RecipeDraft
  */
 class RecipeImportService
 {
@@ -45,6 +47,7 @@ class RecipeImportService
         private readonly FamilyService $families,
         private readonly FamilyAiService $ai,
         private readonly PublicPageFetcher $pages,
+        private readonly VideoPostReader $videos,
         private readonly RecipeExtraction $extraction,
         private readonly ImageSanitizer $sanitizer,
     ) {}
@@ -145,9 +148,8 @@ class RecipeImportService
             $draft = null;
             if ($import->source_url !== null) {
                 try {
-                    $page = new RecipePage($this->pages->html($import->source_url));
-                    $draft = $page->declaredRecipe();
-                    $text = trim($text."\n\n".$page->text());
+                    [$draft, $found] = $this->readLink($import, $locale);
+                    $text = trim($text."\n\n".$found);
                 } catch (PageUnreachable $e) {
                     // Apps often share the description with the link; that may be enough.
                     if ($text === null || ! $this->ai->availableFor($import->family_id)) {
@@ -173,6 +175,26 @@ class RecipeImportService
         if (RecipeImport::query()->whereKey($import->id)->exists()) {
             $import->forceFill($result)->save();
         }
+    }
+
+    /**
+     * @return array{Draft|null, string} the recipe the page declares itself, and its text
+     *
+     * @throws AiException|PageUnreachable
+     */
+    private function readLink(RecipeImport $import, string $locale): array
+    {
+        $post = $this->videos->find((string) $import->source_url);
+        if ($post === null) {
+            $page = new RecipePage($this->pages->html((string) $import->source_url));
+
+            return [$page->declaredRecipe(), $page->text()];
+        }
+        if (! $this->ai->availableFor($import->family_id)) {
+            throw new AiException('needs_key');
+        }
+
+        return [null, mb_substr($this->videos->text($post, $locale), 0, 20000)];
     }
 
     private function failStale(Member $me): void
