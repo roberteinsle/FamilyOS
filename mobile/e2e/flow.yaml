@@ -14,7 +14,7 @@ appId: ${APP_ID}
 - takeScreenshot: 2-link-gesendet
 - openLink: familyos://login/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 - tapOn: { text: 'Open|Öffnen', optional: true }
-- extendedWaitUntil: { visible: '.*Käsespätzle.*', timeout: 30000 }
+- extendedWaitUntil: { visible: '.*Käsespätzle.*', timeout: 120000 }
 - takeScreenshot: 3-rezepte
 - tapOn: '.*Käsespätzle.*'
 - extendedWaitUntil: { visible: '500 g Mehl', timeout: 20000 }

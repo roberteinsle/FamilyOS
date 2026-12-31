@@ -74,6 +74,8 @@ jobs:
           xcrun simctl spawn "$DEVICE" defaults write 'Apple Global Domain' AppleLocale -string de_DE
           # The introduction to the keyboard would cover the first field.
           xcrun simctl spawn "$DEVICE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+          # Otherwise iOS asks before it opens familyos:// links.
+          xcrun simctl spawn "$DEVICE" defaults write com.apple.launchservices.schemeapproval 'com.apple.CoreSimulator.CoreSimulatorBridge-->familyos' -string "$APP_BUNDLE_ID"
           xcrun simctl shutdown "$DEVICE" && xcrun simctl boot "$DEVICE" && xcrun simctl bootstatus "$DEVICE" -b
           EOF
           DEVICE="$DEVICE" nohup bash "$RUNNER_TEMP/boot.sh" > "$RUNNER_TEMP/boot.log" 2>&1 &
@@ -117,8 +119,9 @@ jobs:
           node e2e/server.mjs > server.log 2>&1 &
           xcrun simctl status_bar "$DEVICE" override --time 9:41 --batteryState charged --batteryLevel 100
           xcrun simctl install "$DEVICE" FamilyOS.app
-          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/flow.yaml
-          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/share.yaml
+          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/flow.yaml || failed=1
+          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/share.yaml || failed=1
+          exit "${failed:-0}"
 
       - name: What was on the screen and in the logs
         if: failure() && env.DEVICE != ''
