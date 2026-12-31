@@ -11,7 +11,7 @@ use SensitiveParameter;
  * schemas before. Off by default: Google's terms exclude apps that people
  * under 18 are likely to use (see handbuch/AI.md).
  */
-class GoogleProvider extends HttpAiProvider
+class GoogleProvider extends HttpAiProvider implements ImageAiProvider
 {
     private const URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
@@ -58,6 +58,22 @@ class GoogleProvider extends HttpAiProvider
         $answer = collect($candidate['content']['parts'] ?? [])->reject(fn (array $part) => $part['thought'] ?? false)->pluck('text')->implode('');
 
         return $this->answer($candidate['finishReason'] ?? null, 'STOP', $answer);
+    }
+
+    public function canDraw(): bool
+    {
+        return (string) config('familyos.ai.image_models.google') !== '';
+    }
+
+    public function draw(#[SensitiveParameter] string $apiKey, string $prompt): string
+    {
+        $parts = $this->send(fn (PendingRequest $http) => $http->withHeader('x-goog-api-key', $apiKey)->post(self::URL.config('familyos.ai.image_models.google').':generateContent', [
+            'contents' => [['role' => 'user', 'parts' => [['text' => $prompt]]]],
+            'generationConfig' => ['responseModalities' => ['IMAGE'], 'imageConfig' => ['aspectRatio' => '4:3', 'imageSize' => '1K']],
+        ]))->json('candidates.0.content.parts');
+
+        // Drafts of the model are marked as thoughts; the last picture is the finished one.
+        return $this->picture(collect((array) $parts)->reject(fn (mixed $part) => $part['thought'] ?? false)->pluck('inlineData.data')->filter()->last());
     }
 
     protected function reason(Response $response): string

@@ -624,5 +624,8 @@
     "This AI provider is not available here.": "Diesen KI-Anbieter gibt es hier nicht.",
     "Provider": "Anbieter",
     "Google allows this only with a paid account, and its terms exclude apps that under-18s use. Choosing it is your own responsibility.": "Google erlaubt das nur mit bezahltem Konto und schließt in seinen Regeln Apps aus, die unter 18-Jährige nutzen. Die Wahl liegt in deiner Verantwortung.",
-    "Choose a file to replace the photo.": "Wähle eine Datei, um das Foto zu ersetzen."
+    "Choose a file to replace the photo.": "Wähle eine Datei, um das Foto zu ersetzen.",
+    "Picture created by AI": "Mit KI erzeugtes Bild",
+    "Picture created by AI. The real dish may look different.": "Mit KI erzeugtes Bild. Das echte Gericht kann anders aussehen.",
+    "If an imported recipe has no picture, OpenAI, Google and OpenRouter create one for a few cents more. Claude cannot create pictures.": "Hat ein eingelesenes Rezept kein Bild, erzeugen OpenAI, Google und OpenRouter für ein paar Cent mehr eines. Claude kann keine Bilder erzeugen."
 }

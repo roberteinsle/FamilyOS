@@ -23,7 +23,7 @@ class RecipeImageService
 
     public function __construct(private ImageSanitizer $sanitizer) {}
 
-    public function replace(Recipe $recipe, UploadedFile $photo): void
+    public function replace(Recipe $recipe, UploadedFile $photo, bool $generated = false): void
     {
         $old = $recipe->image_id;
         $new = (string) Str::uuid();
@@ -33,7 +33,7 @@ class RecipeImageService
             foreach (self::SIZES as $size => $maxSide) {
                 $this->disk()->put($this->path($recipe, $new, $size), $this->sanitizer->sanitize($path, $maxSide)['data']);
             }
-            $recipe->forceFill(['image_id' => $new])->save();
+            $recipe->forceFill(['image_id' => $new, 'image_generated' => $generated])->save();
         } catch (Throwable $e) {
             $this->deleteFiles($recipe, $new);
             throw $e;
@@ -45,7 +45,7 @@ class RecipeImageService
     public function remove(Recipe $recipe): void
     {
         $old = $recipe->image_id;
-        $recipe->forceFill(['image_id' => null])->save();
+        $recipe->forceFill(['image_id' => null, 'image_generated' => false])->save();
         $this->deleteAfterCommit($recipe, $old);
     }
 

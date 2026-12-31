@@ -42,6 +42,13 @@ class OpenRouterProvider extends OpenAiProvider
         ];
     }
 
+    protected function imageOptions(): array
+    {
+        // Without size and quality: not every model there knows them.
+        return ['aspect_ratio' => '4:3', 'response_format' => 'b64_json', 'provider' => ['data_collection' => 'deny']]
+            + (str_starts_with((string) config('familyos.ai.image_models.openrouter'), 'openai/') ? ['quality' => 'medium'] : []);
+    }
+
     protected function reason(Response $response): string
     {
         // 403 means the content was declined there, not the key.

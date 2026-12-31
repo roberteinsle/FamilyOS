@@ -76,6 +76,43 @@ class FamilyAiService
      */
     public function extract(string $familyId, string $instructions, ?string $text, ?string $image, array $schema): array
     {
+        [$provider, $apiKey] = $this->take($familyId);
+
+        return $provider->extract($apiKey, $instructions, $text, $image, $schema);
+    }
+
+    /** Whether the family's provider can create pictures. */
+    public function canDraw(string $familyId): bool
+    {
+        $provider = $this->providers->find($this->find($familyId)->provider ?? '');
+
+        return $provider instanceof ImageAiProvider && $provider->canDraw();
+    }
+
+    /**
+     * One picture with the family's key, counted against its daily limit.
+     *
+     * @throws AiException
+     */
+    public function draw(string $familyId, string $prompt): string
+    {
+        if (! $this->canDraw($familyId)) {
+            throw new AiException('needs_key');
+        }
+        [$provider, $apiKey] = $this->take($familyId);
+
+        return $provider instanceof ImageAiProvider ? $provider->draw($apiKey, $prompt) : throw new AiException('needs_key');
+    }
+
+    /**
+     * Counts one request and hands out what it needs.
+     *
+     * @return array{AiProvider, string}
+     *
+     * @throws AiException
+     */
+    private function take(string $familyId): array
+    {
         $settings = $this->find($familyId);
         $provider = $settings === null ? null : $this->providers->find($settings->provider);
         if ($settings === null || $provider === null) {
@@ -85,7 +122,7 @@ class FamilyAiService
             throw new AiException('daily_limit');
         }
 
-        return $provider->extract($settings->api_key, $instructions, $text, $image, $schema);
+        return [$provider, $settings->api_key];
     }
 
     private function find(string $familyId): ?FamilyAiSettings

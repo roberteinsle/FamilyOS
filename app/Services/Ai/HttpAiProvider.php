@@ -51,6 +51,22 @@ abstract class HttpAiProvider implements AiProvider
     }
 
     /**
+     * @param  mixed  $data  base64 as the provider sent it
+     *
+     * @throws AiException
+     */
+    protected function picture(mixed $data): string
+    {
+        $bytes = is_string($data) ? base64_decode($data, true) : false;
+        if ($bytes === false || $bytes === '') {
+            Log::warning('AI picture not usable.', ['provider' => $this->key()]);
+            throw new AiException('failed');
+        }
+
+        return $bytes;
+    }
+
+    /**
      * @param  mixed  $stopped  why the model stopped, as the provider words it
      * @return array<string, mixed>
      *

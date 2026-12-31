@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property array{title: string, description: string|null, category: string, portions: int, prep_minutes: int|null, ingredients: list<string>, steps: list<string>, tags: list<string>}|null $draft
  * @property string|null $error
  * @property string|null $image base64, only loaded by RecipeImportService::image()
+ * @property bool $image_generated created by AI
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -35,12 +36,14 @@ class RecipeImport extends Model
 
     protected $fillable = [];
 
+    protected $attributes = ['image_generated' => false];
+
     protected $hidden = ['image'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['draft' => 'array'];
+        return ['draft' => 'array', 'image_generated' => 'boolean'];
     }
 
     /** Whether a picture of the page or video waits to become the recipe photo. */

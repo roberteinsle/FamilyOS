@@ -32,7 +32,7 @@ Only the title is required. A photo of a handwritten recipe is a fine start; ing
 
 - Reading takes up to a minute. You can close the page; the recipe then waits under "Not saved yet" for the member who started it and is deleted after 14 days.
 - For a video the app reads its description and, where the platform offers them, its subtitles. It does not watch the pictures. If the recipe only appears on screen, take a screenshot and import that as a photo. Private posts and posts that need a sign-in cannot be read; paste their description as text.
-- The preview picture of the video, or the picture of the recipe on the page, becomes the recipe photo. You see it in the form and can remove or replace it before saving. Some posts and pages offer no usable picture; then add your own.
+- The preview picture of the video, or the picture of the recipe on the page, becomes the recipe photo. You see it in the form and can remove or replace it before saving. If there is none, the AI creates one, provided the family's provider can (OpenAI, Google or OpenRouter, not Anthropic). Such pictures are labelled "Picture created by AI".
 - The AI writes the recipe in your app language and keeps the original amounts. It can misread handwriting: compare amounts with the original.
 - The photo used for reading is not kept. Add it to the recipe if you want it there.
 
