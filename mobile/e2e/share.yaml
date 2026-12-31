@@ -24,8 +24,10 @@ appId: ${APP_ID}
           commands:
             - tapOn: { text: 'Mehr', optional: true }
 - extendedWaitUntil: { visible: 'FamilyOS', timeout: 30000 }
+- waitForAnimationToEnd
 - takeScreenshot: 6-teilen-menue
 - tapOn: 'FamilyOS'
+- takeScreenshot: 6b-nach-dem-tippen
 - extendedWaitUntil: { visible: 'Gesendet', timeout: 90000 }
 - takeScreenshot: 7-gesendet
 - tapOn: 'Fertig'
