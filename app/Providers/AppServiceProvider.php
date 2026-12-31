@@ -67,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('task-write', fn (Request $request) => Limit::perMinute(60)->by('task:'.($request->user()->id ?? $request->ip())));
         // Uploads decode and re-encode photos: stricter than other task writes.
         RateLimiter::for('task-image', fn (Request $request) => Limit::perMinute(20)->by('task-image:'.($request->user()->id ?? $request->ip())));
+        RateLimiter::for('member-avatar', fn (Request $request) => Limit::perMinute(10)->by('avatar:'.($request->user()->id ?? $request->ip())));
         RateLimiter::for('push-subscription', fn (Request $request) => Limit::perMinute(10)->by('push:'.($request->user()->id ?? $request->ip())));
         // Export builds the whole family's data: a few per hour are plenty.
         RateLimiter::for('export', fn (Request $request) => Limit::perHour(10)->by('export:'.($request->user()->id ?? $request->ip())));

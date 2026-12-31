@@ -106,6 +106,11 @@ class FamilyDataService
             }
         });
 
+        if ($member !== null) {
+            // Only the name stays in the family, not the person's picture.
+            app(MemberAvatarService::class)->forget($member->refresh());
+        }
+
         if ($member !== null && $member->family->deletion_requested_at !== null) {
             $this->purgeDueFamilies();
         }

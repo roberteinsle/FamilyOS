@@ -54,7 +54,7 @@
 
     <section class="card">
         <h2 class="text-lg font-semibold">{{ __('Delete account') }}</h2>
-        <p class="mt-1 text-sm text-muted">{{ __('Deletes your account, passkeys and notification settings right away. Your name stays in the family as a member without an account. If nobody else in your family has an account, the family is deleted too.') }}</p>
+        <p class="mt-1 text-sm text-muted">{{ __('Deletes your account, profile picture, passkeys and notification settings right away. Your name stays in the family as a member without an account. If nobody else in your family has an account, the family is deleted too.') }}</p>
         @error('account')<p class="error" role="alert">{{ $message }}</p>@enderror
         <form method="POST" action="{{ route('account.destroy') }}" class="mt-4 space-y-4" data-logout>
             @csrf

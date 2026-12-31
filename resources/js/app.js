@@ -1,4 +1,5 @@
 import './passkeys';
+import { initAvatar } from './avatar';
 import { initBusy } from './busy';
 import { initConfirm } from './confirm';
 import { forgetPushSubscription, initPush } from './push';
@@ -9,6 +10,7 @@ if ('serviceWorker' in navigator) {
 }
 
 initConfirm();
+initAvatar();
 initBusy();
 initTasks();
 initPush().catch(() => {});

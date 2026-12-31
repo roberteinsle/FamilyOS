@@ -27,6 +27,9 @@ const API_COUNTERPARTS = [
     'family.store' => 'api.family.store',
     'family.members.store' => 'api.members.store',
     'family.members.destroy' => 'api.members.destroy',
+    'family.members.avatar.show' => 'api.members.avatar.show',
+    'family.members.avatar.store' => 'api.members.avatar.store',
+    'family.members.avatar.destroy' => 'api.members.avatar.destroy',
     'family.members.invite' => 'api.members.invite',
     'account.export' => 'api.family.export',
     'account.notifications' => 'api.notifications.show',
@@ -46,6 +49,7 @@ const PAGE_ONLY_ROUTES = [
     'magic-link.show',
     'invitation.show',
     'family.create',
+    'family.members.avatar.edit',
     'account.passkey-prompt',
     'account.passkey-prompt.dismiss', // browser-only hint to set up a passkey
     'password.confirm',

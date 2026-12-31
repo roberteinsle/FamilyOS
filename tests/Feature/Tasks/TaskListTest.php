@@ -146,7 +146,7 @@ describe('task page', function () {
         $this->actingAs($erika)->get('/tasks')
             ->assertSee('aria-label="for you and Max"', false)
             ->assertSee('<span class="avatar avatar-sm avatar-me" title="Me">E</span>', false)
-            ->assertSee('<span class="avatar avatar-sm " title="Max">M</span>', false);
+            ->assertSee('<span class="avatar avatar-sm" title="Max">M</span>', false);
     });
 
     it('says in words which open tasks are overdue', function () {
