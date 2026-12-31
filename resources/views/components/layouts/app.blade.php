@@ -61,12 +61,13 @@
                         <p class="truncate px-4 pt-3 pb-2 text-sm text-muted">{{ $me->name ?: $me->email }}</p>
                         <nav aria-label="{{ __('Profile menu') }}">
                             <a href="{{ route('family.show') }}" class="profile-item">{{ __('Family') }}</a>
-                            @if ($me->is_admin)
-                                <a href="{{ \App\Support\AdminArea::url() }}" class="profile-item">{{ __('Admin area') }}</a>
-                            @endif
                             <a href="{{ route('account.passkeys') }}" class="profile-item">{{ __('Passkeys') }}</a>
                             <a href="{{ route('account.notifications') }}" class="profile-item">{{ __('Notifications') }}</a>
                             <a href="{{ route('account.data') }}" class="profile-item">{{ __('Your data') }}</a>
+                            {{-- Runs the instance, not the own account: a section of its own. --}}
+                            @if ($me->is_admin)
+                                <a href="{{ \App\Support\AdminArea::url() }}" class="profile-item border-t border-line">{{ __('Admin area') }}</a>
+                            @endif
                             <form method="POST" action="{{ route('logout') }}" data-logout class="border-t border-line">
                                 @csrf
                                 <button type="submit" class="profile-item w-full text-left">{{ __('Sign out') }}</button>

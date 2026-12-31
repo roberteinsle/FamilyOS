@@ -114,6 +114,7 @@
     "Turn on notifications": "Activer les notifications",
     "Notifications are on for this device.": "Les notifications sont activées sur cet appareil.",
     "Turn off": "Désactiver",
+    "This device": "Cet appareil",
     "On iPhone and iPad, notifications only work in the installed app: tap Share, then \"Add to Home Screen\", and open :app from there.": "Sur iPhone et iPad, les notifications ne fonctionnent que dans l'app installée : touche « Partager », puis « Sur l'écran d'accueil », et ouvre :app depuis là.",
     "Notifications are blocked for this site. You can allow them in your browser or system settings.": "Les notifications sont bloquées pour ce site. Tu peux les autoriser dans les réglages du navigateur ou du système.",
     "That did not work. Please try again later.": "Cela n'a pas fonctionné. Réessaie plus tard.",
