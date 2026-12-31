@@ -1,8 +1,8 @@
 # {{ config('app.name') }}
 
-> {{ __('With :app, families share tasks, tick them off and hear when something is done. Free, without ads, open source, works offline too.', ['app' => config('app.name')]) }}
+> {{ __('Get the mental load out of your head: with :app, mothers share tasks with the whole family and hear when something is done. Free, without ads, works offline too.', ['app' => config('app.name')]) }}
 
-{{ __(':app is a small app for families: share tasks, tick them off and know when something is done. On every phone and computer, even offline.', ['app' => config('app.name')]) }}
+{{ config('app.name') }} is a small app for families: share tasks, tick them off and know when something is done. On every phone and computer, even offline.
 
 ## Modules available today
 

@@ -8,7 +8,7 @@ The dashboard of the admin area shows a short SEO overview (indexed languages, o
 
 One tab per UI language (English, German, French, Spanish):
 
-- **Meta title**: the whole `<title>` of the landing page in that language, also used as `og:title`. Default: "Free task app for families · <app name>", translated. Up to 120 characters; search engines show about 60.
+- **Meta title**: the whole `<title>` of the landing page in that language, also used as `og:title`. Default: "Share the mental load: free family task app · <app name>", translated. Up to 120 characters; search engines show about 60.
 - **Meta description**: `<meta name="description">`, `og:description` and the description in the structured data. Up to 320 characters; search engines show about 160.
 
 Below the fields a preview shows how the result might look in a search engine.
@@ -45,7 +45,7 @@ Allowed are comments (`#`) and the directives `User-agent`, `Allow`, `Disallow`,
 
 ## Questions and structured data
 
-The landing page answers frequently asked questions (price, devices, offline use, children, data, sign-in, self-hosting) in every language. The structured data (JSON-LD) describes the website (`WebSite`), the app (`SoftwareApplication`) and these questions (`FAQPage`). It only repeats what the page shows; there are no ratings or other claims. The texts come from the code (`App\Support\LandingFaq`) and are the same on the page, in the structured data and in `llms.txt`.
+The landing page answers frequently asked questions (mental load, who the app is for, price, devices, offline use, children, data, sign-in, self-hosting) in every language. The structured data (JSON-LD) describes the website (`WebSite`), the app (`SoftwareApplication`) and these questions (`FAQPage`). It only repeats what the page shows; there are no ratings or other claims. The texts come from the code (`App\Support\LandingFaq`) and are the same on the page, in the structured data and in `llms.txt`.
 
 ## Site verification
 
