@@ -218,7 +218,7 @@
     "Own llms.txt": "llms.txt propio",
     "Own text": "Texto propio",
     "Own titles and descriptions": "Títulos y descripciones propios",
-    "PNG, JPG or WebP, at most 2 MB, ideally 1200 × 630 pixels. Empty: the app icon.": "PNG, JPG o WebP, máximo 2 MB, idealmente 1200 × 630 píxeles. Vacío: el icono de la app.",
+    "PNG, JPG or WebP, at most 2 MB, ideally 1200 × 630 pixels. Empty: the built-in image without text.": "PNG, JPG o WebP, máximo 2 MB, idealmente 1200 × 630 píxeles. Vacío: la imagen incluida sin texto.",
     "Preview image": "Imagen de vista previa",
     "Preview in search results": "Vista previa en los resultados de búsqueda",
     "SEO": "SEO",
