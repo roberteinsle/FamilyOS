@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil: { visible: 'Willkommen', timeout: 60000 }
+- takeScreenshot: 1-anmelden
+# By its example: the label above the field has the same name.
+- tapOn: 'name@example.com'
+- inputText: 'erika@example.com'
+- takeScreenshot: 1b-eingegeben
+- pressKey: Enter
+- extendedWaitUntil: { visible: 'Schau in deine E-Mails', timeout: 20000 }
+- takeScreenshot: 2-link-gesendet
+- openLink: familyos://login/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- tapOn: { text: 'Open|Öffnen', optional: true }
+- extendedWaitUntil: { visible: '.*Käsespätzle.*', timeout: 120000 }
+- takeScreenshot: 3-rezepte
+- tapOn: '.*Käsespätzle.*'
+- extendedWaitUntil: { visible: '500 g Mehl', timeout: 20000 }
+- takeScreenshot: 4-rezept
+- tapOn: 'Konto'
+- extendedWaitUntil: { visible: '.*Familie Mustermann.*', timeout: 20000 }
+- takeScreenshot: 5-konto

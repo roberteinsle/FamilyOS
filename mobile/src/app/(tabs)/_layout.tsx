@@ -1,0 +1,19 @@
+import { NativeTabs } from 'expo-router/native-tabs';
+
+import { t } from '@/i18n';
+import { colors } from '@/ui/theme';
+
+export default function TabsLayout() {
+  return (
+    <NativeTabs tintColor={colors.tint}>
+      <NativeTabs.Trigger name="recipes">
+        <NativeTabs.Trigger.Icon sf="fork.knife" />
+        <NativeTabs.Trigger.Label>{t('tabs.recipes')}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="account">
+        <NativeTabs.Trigger.Icon sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }} />
+        <NativeTabs.Trigger.Label>{t('tabs.account')}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
+  );
+}

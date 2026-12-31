@@ -1,0 +1,38 @@
+# Runs after flow.yaml: shares a link from Safari and finds the recipe in the app.
+appId: ${APP_ID}
+---
+# The workflow has opened http://localhost:8088/video in Safari.
+# Safari introduces its menu on the first start, on top of the page.
+- extendedWaitUntil: { visible: 'Video teilen|Einblendmenü schließen', timeout: 60000 }
+- waitForAnimationToEnd
+- repeat:
+    times: 4
+    while: { visible: 'Einblendmenü schließen' }
+    commands:
+      - tapOn: { text: 'Einblendmenü schließen', optional: true }
+      - waitForAnimationToEnd
+- extendedWaitUntil: { visible: 'Video teilen', timeout: 60000 }
+- tapOn: 'Video teilen'
+- extendedWaitUntil: { visible: 'FamilyOS|Mehr|Kopieren', timeout: 90000 }
+- extendedWaitUntil: { visible: 'FamilyOS', timeout: 30000 }
+- waitForAnimationToEnd
+- takeScreenshot: 6-teilen-menue
+# iOS reports positions inside the share sheet without the place of the sheet on the screen,
+# so these taps need points: the second app in the row, and the button at the bottom.
+- tapOn: { point: '39%,74%' }
+- takeScreenshot: 6b-nach-dem-tippen
+- extendedWaitUntil: { visible: 'Gesendet', timeout: 90000 }
+- takeScreenshot: 7-gesendet
+- assertVisible: 'Fertig'
+- tapOn: { point: '50%,92%' }
+- extendedWaitUntil: { notVisible: 'Gesendet', timeout: 20000 }
+- launchApp: { stopApp: false }
+# The tab still shows the recipe from flow.yaml, the second tap goes back to the list.
+- tapOn: 'Rezepte'
+- extendedWaitUntil: { visible: '500 g Mehl', timeout: 20000 }
+- tapOn: 'Rezepte'
+- extendedWaitUntil: { visible: '.*Bereit zum Prüfen.*', timeout: 90000 }
+- takeScreenshot: 8-entwurf
+- tapOn: '.*Bereit zum Prüfen.*'
+- extendedWaitUntil: { visible: '300 g Tellerlinsen', timeout: 60000 }
+- takeScreenshot: 9-pruefen

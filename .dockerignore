@@ -19,6 +19,7 @@ docker-compose.yml
 deploy
 bootstrap/cache/*.php
 handbuch
+mobile
 scripts
 docs
 CLAUDE.md

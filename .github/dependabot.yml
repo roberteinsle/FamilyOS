@@ -10,6 +10,12 @@ updates:
     schedule:
       interval: "weekly"
 
+  - package-ecosystem: "npm"             # Native app; the Expo SDK decides most versions (npx expo install --fix)
+    directory: "/mobile"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0          # security updates only
+
   - package-ecosystem: "docker"          # Dockerfile
     directory: "/"
     schedule:
