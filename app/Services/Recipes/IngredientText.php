@@ -4,10 +4,10 @@ namespace App\Services\Recipes;
 
 /**
  * Reads ingredient lines the way people write or paste them ("500g flour",
- * "1 1/2 TL Salz", "2 Eier (Größe M)") and writes amounts back. A line that
+ * "1 1/2 TL Salz", "1–2 Eier (Größe M)") and writes amounts back. A line that
  * does not start with an amount is kept as it is, so nothing gets lost.
  *
- * @phpstan-type Ingredient array{amount: string|null, unit: string|null, name: string, note: string|null}
+ * @phpstan-type Ingredient array{amount: string|null, amount_max: string|null, unit: string|null, name: string, note: string|null}
  */
 final class IngredientText
 {
@@ -59,7 +59,7 @@ final class IngredientText
             [$line, $note] = [$match[1], trim($match[2])];
         }
 
-        [$amount, $rest] = self::takeAmount($line);
+        [$amount, $max, $rest] = self::takeAmount($line);
         $unit = null;
 
         if ($amount !== null && preg_match('/^(\p{L}+)(\.?)\s+(.+)$/u', $rest, $match) && in_array(mb_strtolower($match[1]), self::UNITS, true)) {
@@ -68,7 +68,7 @@ final class IngredientText
             $rest = (string) preg_replace("/^(?:of |de |du |des |d['’])/iu", '', $match[3]);
         }
 
-        return ['amount' => $amount, 'unit' => $unit, 'name' => $rest, 'note' => $note !== '' ? $note : null];
+        return ['amount' => $amount, 'amount_max' => $max, 'unit' => $unit, 'name' => $rest, 'note' => $note !== '' ? $note : null];
     }
 
     /** "1½", "0.75" → "¾", "2.5" → "2½", "1.2" → "1.2" or "1,2" depending on the language. */
@@ -97,32 +97,50 @@ final class IngredientText
         return app()->getLocale() === 'en' ? $text : str_replace('.', ',', $text);
     }
 
-    /** @return array{string|null, string} amount and the rest of the line; no amount: the whole line */
+    /** @return array{string|null, string|null, string} amount, upper end of a range and the rest of the line; no amount: the whole line */
     private static function takeAmount(string $line): array
     {
+        [$value, $rest] = self::takeNumber($line);
+        $max = null;
+
+        // "2-3 eggs", "1 – 2 slices", "2 bis 3 Eier", "2 to 3 eggs", "2 à 3 œufs", "2 a 3 huevos"
+        if ($rest !== null && preg_match('/^(?:[-–—]|(?:bis|to|à|a) )\s*(.+)$/iu', $rest, $match)) {
+            [$upper, $after] = self::takeNumber($match[1]);
+
+            if ($after !== null && round($upper, 2) > round($value, 2)) {
+                [$max, $rest] = [$upper, $after];
+            }
+        }
+
+        // "100%" and lone numbers are text, not an amount.
+        if ($rest === null || ! preg_match('/^\p{L}/u', $rest) || max($value, $max) > self::MAX_AMOUNT || round($value, 2) <= 0) {
+            return [null, null, $line];
+        }
+
+        return [number_format($value, 2, '.', ''), $max === null ? null : number_format($max, 2, '.', ''), $rest];
+    }
+
+    /** @return array{float, string|null} the number at the start and what follows it; null without a number */
+    private static function takeNumber(string $line): array
+    {
         $signs = implode('', array_keys(self::FRACTIONS));
-        $rest = null;
-        $value = 0.0;
 
         if (preg_match("/^(\\d{1,4})?\\s?([{$signs}])\\s*(.*)$/u", $line, $match)) {
-            $value = (float) $match[1] + self::FRACTIONS[$match[2]];
-            $rest = $match[3];
-        } elseif (preg_match('~^(?:(\d{1,4}) )?(\d{1,2})/(\d{1,2})(?!\d)\s*(.*)$~u', $line, $match) && (int) $match[3] > 0) {
-            $value = (float) $match[1] + (int) $match[2] / (int) $match[3];
-            $rest = $match[4];
-        } elseif (preg_match('/^(\d+(?:[.,]\d+)?)\s*(.*)$/u', $line, $match)) {
+            return [(float) $match[1] + self::FRACTIONS[$match[2]], $match[3]];
+        }
+
+        if (preg_match('~^(?:(\d{1,4}) )?(\d{1,2})/(\d{1,2})(?!\d)\s*(.*)$~u', $line, $match) && (int) $match[3] > 0) {
+            return [(float) $match[1] + (int) $match[2] / (int) $match[3], $match[4]];
+        }
+
+        if (preg_match('/^(\d+(?:[.,]\d+)?)\s*(.*)$/u', $line, $match)) {
             $number = $match[1];
             // "1.000 g" or "1,000 g" is a thousand; "0.125" stays a decimal.
             $number = preg_match('/^[1-9]\d{0,2}[.,]\d{3}$/', $number) ? str_replace(['.', ','], '', $number) : str_replace(',', '.', $number);
-            $value = (float) $number;
-            $rest = $match[2];
+
+            return [(float) $number, $match[2]];
         }
 
-        // Ranges ("2-3 eggs"), "100%" and lone numbers are text, not an amount.
-        if ($rest === null || ! preg_match('/^\p{L}/u', $rest) || $value > self::MAX_AMOUNT || round($value, 2) <= 0) {
-            return [null, $line];
-        }
-
-        return [number_format($value, 2, '.', ''), $rest];
+        return [0.0, null];
     }
 }

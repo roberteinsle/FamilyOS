@@ -627,5 +627,7 @@
     "Choose a file to replace the photo.": "Elige un archivo para sustituir la foto.",
     "Picture created by AI": "Imagen creada por IA",
     "Picture created by AI. The real dish may look different.": "Imagen creada por IA. El plato real puede ser distinto.",
-    "If an imported recipe has no picture, OpenAI, Google and OpenRouter create one for a few cents more. Claude cannot create pictures.": "Si una receta importada no tiene imagen, OpenAI, Google y OpenRouter crean una por unos céntimos más. Claude no puede crear imágenes."
+    "If an imported recipe has no picture, OpenAI, Google and OpenRouter create one for a few cents more. Claude cannot create pictures.": "Si una receta importada no tiene imagen, OpenAI, Google y OpenRouter crean una por unos céntimos más. Claude no puede crear imágenes.",
+    "Back to the recipes": "Volver a las recetas",
+    "Back to the recipe": "Volver a la receta"
 }

@@ -372,7 +372,7 @@ it('reads a photo through the API and answers with a draft for POST /api/recipes
         ->and(getimagesizefromstring($this->ai->requests[0]['image']))->toMatchArray([0 => 2000, 1 => 1000, 'mime' => 'image/webp']);
 
     $draft = $this->getJson("/api/recipe-imports/{$id}")->assertOk()->assertJsonPath('data.status', 'ready')
-        ->assertJsonPath('data.draft.ingredients.0', ['amount' => 500, 'unit' => 'g', 'name' => 'potatoes', 'note' => 'floury'])->json('data.draft');
+        ->assertJsonPath('data.draft.ingredients.0', ['amount' => 500, 'amount_max' => null, 'unit' => 'g', 'name' => 'potatoes', 'note' => 'floury'])->json('data.draft');
     $this->postJson('/api/recipes', $draft)->assertCreated()->assertJsonPath('data.title', 'Potato soup');
 
     $this->deleteJson("/api/recipe-imports/{$id}")->assertNoContent();

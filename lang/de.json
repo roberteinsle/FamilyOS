@@ -627,5 +627,7 @@
     "Choose a file to replace the photo.": "Wähle eine Datei, um das Foto zu ersetzen.",
     "Picture created by AI": "Mit KI erzeugtes Bild",
     "Picture created by AI. The real dish may look different.": "Mit KI erzeugtes Bild. Das echte Gericht kann anders aussehen.",
-    "If an imported recipe has no picture, OpenAI, Google and OpenRouter create one for a few cents more. Claude cannot create pictures.": "Hat ein eingelesenes Rezept kein Bild, erzeugen OpenAI, Google und OpenRouter für ein paar Cent mehr eines. Claude kann keine Bilder erzeugen."
+    "If an imported recipe has no picture, OpenAI, Google and OpenRouter create one for a few cents more. Claude cannot create pictures.": "Hat ein eingelesenes Rezept kein Bild, erzeugen OpenAI, Google und OpenRouter für ein paar Cent mehr eines. Claude kann keine Bilder erzeugen.",
+    "Back to the recipes": "Zurück zu den Rezepten",
+    "Back to the recipe": "Zurück zum Rezept"
 }

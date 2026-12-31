@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $recipe_id
  * @property int $position
  * @property string|null $amount decimal with two places
+ * @property string|null $amount_max upper end of a range
  * @property string|null $unit
  * @property string $name
  * @property string|null $note
@@ -22,17 +23,19 @@ class RecipeIngredient extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['amount', 'unit', 'name', 'note'];
+    protected $fillable = ['amount', 'amount_max', 'unit', 'name', 'note'];
 
     protected function casts(): array
     {
-        return ['amount' => 'decimal:2'];
+        return ['amount' => 'decimal:2', 'amount_max' => 'decimal:2'];
     }
 
-    /** "½ tsp", "500 g", "2" or an empty string. */
+    /** "½ tsp", "500 g", "1–2 slices", "2" or an empty string. */
     public function quantity(): string
     {
-        return trim(IngredientText::formatAmount($this->amount).' '.$this->unit);
+        $max = $this->amount_max === null ? '' : '–'.IngredientText::formatAmount($this->amount_max);
+
+        return trim(IngredientText::formatAmount($this->amount).$max.' '.$this->unit);
     }
 
     /** The line as it stands in the form, e.g. "500 g flour (sifted)". */

@@ -5,8 +5,8 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-it('reads ingredient lines the way people write them', function (string $line, ?string $amount, ?string $unit, string $name, ?string $note = null) {
-    expect(IngredientText::parse($line))->toBe(['amount' => $amount, 'unit' => $unit, 'name' => $name, 'note' => $note]);
+it('reads ingredient lines the way people write them', function (string $line, ?string $amount, ?string $unit, string $name, ?string $note = null, ?string $max = null) {
+    expect(IngredientText::parse($line))->toBe(['amount' => $amount, 'amount_max' => $max, 'unit' => $unit, 'name' => $name, 'note' => $note]);
 })->with([
     ['500 g Mehl', '500.00', 'g', 'Mehl'],
     ['500g flour', '500.00', 'g', 'flour'],
@@ -22,9 +22,23 @@ it('reads ingredient lines the way people write them', function (string $line, ?
     ['2 cucharadas de aceite', '2.00', 'cucharadas', 'aceite'],
     ['2 rote Zwiebeln', '2.00', null, 'rote Zwiebeln'],
     ['3 Zehen', '3.00', null, 'Zehen'],
+    // Ranges.
+    ['1–2 Scheiben Cheddarkäse', '1.00', 'Scheiben', 'Cheddarkäse', null, '2.00'],
+    ['2-3 Eier (Größe M)', '2.00', null, 'Eier', 'Größe M', '3.00'],
+    ['1 - 1 1/2 TL Salz', '1.00', 'TL', 'Salz', null, '1.50'],
+    ['½–1 Zitrone', '0.50', null, 'Zitrone', null, '1.00'],
+    ['1.000-1.500 g Mehl', '1000.00', 'g', 'Mehl', null, '1500.00'],
+    ['2 bis 3 Eier', '2.00', null, 'Eier', null, '3.00'],
+    ['2 to 3 cups of milk', '2.00', 'cups', 'milk', null, '3.00'],
+    ['2 à 3 œufs', '2.00', null, 'œufs', null, '3.00'],
+    ['2 a 3 huevos', '2.00', null, 'huevos', null, '3.00'],
     // No clear amount: the line stays as it is.
     ['Salz', null, null, 'Salz'],
-    ['2-3 Eier', null, null, '2-3 Eier'],
+    ['3-2 Eier', null, null, '3-2 Eier'],
+    ['1-1/2 cups milk', null, null, '1-1/2 cups milk'],
+    ['2-3', null, null, '2-3'],
+    ['7-Up', null, null, '7-Up'],
+    ['1-99999999999 g Mehl', null, null, '1-99999999999 g Mehl'],
     ['1/0 Eier', null, null, '1/0 Eier'],
     ['12', null, null, '12'],
     ['99999999999 g Mehl', null, null, '99999999999 g Mehl'],
