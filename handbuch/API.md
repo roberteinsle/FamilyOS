@@ -32,6 +32,9 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | POST | `/api/members` | Add (`name`, `role`: `parent`/`child`, optional `id` as UUID for offline creation) |
 | PATCH | `/api/members/{id}` | Change `name`/`role` |
 | DELETE | `/api/members/{id}` | Remove (soft delete) |
+| POST | `/api/members/{id}/avatar` | Set or replace the profile picture (multipart: `image` as JPEG, PNG or WebP up to 10 MB; the member itself or a parent). Stored as a square WebP of at most 512 px without metadata. Returns the member; its `avatar_url` changes with every picture (`null` without one). |
+| GET | `/api/members/{id}/avatar` | The picture (`image/webp`, `Cache-Control: private`), only for members of the family |
+| DELETE | `/api/members/{id}/avatar` | Remove the picture and its file (the member itself or a parent) |
 | POST | `/api/members/{id}/invitation` | Invite an `email` into the member; for a child `parental_consent: true` is required |
 | GET | `/api/tasks` | Tasks; `?since=<ISO 8601>` returns changes since then, including deleted tasks (`deleted_at`). Optional, can be combined: `q` (search in title, note and subtask titles, up to 100 characters), `assignee` (member UUID: tasks for that member plus tasks for everyone; `everyone`: only tasks without assignees), `status` (`open`, `done`, `all` = default), `sort` (`oldest` = default, `newest`, `due`, `title`, `smart` = pinned first, then by due date, like the task page). Unknown values return 422. |
 | POST | `/api/tasks` | Create (`title`, optional `notes`, `due_on` as `YYYY-MM-DD`, `assignee_ids` (list of member UUIDs, empty = for everyone), `pinned` (bool), `subtasks` (list of `{id?, title}`, up to 50), `id` as UUID for offline creation). Sending the same `id` again returns the existing task (200) instead of a duplicate. The older `assignee_id` (one member) is still accepted. |

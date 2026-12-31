@@ -46,7 +46,7 @@ Der Dienst schützt die App vor Angriffen und Überlastung und sieht dafür jede
 
 ## Cookies und Speicher auf deinem Gerät
 
-Die App setzt nur technisch notwendige Cookies: ein Sitzungs-Cookie, das dich angemeldet hält, und ein Cookie zum Schutz vor gefälschten Anfragen (§ 25 Abs. 2 Nr. 2 TDDDG). Damit die App auch offline funktioniert, speichert dein Browser die zuletzt geöffneten Seiten und noch nicht gesendete Änderungen auf deinem Gerät. Beim Abmelden wird dieser Speicher geleert.
+Die App setzt nur technisch notwendige Cookies: ein Sitzungs-Cookie, das dich angemeldet hält, und ein Cookie zum Schutz vor gefälschten Anfragen (§ 25 Abs. 2 Nr. 2 TDDDG). Damit die App auch offline funktioniert, speichert dein Browser die zuletzt geöffneten Seiten und noch nicht gesendete Änderungen auf deinem Gerät. Beim Abmelden wird dieser Speicher geleert.@if ($webPush) Schaltest du Push-Benachrichtigungen ein oder aus, merkt sich dein Browser außerdem diese Auswahl für das Gerät; sie bleibt nach dem Abmelden erhalten, damit du nicht erneut gefragt wirst.@endif
 
 ## Konto und Anmeldung
 
@@ -59,7 +59,7 @@ Rechtsgrundlage ist die Bereitstellung der App (Art. 6 Abs. 1 lit. b DSGVO).
 
 ## Familie und Inhalte
 
-Wir speichern den Namen eurer Familie, Namen und Rollen der Mitglieder (Eltern oder Kind), Einladungen mit der E-Mail-Adresse der eingeladenen Person und alles, was ihr in der App eintragt, zum Beispiel Aufgaben mit Notizen, Fälligkeit, Zuständigen und Unteraufgaben. Fotos, die ihr an Aufgaben hängt, werden beim Hochladen neu gespeichert: Metadaten wie Kamera und Aufnahmeort werden dabei entfernt. Fotos liegen nicht öffentlich und sind nur für eure Familie abrufbar (Art. 6 Abs. 1 lit. b DSGVO).
+Wir speichern den Namen eurer Familie, Namen und Rollen der Mitglieder (Eltern oder Kind), Einladungen mit der E-Mail-Adresse der eingeladenen Person und alles, was ihr in der App eintragt, zum Beispiel Aufgaben mit Notizen, Fälligkeit, Zuständigen und Unteraufgaben. Fotos, die ihr an Aufgaben hängt oder als Profilbild hochladet, werden beim Hochladen neu gespeichert: Metadaten wie Kamera und Aufnahmeort werden dabei entfernt. Fotos liegen nicht öffentlich und sind nur für eure Familie abrufbar (Art. 6 Abs. 1 lit. b DSGVO).
 
 ## Kinder
 

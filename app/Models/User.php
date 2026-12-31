@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasAvatar;
 use Filament\Models\Contracts\HasName;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -34,7 +35,7 @@ use Laravel\Sanctum\HasApiTokens;
  */
 #[Fillable(['name', 'email', 'locale'])]
 #[Hidden(['remember_token'])]
-class User extends Authenticatable implements FilamentUser, HasName, PasskeyUser
+class User extends Authenticatable implements FilamentUser, HasAvatar, HasName, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable;
@@ -61,6 +62,12 @@ class User extends Authenticatable implements FilamentUser, HasName, PasskeyUser
     public function getFilamentName(): string
     {
         return $this->name ?? $this->email;
+    }
+
+    /** Null falls back to the initials (InitialsAvatarProvider). */
+    public function getFilamentAvatarUrl(): ?string
+    {
+        return $this->member?->avatarUrl();
     }
 
     /**

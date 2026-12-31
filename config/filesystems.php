@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        // Profile pictures: never public, only served by MemberAvatarController after a family check.
+        'member-avatars' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/member-avatars'),
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         // Recipe photos: never public, only served by the recipe controllers after a family check.
         'recipe-images' => [
             'driver' => 'local',

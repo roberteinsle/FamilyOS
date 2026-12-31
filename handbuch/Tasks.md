@@ -44,9 +44,11 @@ When someone assigns a task to members, each newly assigned member with an accou
 
 When someone other than the creator ticks a task off, the creator gets a push notification on every device where they turned notifications on ("Max finished a task" with the task's title, in the creator's language). Tapping it opens the task page.
 
-- Turn on: the card "Notifications" on the home page, once per device. It disappears once notifications are on.
+- Turn on: the card "Notifications" on the home page, once per device. It disappears once notifications are on, and does not come back if you turned them off on purpose.
+- Turn off or on again later: profile menu → **Notifications** → "This device".
+- If the browser does not ask for permission, it was already granted for this site. The browser keeps it even when you turn notifications off in the app.
 - **iPhone/iPad:** only in the installed app (iOS 16.4 or later). Install it first (Share → "Add to Home Screen"), open it from the home screen, then turn on notifications there.
-- Signing out turns notifications off for that device.
+- Signing out turns notifications off for that device. When the same account signs in again and the browser still allows them, they are turned on again without asking, unless they were turned off under "This device". Another account on the same device is asked first.
 - Technically: Web Push with VAPID (`WebPushSender`, keys from the environment), a Laravel notification channel (`WebPushChannel`), sent after the response. The server only sends to the push services of the browsers (Google, Mozilla, Apple, Microsoft). Subscriptions the push service reports as gone are deleted.
 
 ## Offline

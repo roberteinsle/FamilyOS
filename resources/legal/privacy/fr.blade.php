@@ -46,7 +46,7 @@ Ce service protège l'application contre les attaques et la surcharge et voit po
 
 ## Cookies et stockage sur votre appareil
 
-L'application n'utilise que des cookies techniquement nécessaires : un cookie de session qui vous garde connecté et un cookie qui protège contre les requêtes falsifiées (§ 25, al. 2, n° 2 TDDDG). Pour que l'application fonctionne aussi hors ligne, votre navigateur conserve sur votre appareil les dernières pages ouvertes et les modifications pas encore envoyées. La déconnexion vide ce stockage.
+L'application n'utilise que des cookies techniquement nécessaires : un cookie de session qui vous garde connecté et un cookie qui protège contre les requêtes falsifiées (§ 25, al. 2, n° 2 TDDDG). Pour que l'application fonctionne aussi hors ligne, votre navigateur conserve sur votre appareil les dernières pages ouvertes et les modifications pas encore envoyées. La déconnexion vide ce stockage.@if ($webPush) Si vous activez ou désactivez les notifications push, votre navigateur mémorise aussi ce choix pour l'appareil ; il est conservé après la déconnexion afin que la question ne vous soit pas posée à nouveau.@endif
 
 ## Compte et connexion
 
@@ -59,7 +59,7 @@ La base juridique est la fourniture de l'application (art. 6, par. 1, point b) R
 
 ## Famille et contenus
 
-Nous enregistrons le nom de votre famille, les noms et rôles de ses membres (parent ou enfant), les invitations avec l'adresse e-mail de la personne invitée et tout ce que vous saisissez dans l'application, par exemple des tâches avec notes, échéances, responsables et sous-tâches. Les photos jointes aux tâches sont réenregistrées lors de l'envoi, ce qui supprime les métadonnées comme l'appareil photo et le lieu de prise de vue. Les photos ne sont pas publiques et seule votre famille peut les ouvrir (art. 6, par. 1, point b) RGPD).
+Nous enregistrons le nom de votre famille, les noms et rôles de ses membres (parent ou enfant), les invitations avec l'adresse e-mail de la personne invitée et tout ce que vous saisissez dans l'application, par exemple des tâches avec notes, échéances, responsables et sous-tâches. Les photos jointes aux tâches ou envoyées comme photo de profil sont réenregistrées lors de l'envoi, ce qui supprime les métadonnées comme l'appareil photo et le lieu de prise de vue. Les photos ne sont pas publiques et seule votre famille peut les ouvrir (art. 6, par. 1, point b) RGPD).
 
 ## Enfants
 

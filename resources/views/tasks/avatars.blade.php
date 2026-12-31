@@ -1,4 +1,4 @@
-{{-- Who has to do an open task, as avatars (initials). Expects $task->assignees loaded. --}}
+{{-- Who has to do an open task, as avatars (picture or initial). Expects $task->assignees loaded. --}}
 @php
     $shown = $task->assignees->sortBy(fn ($member) => $member->is($me) ? 0 : 1)->values();
     $extra = max(0, $shown->count() - 3);
@@ -10,7 +10,7 @@
         </span>
     @else
         @foreach ($shown->take($extra > 0 ? 2 : 3) as $member)
-            <span class="avatar avatar-sm {{ $member->is($me) ? 'avatar-me' : '' }}" title="{{ $member->is($me) ? __('Me') : $member->name }}">{{ mb_strtoupper(mb_substr(trim($member->name), 0, 1)) }}</span>
+            <x-avatar :member="$member" class="avatar-sm {{ $member->is($me) ? 'avatar-me' : '' }}" title="{{ $member->is($me) ? __('Me') : $member->name }}" />
         @endforeach
         @if ($extra > 0)
             <span class="avatar avatar-sm" title="{{ $shown->slice(2)->pluck('name')->implode(', ') }}">+{{ $extra + 1 }}</span>

@@ -232,3 +232,16 @@ it('encrypts and sends pushes and forgets subscriptions the push service reports
         ->and((string) $request->getBody())->not->toContain('Feed the cat'); // encrypted
     expect($erika->pushSubscriptions()->pluck('endpoint')->all())->toBe(['https://fcm.googleapis.com/fcm/send/alive']);
 });
+
+it('offers the switch for this device on the notifications page only', function () {
+    $erika = parentUser();
+
+    $this->actingAs($erika)->get('/account/notifications')->assertOk()
+        ->assertSee('data-push-settings', false)
+        ->assertSee('data-push-user="'.$erika->id.'"', false)
+        ->assertSee('data-push-action="off"', false);
+    $this->actingAs($erika)->get('/')->assertOk()
+        ->assertSee('id="push-card"', false)
+        ->assertDontSee('data-push-settings', false)
+        ->assertDontSee('data-push-action="off"', false);
+});

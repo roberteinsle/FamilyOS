@@ -46,7 +46,7 @@ The service protects the app against attacks and overload and sees every request
 
 ## Cookies and storage on your device
 
-The app only sets technically necessary cookies: a session cookie that keeps you signed in and a cookie that protects against forged requests (§ 25(2) no. 2 TDDDG). So the app also works offline, your browser keeps the pages you opened last and changes not yet sent on your device. Signing out clears this storage.
+The app only sets technically necessary cookies: a session cookie that keeps you signed in and a cookie that protects against forged requests (§ 25(2) no. 2 TDDDG). So the app also works offline, your browser keeps the pages you opened last and changes not yet sent on your device. Signing out clears this storage.@if ($webPush) If you turn push notifications on or off, your browser also remembers this choice for the device; it stays after you sign out so that you are not asked again.@endif
 
 ## Account and sign-in
 
@@ -59,7 +59,7 @@ The legal basis is providing the app (Art. 6(1)(b) GDPR).
 
 ## Family and content
 
-We store your family's name, the names and roles of its members (parent or child), invitations with the email address of the invited person and everything you enter in the app, for example tasks with notes, due dates, assignees and subtasks. Photos you attach to tasks are saved anew on upload, which removes metadata such as the camera and the location. Photos are not public and only your family can open them (Art. 6(1)(b) GDPR).
+We store your family's name, the names and roles of its members (parent or child), invitations with the email address of the invited person and everything you enter in the app, for example tasks with notes, due dates, assignees and subtasks. Photos you attach to tasks or upload as a profile picture are saved anew on upload, which removes metadata such as the camera and the location. Photos are not public and only your family can open them (Art. 6(1)(b) GDPR).
 
 ## Children
 

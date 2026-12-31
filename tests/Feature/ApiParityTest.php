@@ -34,6 +34,9 @@ const API_COUNTERPARTS = [
     'family.store' => 'api.family.store',
     'family.members.store' => 'api.members.store',
     'family.members.destroy' => 'api.members.destroy',
+    'family.members.avatar.show' => 'api.members.avatar.show',
+    'family.members.avatar.store' => 'api.members.avatar.store',
+    'family.members.avatar.destroy' => 'api.members.avatar.destroy',
     'family.members.invite' => 'api.members.invite',
     'account.export' => 'api.family.export',
     'account.notifications' => 'api.notifications.show',
@@ -60,6 +63,7 @@ const PAGE_ONLY_ROUTES = [
     'apps.apple-association', // public file for iOS
     'invitation.show',
     'family.create',
+    'family.members.avatar.edit',
     'recipes.create',
     'recipes.edit',
     'account.passkey-prompt',

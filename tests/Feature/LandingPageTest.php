@@ -11,7 +11,7 @@ it('shows the landing page to guests on /en', function () {
         ->assertOk()
         ->assertViewIs('landing')
         ->assertSee(route('login'), false)
-        ->assertSee('Get things done together as a family')
+        ->assertSee('You don’t have to think of everything alone')
         ->assertSee('Free of charge')
         ->assertDontSee('noindex', false);
 });
@@ -85,9 +85,18 @@ it('says registration is by invitation when it is closed', function () {
 it('is translated into every UI language', function (string $locale, string $headline) {
     $this->get('/'.$locale)->assertOk()->assertSee('<html lang="'.$locale.'"', false)->assertSee($headline);
 })->with([
-    ['de', 'Gemeinsam als Familie mehr schaffen'],
-    ['fr', 'Avancer ensemble, en famille'],
-    ['es', 'Hacer las cosas juntos, en familia'],
+    ['de', 'Du musst nicht allein an alles denken'],
+    ['fr', 'Vous n’avez pas à penser à tout toute seule'],
+    ['es', 'No tienes que pensar en todo tú sola'],
+]);
+
+it('explains the mental load in every UI language', function (string $locale, string $title) {
+    $this->get('/'.$locale)->assertOk()->assertSee('id="mental-load"', false)->assertSee($title);
+})->with([
+    ['en', 'Mental load: the work nobody sees'],
+    ['de', 'Mental Load: die Arbeit, die keiner sieht'],
+    ['fr', 'La charge mentale : le travail que personne ne voit'],
+    ['es', 'Carga mental: el trabajo que nadie ve'],
 ]);
 
 it('shows the app preview in the hero as one translated image', function (string $locale, string $task, string $push) {
