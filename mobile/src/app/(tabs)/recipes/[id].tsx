@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 import { ActivityIndicator } from 'react-native';
 
@@ -38,7 +38,6 @@ export default function RecipeScreen() {
 
   return (
     <Page>
-      <Stack.Screen options={{ title: recipe.title }} />
       <RecipePhoto source={photo} generated={recipe.image_generated} />
       <RecipeBody recipe={recipe} stars={recipe.stars} />
     </Page>
