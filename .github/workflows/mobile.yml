@@ -120,6 +120,8 @@ jobs:
           xcrun simctl status_bar "$DEVICE" override --time 9:41 --batteryState charged --batteryLevel 100
           xcrun simctl install "$DEVICE" FamilyOS.app
           maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/flow.yaml || failed=1
+          # The first start of Safari can take longer than simctl waits.
+          for _ in 1 2 3; do xcrun simctl openurl "$DEVICE" "$APP_SERVER_URL/video" && break; sleep 10; done
           maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/share.yaml || failed=1
           exit "${failed:-0}"
 

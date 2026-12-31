@@ -1,13 +1,23 @@
 # Runs after flow.yaml: shares a link from Safari and finds the recipe in the app.
 appId: ${APP_ID}
 ---
-- openLink: http://localhost:8088/video
+# The workflow has opened http://localhost:8088/video in Safari.
 # Safari introduces its menu on the first start, on top of the page.
 - extendedWaitUntil: { visible: 'Video teilen|Schließen', timeout: 60000 }
 - tapOn: { text: 'Schließen', optional: true }
 - extendedWaitUntil: { visible: 'Video teilen', timeout: 60000 }
 - tapOn: 'Video teilen'
-- extendedWaitUntil: { visible: 'FamilyOS', timeout: 90000 }
+- extendedWaitUntil: { visible: 'FamilyOS|Mehr|Kopieren', timeout: 90000 }
+# New apps stand at the end of the row, sometimes only behind "Mehr".
+- runFlow:
+    when: { notVisible: 'FamilyOS' }
+    commands:
+      - swipe: { start: '90%,62%', end: '10%,62%' }
+      - runFlow:
+          when: { notVisible: 'FamilyOS' }
+          commands:
+            - tapOn: { text: 'Mehr', optional: true }
+- extendedWaitUntil: { visible: 'FamilyOS', timeout: 30000 }
 - takeScreenshot: 6-teilen-menue
 - tapOn: 'FamilyOS'
 - extendedWaitUntil: { visible: 'Gesendet', timeout: 90000 }
