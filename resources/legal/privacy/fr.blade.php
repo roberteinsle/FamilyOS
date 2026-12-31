@@ -46,7 +46,7 @@ Ce service protège l'application contre les attaques et la surcharge et voit po
 
 ## Cookies et stockage sur votre appareil
 
-L'application n'utilise que des cookies techniquement nécessaires : un cookie de session qui vous garde connecté et un cookie qui protège contre les requêtes falsifiées (§ 25, al. 2, n° 2 TDDDG). Pour que l'application fonctionne aussi hors ligne, votre navigateur conserve sur votre appareil les dernières pages ouvertes et les modifications pas encore envoyées. La déconnexion vide ce stockage.
+L'application n'utilise que des cookies techniquement nécessaires : un cookie de session qui vous garde connecté et un cookie qui protège contre les requêtes falsifiées (§ 25, al. 2, n° 2 TDDDG). Pour que l'application fonctionne aussi hors ligne, votre navigateur conserve sur votre appareil les dernières pages ouvertes et les modifications pas encore envoyées. La déconnexion vide ce stockage.@if ($webPush) Si vous activez ou désactivez les notifications push, votre navigateur mémorise aussi ce choix pour l'appareil ; il est conservé après la déconnexion afin que la question ne vous soit pas posée à nouveau.@endif
 
 ## Compte et connexion
 

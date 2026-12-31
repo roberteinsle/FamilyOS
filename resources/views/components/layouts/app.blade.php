@@ -68,12 +68,13 @@
                             @if ($me->member)
                                 <a href="{{ route('family.members.avatar.edit', $me->member) }}" class="profile-item">{{ __('Profile picture') }}</a>
                             @endif
-                            @if ($me->is_admin)
-                                <a href="{{ \App\Support\AdminArea::url() }}" class="profile-item">{{ __('Admin area') }}</a>
-                            @endif
                             <a href="{{ route('account.passkeys') }}" class="profile-item">{{ __('Passkeys') }}</a>
                             <a href="{{ route('account.notifications') }}" class="profile-item">{{ __('Notifications') }}</a>
                             <a href="{{ route('account.data') }}" class="profile-item">{{ __('Your data') }}</a>
+                            {{-- Runs the instance, not the own account: a section of its own. --}}
+                            @if ($me->is_admin)
+                                <a href="{{ \App\Support\AdminArea::url() }}" class="profile-item border-t border-line">{{ __('Admin area') }}</a>
+                            @endif
                             <form method="POST" action="{{ route('logout') }}" data-logout class="border-t border-line">
                                 @csrf
                                 <button type="submit" class="profile-item w-full text-left">{{ __('Sign out') }}</button>
