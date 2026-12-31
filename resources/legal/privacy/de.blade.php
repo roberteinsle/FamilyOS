@@ -46,7 +46,7 @@ Der Dienst schützt die App vor Angriffen und Überlastung und sieht dafür jede
 
 ## Cookies und Speicher auf deinem Gerät
 
-Die App setzt nur technisch notwendige Cookies: ein Sitzungs-Cookie, das dich angemeldet hält, und ein Cookie zum Schutz vor gefälschten Anfragen (§ 25 Abs. 2 Nr. 2 TDDDG). Damit die App auch offline funktioniert, speichert dein Browser die zuletzt geöffneten Seiten und noch nicht gesendete Änderungen auf deinem Gerät. Beim Abmelden wird dieser Speicher geleert.
+Die App setzt nur technisch notwendige Cookies: ein Sitzungs-Cookie, das dich angemeldet hält, und ein Cookie zum Schutz vor gefälschten Anfragen (§ 25 Abs. 2 Nr. 2 TDDDG). Damit die App auch offline funktioniert, speichert dein Browser die zuletzt geöffneten Seiten und noch nicht gesendete Änderungen auf deinem Gerät. Beim Abmelden wird dieser Speicher geleert.@if ($webPush) Schaltest du Push-Benachrichtigungen ein oder aus, merkt sich dein Browser außerdem diese Auswahl für das Gerät; sie bleibt nach dem Abmelden erhalten, damit du nicht erneut gefragt wirst.@endif
 
 ## Konto und Anmeldung
 

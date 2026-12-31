@@ -1,8 +1,9 @@
 import { api } from './api';
 
-// "Turn on notifications" card on the home page. Push needs a service
-// worker and the Push API; on iPhone/iPad only in the installed app
-// (home screen), so Safari in a tab gets a hint instead of the button.
+// Card <x-push-card>: the home page only asks to turn notifications on, the
+// account page (data-push-settings) always shows the state and the switch.
+// Push needs a service worker and the Push API; on iPhone/iPad only in the
+// installed app (home screen), so Safari in a tab gets a hint instead.
 
 function publicKey() {
     return document.querySelector('meta[name="vapid-public-key"]')?.content || '';
@@ -37,19 +38,54 @@ function show(card, state) {
     });
 }
 
+// The account's last choice on this device ('on' or 'off'). It survives signing
+// out (which ends the subscription), so the home page does not ask again after
+// every sign-in. Per account: someone else on this device is asked themselves.
+function choiceKey(card) {
+    return `familyos-push-${card.dataset.pushUser}`;
+}
+
+function rememberedChoice(card) {
+    try {
+        return localStorage.getItem(choiceKey(card));
+    } catch {
+        return null; // Storage blocked: ask as if nothing was chosen.
+    }
+}
+
+function rememberChoice(card, choice) {
+    try {
+        localStorage.setItem(choiceKey(card), choice);
+    } catch {
+        // Storage blocked: the card asks again after the next sign-in.
+    }
+}
+
+function save(subscription) {
+    return api('POST', '/api/push-subscriptions', { ...subscription.toJSON(), content_encoding: 'aes128gcm' });
+}
+
+/** Subscribes this browser and saves it on the server; needs the permission. */
+async function register() {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: keyToBytes(publicKey()),
+    });
+    return (await save(subscription)).ok;
+}
+
 async function subscribe(card) {
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {
         show(card, permission === 'denied' ? 'denied' : 'off');
         return;
     }
-    const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: keyToBytes(publicKey()),
-    });
-    const response = await api('POST', '/api/push-subscriptions', { ...subscription.toJSON(), content_encoding: 'aes128gcm' });
-    show(card, response.ok ? 'on' : 'error');
+    const saved = await register();
+    if (saved) {
+        rememberChoice(card, 'on');
+    }
+    show(card, saved ? 'on' : 'error');
 }
 
 async function unsubscribe(card) {
@@ -58,6 +94,7 @@ async function unsubscribe(card) {
         await api('DELETE', '/api/push-subscriptions', { endpoint: subscription.endpoint });
         await subscription.unsubscribe();
     }
+    rememberChoice(card, 'off');
     show(card, 'off');
 }
 
@@ -79,16 +116,31 @@ export async function initPush() {
         return;
     }
 
-    const subscription = await currentSubscription();
-    if (subscription && Notification.permission === 'granted') {
-        // Keep the server's copy current (keys can rotate, or the account changed).
-        api('POST', '/api/push-subscriptions', { ...subscription.toJSON(), content_encoding: 'aes128gcm' }).catch(() => {});
-        return; // Already on: the card stays out of the way.
-    }
-    show(card, 'off');
-
     card.querySelector('[data-push-action="on"]')?.addEventListener('click', () => subscribe(card).catch(() => show(card, 'error')));
     card.querySelector('[data-push-action="off"]')?.addEventListener('click', () => unsubscribe(card).catch(() => show(card, 'error')));
+
+    const settings = 'pushSettings' in card.dataset;
+    const choice = rememberedChoice(card);
+    const granted = Notification.permission === 'granted';
+    const subscription = await currentSubscription();
+    let on = Boolean(subscription) && granted && choice !== 'off';
+    if (subscription && choice === 'off') {
+        // Left over from another account whose session ended without signing out.
+        await subscription.unsubscribe().catch(() => {});
+    } else if (on) {
+        // Keep the server's copy current (keys can rotate, or the account changed).
+        save(subscription).catch(() => {});
+        rememberChoice(card, 'on');
+    } else if (granted && choice === 'on') {
+        // Signed out in between: turn them on again without asking.
+        on = await register().catch(() => false);
+    }
+
+    if (settings) {
+        show(card, on ? 'on' : 'off');
+    } else if (!on && choice !== 'off') {
+        show(card, 'off'); // Already on or turned off on purpose: the card stays out of the way.
+    }
 }
 
 /** Sign-out: this browser stops getting the account's notifications. */

@@ -8,6 +8,8 @@
         <p class="notice" role="status">{{ __('Saved.') }}</p>
     @endif
 
+    <x-push-card settings />
+
     @unless ($mailReady)
         <p class="text-sm text-muted">{{ __('Email is only available once a parent has set up a mail account on the family page. Until then, email choices fall back to push.') }}</p>
     @endunless

@@ -46,7 +46,7 @@ El servicio protege la aplicación frente a ataques y sobrecargas y para ello ve
 
 ## Cookies y almacenamiento en tu dispositivo
 
-La aplicación solo usa cookies técnicamente necesarias: una cookie de sesión que mantiene tu sesión iniciada y una cookie que protege frente a solicitudes falsificadas (§ 25, apdo. 2, n.º 2 TDDDG). Para que la aplicación funcione también sin conexión, tu navegador guarda en tu dispositivo las últimas páginas abiertas y los cambios aún no enviados. Al cerrar sesión se vacía este almacenamiento.
+La aplicación solo usa cookies técnicamente necesarias: una cookie de sesión que mantiene tu sesión iniciada y una cookie que protege frente a solicitudes falsificadas (§ 25, apdo. 2, n.º 2 TDDDG). Para que la aplicación funcione también sin conexión, tu navegador guarda en tu dispositivo las últimas páginas abiertas y los cambios aún no enviados. Al cerrar sesión se vacía este almacenamiento.@if ($webPush) Si activas o desactivas las notificaciones push, tu navegador también recuerda esta elección para el dispositivo; se conserva después de cerrar sesión para no volver a preguntarte.@endif
 
 ## Cuenta e inicio de sesión
 

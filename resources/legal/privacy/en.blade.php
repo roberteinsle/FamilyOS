@@ -46,7 +46,7 @@ The service protects the app against attacks and overload and sees every request
 
 ## Cookies and storage on your device
 
-The app only sets technically necessary cookies: a session cookie that keeps you signed in and a cookie that protects against forged requests (§ 25(2) no. 2 TDDDG). So the app also works offline, your browser keeps the pages you opened last and changes not yet sent on your device. Signing out clears this storage.
+The app only sets technically necessary cookies: a session cookie that keeps you signed in and a cookie that protects against forged requests (§ 25(2) no. 2 TDDDG). So the app also works offline, your browser keeps the pages you opened last and changes not yet sent on your device. Signing out clears this storage.@if ($webPush) If you turn push notifications on or off, your browser also remembers this choice for the device; it stays after you sign out so that you are not asked again.@endif
 
 ## Account and sign-in
 
