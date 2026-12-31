@@ -28,6 +28,6 @@ Everything that belongs to one operator comes from environment variables:
 | `APP_BUNDLE_ID` | Bundle ID, cannot be changed after the first upload to Apple |
 | | The share extension uses `<bundle ID>.share`, both use the app group `group.<bundle ID>` |
 | `APPLE_TEAM_ID` | Team ID of the Apple Developer account |
-| `EXPO_OWNER`, `EAS_PROJECT_ID` | Only for builds with EAS |
+| `EXPO_OWNER`, `EAS_PROJECT_ID` | Only for builds with EAS. Set all of these in the EAS environment `production` (plain text), and in your shell when you run `eas` |
 
 Set `IOS_APP_ID=<team ID>.<bundle ID>` on the server. Then sign-in and invitation links open the app; otherwise they open a page with a button for it.
