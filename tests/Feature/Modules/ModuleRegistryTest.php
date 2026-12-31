@@ -88,7 +88,7 @@ it('shows only active modules, in the configured order', function () {
     $modules = app(ModuleRegistry::class);
     $modules->register(fakeModule());
 
-    expect(array_map(fn (Module $m) => $m->key(), $modules->active()))->toBe(['tasks']);
+    expect(array_map(fn (Module $m) => $m->key(), $modules->active()))->toBe(['tasks', 'recipes']);
 
     config(['familyos.modules' => ['fake', 'tasks', 'unknown']]);
 
@@ -141,6 +141,7 @@ it('lists the active modules in the API', function () {
         ->assertOk()
         ->assertExactJson(['data' => [
             ['key' => 'tasks', 'label' => 'Aufgaben', 'web_path' => '/tasks', 'api_prefix' => '/api/tasks'],
+            ['key' => 'recipes', 'label' => 'Rezepte', 'web_path' => '/recipes', 'api_prefix' => '/api/recipes'],
         ]]);
 });
 

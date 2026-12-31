@@ -1,6 +1,6 @@
 # Modules
 
-FamilyOS is one app with several modules. Today there is **Tasks**; a shopping list and recipes with meal planning will follow as further modules.
+FamilyOS is one app with several modules. Today there are **[Tasks](Tasks.md)** and **[Recipes](Recipes.md)**; a meal plan and a shopping list will follow as further modules.
 
 ## For families
 
@@ -13,7 +13,7 @@ FamilyOS is one app with several modules. Today there is **Tasks**; a shopping l
 `config/familyos.php` lists the active modules in tab bar order:
 
 ```php
-'modules' => ['tasks'],
+'modules' => ['tasks', 'recipes'],
 ```
 
 A key without a registered module is ignored.

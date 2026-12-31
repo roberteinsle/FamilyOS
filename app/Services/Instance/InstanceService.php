@@ -112,6 +112,7 @@ class InstanceService
             'limits' => [
                 'members' => (int) config('familyos.limits.members') ?: null,
                 'open_tasks' => (int) config('familyos.limits.open_tasks') ?: null,
+                'recipes' => (int) config('familyos.limits.recipes') ?: null,
             ],
             'push' => [
                 'web_push' => WebPushSender::configured(),
