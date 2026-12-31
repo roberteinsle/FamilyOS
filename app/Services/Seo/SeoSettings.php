@@ -76,12 +76,12 @@ class SeoSettings
 
     public function defaultTitle(string $locale): string
     {
-        return __('Free task app for families', [], $locale).' · '.config('app.name');
+        return __('Share the mental load: free family task app', [], $locale).' · '.config('app.name');
     }
 
     public function defaultDescription(string $locale): string
     {
-        return __('With :app, families share tasks, tick them off and hear when something is done. Free, without ads, open source, works offline too.', ['app' => config('app.name')], $locale);
+        return __('Get the mental load out of your head: with :app, mothers share tasks with the whole family and hear when something is done. Free, without ads, works offline too.', ['app' => config('app.name')], $locale);
     }
 
     public function customTitle(string $locale): ?string
