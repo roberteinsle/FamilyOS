@@ -7,6 +7,7 @@ use App\Http\Requests\InvitationRequest;
 use App\Http\Requests\MemberRequest;
 use App\Models\Member;
 use App\Models\User;
+use App\Services\Ai\AiProviders;
 use App\Services\Ai\FamilyAiService;
 use App\Services\Family\FamilyService;
 use App\Services\Family\InvitationService;
@@ -52,6 +53,7 @@ class FamilyController extends Controller
             'family' => $me->family,
             'members' => $me->family->members()->with('invitations')->orderBy('name')->get(),
             'mailSettings' => $me->isParent() ? app(FamilyMailService::class)->settingsFor($user) : null,
+            'aiProviders' => app(AiProviders::class),
             'aiSettings' => $me->isParent() ? app(FamilyAiService::class)->settingsFor($user) : null,
         ]);
     }

@@ -16,7 +16,7 @@ use SensitiveParameter;
  */
 class FamilyAiService
 {
-    public function __construct(private readonly FamilyService $families, private readonly AiProvider $provider) {}
+    public function __construct(private readonly FamilyService $families, private readonly AiProviders $providers) {}
 
     public function settingsFor(User $actor): ?FamilyAiSettings
     {
@@ -25,20 +25,22 @@ class FamilyAiService
 
     public function availableFor(string $familyId): bool
     {
-        return FamilyAiSettings::query()->where('family_id', $familyId)->exists();
+        $settings = $this->find($familyId);
+
+        return $settings !== null && $this->providers->find($settings->provider) !== null;
     }
 
     /** Stores the key only after the provider accepted it. */
-    public function save(User $actor, #[SensitiveParameter] string $apiKey): FamilyAiSettings
+    public function save(User $actor, string $provider, #[SensitiveParameter] string $apiKey): FamilyAiSettings
     {
         $familyId = $this->families->parentOf($actor)->family_id;
-        $this->verify($apiKey);
+        $this->verify($provider, $apiKey);
 
         $settings = $this->find($familyId) ?? new FamilyAiSettings;
         $settings->api_key = $apiKey;
         $settings->forceFill([
             'family_id' => $familyId,
-            'provider' => $this->provider->key(),
+            'provider' => $provider,
             'last4' => substr($apiKey, -4),
             'last_verified_at' => now(),
         ])->save();
@@ -53,7 +55,7 @@ class FamilyAiService
             throw ValidationException::withMessages(['api_key' => __('Save the AI key first.')]);
         }
 
-        $this->verify($settings->api_key);
+        $this->verify($settings->provider, $settings->api_key);
         $settings->forceFill(['last_verified_at' => now()])->save();
 
         return $settings;
@@ -74,12 +76,16 @@ class FamilyAiService
      */
     public function extract(string $familyId, string $instructions, ?string $text, ?string $image, array $schema): array
     {
-        $settings = $this->find($familyId) ?? throw new AiException('needs_key');
+        $settings = $this->find($familyId);
+        $provider = $settings === null ? null : $this->providers->find($settings->provider);
+        if ($settings === null || $provider === null) {
+            throw new AiException('needs_key');
+        }
         if (! $this->takeFromDailyLimit($settings)) {
             throw new AiException('daily_limit');
         }
 
-        return $this->provider->extract($settings->api_key, $instructions, $text, $image, $schema);
+        return $provider->extract($settings->api_key, $instructions, $text, $image, $schema);
     }
 
     private function find(string $familyId): ?FamilyAiSettings
@@ -87,13 +93,16 @@ class FamilyAiService
         return FamilyAiSettings::query()->where('family_id', $familyId)->first();
     }
 
-    private function verify(#[SensitiveParameter] string $apiKey): void
+    private function verify(string $key, #[SensitiveParameter] string $apiKey): void
     {
+        $provider = $this->providers->find($key)
+            ?? throw ValidationException::withMessages(['provider' => __('This AI provider is not available here.')]);
+
         try {
-            $this->provider->verify($apiKey);
+            $provider->verify($apiKey);
         } catch (AiException $e) {
             throw ValidationException::withMessages(['api_key' => match ($e->reason) {
-                'invalid_key' => __('The provider does not accept this key. Copy it again completely.'),
+                'invalid_key' => __(':provider does not accept this key. Check the chosen provider and copy the key again completely.', ['provider' => $provider->name()]),
                 'quota' => __('The AI account has no credit left or reached its limit.'),
                 default => __('The provider cannot be reached right now. Try again in a few minutes.'),
             }]);

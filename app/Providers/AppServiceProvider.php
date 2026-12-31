@@ -5,8 +5,11 @@ namespace App\Providers;
 use App\Http\Responses\AdminLogoutResponse;
 use App\Http\Responses\PasskeyConfirmationResponse;
 use App\Http\Responses\PasskeyLoginResponse;
-use App\Services\Ai\AiProvider;
+use App\Services\Ai\AiProviders;
 use App\Services\Ai\AnthropicProvider;
+use App\Services\Ai\GoogleProvider;
+use App\Services\Ai\OpenAiProvider;
+use App\Services\Ai\OpenRouterProvider;
 use App\Services\Auth\AppTokenService;
 use App\Services\Push\PushSender;
 use App\Services\Push\WebPushSender;
@@ -36,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(FilamentLogoutResponseContract::class, AdminLogoutResponse::class);
 
         $this->app->bind(PushSender::class, WebPushSender::class);
-        $this->app->bind(AiProvider::class, AnthropicProvider::class);
+        $this->app->bind(AiProviders::class, fn () => new AiProviders([new AnthropicProvider, new OpenAiProvider, new GoogleProvider, new OpenRouterProvider]));
     }
 
     public function boot(): void

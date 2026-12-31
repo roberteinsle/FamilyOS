@@ -19,9 +19,21 @@ class FakeAiProvider implements AiProvider
 
     public ?AiException $error = null;
 
+    public function __construct(private string $provider = 'anthropic') {}
+
     public function key(): string
     {
-        return 'anthropic';
+        return $this->provider;
+    }
+
+    public function name(): string
+    {
+        return ucfirst($this->provider);
+    }
+
+    public function console(): string
+    {
+        return $this->provider.'.example.com';
     }
 
     public function verify(string $apiKey): void

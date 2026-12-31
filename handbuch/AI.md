@@ -1,23 +1,37 @@
 # AI key
 
-FamilyOS works without AI. A family that wants to [read recipes from videos, photos, texts and any web page](Recipes#importing-a-recipe) adds its own key from the provider Anthropic. There is no key for the whole instance, so nobody pays for other families.
+FamilyOS works without AI. A family that wants to [read recipes from videos, photos, texts and any web page](Recipes#importing-a-recipe) adds its own key from an AI provider: Anthropic (Claude), OpenAI (ChatGPT), Google (Gemini) or OpenRouter, as far as the operator offers them. There is no key for the whole instance, so nobody pays for other families.
 
 ## Setting it up (parents)
 
-1. Create an account at [platform.claude.com](https://platform.claude.com), add credit and set a monthly spending limit.
-2. Create a key under "API keys".
-3. In FamilyOS open **Family**, section **AI key**, paste it and press "Check and save key". The check is free.
+1. Create an account with one of the providers, add credit and set a monthly spending limit: [platform.claude.com](https://platform.claude.com), [platform.openai.com](https://platform.openai.com), [aistudio.google.com](https://aistudio.google.com) or [openrouter.ai](https://openrouter.ai). A subscription such as ChatGPT Plus or Claude Pro does not include a key.
+2. Create an API key there.
+3. In FamilyOS open **Family**, section **AI key**, choose the provider, paste the key and press "Check and save key". The check is free.
 
 "Test key" checks it again, "Remove AI key" deletes it. Children can use the import but never see the key section.
 
 ## Cost
 
-The provider bills the family directly by the amount of text read and written. With the default model a recipe costs roughly a few US cents. A family can read 30 recipes a day (`FAMILY_MAX_AI_REQUESTS_PER_DAY`). Operators choose the model with `AI_MODEL`; a smaller one is cheaper and may read handwriting less well.
+The provider bills the family directly by the amount of text read and written. With the default model a recipe costs roughly a few US cents. A family can read 30 recipes a day (`FAMILY_MAX_AI_REQUESTS_PER_DAY`). A family has one key at a time; saving another one replaces it.
+
+## Providers and models (operators)
+
+| Provider | In `AI_PROVIDERS` | Model setting | Default |
+| --- | --- | --- | --- |
+| Anthropic | `anthropic` | `AI_MODEL` | `claude-opus-5-6` |
+| OpenAI | `openai` | `AI_MODEL_OPENAI` | `gpt-6.2-sol` |
+| Google | `google` (off by default when self-hosting) | `AI_MODEL_GOOGLE` | `gemini-4-hydrogen` |
+| OpenRouter | `openrouter` | `AI_MODEL_OPENROUTER` | `anthropic/claude-opus-5.6` |
+
+A smaller model is cheaper and may read handwriting less well. An OpenRouter model must support images and structured outputs. If a provider is switched off, keys saved for it are no longer used.
+
+**Google:** its [terms](https://ai.google.dev/gemini-api/terms) exclude apps that people under 18 are likely to use, and allow only paid accounts for users in the EEA, Switzerland and the UK. FamilyOS has accounts for children, so whoever switches Google on or chooses it does so at their own risk.
 
 ## Security and privacy
 
 - The key is stored encrypted. Pages, API answers, logs and the export never contain it; parents see its last four characters.
 - Only the text, photo or page to be read is sent, never names or other family data.
+- OpenRouter passes requests on to the operator of the model. FamilyOS only allows operators that do not collect the data.
 - Imported content is untrusted: it is passed to the model as marked data, the model has no tools, and the app checks and shortens every field of the answer. A person confirms before anything is saved.
 - Description and subtitles of video posts are read with [yt-dlp](https://github.com/yt-dlp/yt-dlp), which is part of the image and runs without the app's settings. Videos are not downloaded.
 - Links are fetched by the server over https only and never from internal or private addresses.
