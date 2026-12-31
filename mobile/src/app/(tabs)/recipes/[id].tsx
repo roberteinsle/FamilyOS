@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect } from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import { t } from '@/i18n';
 import { ApiError, type Credentials, fetchRecipe, imageSource } from '@/lib/api';
@@ -39,12 +39,8 @@ export default function RecipeScreen() {
   return (
     <Page>
       <Stack.Screen options={{ title: recipe.title }} />
-      {photo !== null && <Image source={photo} style={styles.photo} contentFit="cover" transition={150} accessibilityElementsHidden />}
+      {photo !== null && <Image source={photo} style={kit.photo} contentFit="cover" transition={150} accessibilityElementsHidden />}
       <RecipeBody recipe={recipe} stars={recipe.stars} />
     </Page>
   );
 }
-
-const styles = StyleSheet.create({
-  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 20 },
-});

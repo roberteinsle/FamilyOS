@@ -150,6 +150,7 @@ export const styles = StyleSheet.create({
   separator: { height: StyleSheet.hairlineWidth, marginLeft: 16 },
   row: { minHeight: 48, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', gap: 12, alignItems: 'center' },
   value: { flex: 1, textAlign: 'right' },
+  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 20 },
   message: { paddingHorizontal: 16, paddingVertical: 48, gap: 12, alignItems: 'center' },
   error: { flexDirection: 'row', gap: 8, alignItems: 'center' },
 });

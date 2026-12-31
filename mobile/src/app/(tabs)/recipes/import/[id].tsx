@@ -1,10 +1,11 @@
+import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert } from 'react-native';
 
 import { t } from '@/i18n';
-import { ApiError, type Credentials, discardImport, fetchImport, type RecipeDraft, saveImport } from '@/lib/api';
+import { ApiError, type Credentials, discardImport, fetchImport, imageSource, type RecipeDraft, saveImport } from '@/lib/api';
 import { useCredentials, useLoad, useLoadOnReturn, useRepeatWhile } from '@/lib/session';
 import { Button, ErrorText, errorText, LoadError, Message, Page, styles as kit, Txt } from '@/ui/kit';
 import { RecipeBody } from '@/ui/recipe-body';
@@ -63,11 +64,13 @@ export default function ImportScreen() {
   }
 
   const { draft, source_url: sourceUrl } = data;
+  const photo = data.image_url ? imageSource(credentials, data.image_url) : null;
 
   if (data.status === 'ready' && draft !== null) {
     return (
       <Page>
         <Txt tone="secondary">{t('import.check')}</Txt>
+        {photo !== null && <Image source={photo} style={kit.photo} contentFit="cover" transition={150} accessibilityElementsHidden />}
         <RecipeBody recipe={draft} />
         {problem !== null && <ErrorText>{problem}</ErrorText>}
         <Button title={saving ? t('import.saving') : t('import.save')} busy={saving} onPress={() => void save(draft)} />

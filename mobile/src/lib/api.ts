@@ -41,6 +41,8 @@ export type RecipeImport = {
   status: 'reading' | 'ready' | 'failed';
   source_url: string | null;
   error_message: string | null;
+  /** Preview of the video or page; becomes the photo of the recipe. Missing on older servers. */
+  image_url?: string | null;
   draft: RecipeDraft | null;
 };
 
@@ -125,8 +127,8 @@ export const discardImport = ({ serverUrl, token }: Credentials, id: string) =>
 
 /** The recipe takes the ID of the import, so saving again after a lost answer does not create a second one. */
 export async function saveImport(credentials: Credentials, id: string, draft: RecipeDraft): Promise<Recipe> {
-  const recipe = await request<Recipe>(credentials.serverUrl, 'POST', '/recipes', { token: credentials.token, body: { ...draft, id } });
-  // Saved is saved: a draft that stays behind disappears on its own later.
+  const recipe = await request<Recipe>(credentials.serverUrl, 'POST', '/recipes', { token: credentials.token, body: { ...draft, id, import: id } });
+  // The server removes the import with this, older ones do not. Saved is saved: a draft that stays behind disappears on its own later.
   await discardImport(credentials, id).catch(() => undefined);
 
   return recipe;
