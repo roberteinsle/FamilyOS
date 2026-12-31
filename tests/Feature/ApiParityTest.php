@@ -55,12 +55,19 @@ const API_COUNTERPARTS = [
     'family.deletion.store' => 'api.family.deletion.store',
     'family.deletion.destroy' => 'api.family.deletion.destroy',
     'account.passkeys' => 'api.passkeys.index',
+    'account.apps.destroy' => 'api.auth.tokens.destroy',
+    'login.send' => 'api.auth.magic-link',
+    'magic-link.consume' => 'api.auth.token.store',
+    'invitation.send' => 'api.invitations.accept',
+    'logout' => 'api.auth.token.destroy',
 ];
 
 /** Pages that only show a form or a confirmation; their action has its own entry. */
 const PAGE_ONLY_ROUTES = [
     'login',
     'magic-link.show',
+    'magic-link.open-app', // hands a link over to the app
+    'apps.apple-association', // public file for iOS
     'invitation.show',
     'family.create',
     'family.members.avatar.edit',
@@ -79,18 +86,6 @@ const PAGE_ONLY_ROUTES = [
     'legal.show',   // public text; GET /api/instance lists the URLs
     'legal.redirect', // old link without a language
     'seo.og-image',
-];
-
-/**
- * Flows without an API counterpart yet: magic-link sign-in with token
- * issuing for apps, accepting invitations and sign-out/revoke. Tracked as the
- * follow-up of #20; this list must only shrink.
- */
-const API_PENDING = [
-    'login.send',
-    'magic-link.consume',
-    'invitation.send',
-    'logout',
 ];
 
 /** @return list<string> */
@@ -115,7 +110,7 @@ function appWebRouteNames(): array
 }
 
 it('has an API counterpart for every web route', function () {
-    $known = array_merge(array_keys(API_COUNTERPARTS), PAGE_ONLY_ROUTES, API_PENDING);
+    $known = array_merge(array_keys(API_COUNTERPARTS), PAGE_ONLY_ROUTES);
     $unlisted = array_values(array_diff(appWebRouteNames(), $known));
 
     expect($unlisted)->toBe([], 'Web routes without an API counterpart: add the API route, or list the page in PAGE_ONLY_ROUTES.');
@@ -131,5 +126,5 @@ it('only names API routes that exist', function () {
 it('keeps the lists free of routes that are gone', function () {
     $routes = appWebRouteNames();
 
-    expect(array_values(array_diff([...PAGE_ONLY_ROUTES, ...API_PENDING], $routes)))->toBe([]);
+    expect(array_values(array_diff(PAGE_ONLY_ROUTES, $routes)))->toBe([]);
 });

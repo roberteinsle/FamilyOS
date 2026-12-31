@@ -28,6 +28,22 @@ class MagicLinkController extends Controller
         ]);
     }
 
+    /**
+     * Link requested in a native app. iOS opens it in the app by itself (Universal
+     * Link); this page is for mail apps that open their own browser instead.
+     */
+    public function openApp(string $token, MagicLinkService $magicLinks): Response
+    {
+        if ($magicLinks->findUsable($token) === null) {
+            return response()->view('auth.link-invalid', status: 410);
+        }
+
+        return response()->view('auth.open-app', [
+            'token' => $token,
+            'appUrl' => config('familyos.apps.scheme').'://login/'.$token,
+        ]);
+    }
+
     public function consume(Request $request, string $token, MagicLinkService $magicLinks, LoginSession $login): RedirectResponse|Response
     {
         try {

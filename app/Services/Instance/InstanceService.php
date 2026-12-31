@@ -19,6 +19,9 @@ class InstanceService
     /** Legal page types, in footer order. */
     public const LEGAL_TYPES = ['imprint', 'privacy', 'terms'];
 
+    /** Raised only when a change breaks released native apps. */
+    public const API_VERSION = 1;
+
     public function __construct(private readonly ModuleRegistry $modules) {}
 
     public function legalLabel(string $type): string
@@ -98,6 +101,7 @@ class InstanceService
         return [
             'name' => config('app.name'),
             'version' => config('familyos.version'),
+            'api_version' => self::API_VERSION,
             'url' => config('app.url'),
             'operator' => config('familyos.instance.operator') ?: null,
             'contact_email' => filter_var($contact, FILTER_VALIDATE_EMAIL) ? $contact : null,

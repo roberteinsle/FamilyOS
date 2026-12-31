@@ -8,10 +8,11 @@ use App\Http\Resources\MemberResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class MeController extends Controller
 {
-    public function __invoke(Request $request): JsonResponse
+    public function show(Request $request): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -25,5 +26,19 @@ class MeController extends Controller
                 'family' => $member ? new FamilyResource($member->family) : null,
             ],
         ]);
+    }
+
+    /** Account settings: the language of the app and of mails. */
+    public function update(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'locale' => ['required', 'string', Rule::in(array_keys((array) config('familyos.locales')))],
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+        $user->update($data);
+
+        return $this->show($request);
     }
 }

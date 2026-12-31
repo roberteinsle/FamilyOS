@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Account\AppController;
 use App\Http\Controllers\Account\ConfirmIdentityController;
 use App\Http\Controllers\Account\DataController;
 use App\Http\Controllers\Account\NotificationController;
 use App\Http\Controllers\Account\PasskeyController;
 use App\Http\Controllers\Account\PasskeyPromptController;
+use App\Http\Controllers\AppleAppSiteAssociationController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
@@ -39,6 +41,13 @@ Route::middleware('guest')->group(function () {
         Route::post('/login/{token}', [MagicLinkController::class, 'consume'])->where('token', SecureToken::PATTERN)->name('magic-link.consume');
     });
 });
+
+// Links requested in a native app; works signed in too, because it only leads to the app.
+Route::get('/app/login/{token}', [MagicLinkController::class, 'openApp'])
+    ->where('token', SecureToken::PATTERN)
+    ->middleware([NoReferrer::class, 'throttle:magic-link-consume'])
+    ->name('magic-link.open-app');
+Route::get('/.well-known/apple-app-site-association', AppleAppSiteAssociationController::class)->name('apps.apple-association');
 
 // Invitation links work signed in or not; the magic link they send decides.
 Route::middleware([NoReferrer::class])->group(function () {
@@ -153,6 +162,7 @@ Route::middleware('auth')->group(function () {
         ->name('family.members.invite');
 
     Route::get('/account/passkeys', [PasskeyController::class, 'index'])->name('account.passkeys');
+    Route::delete('/account/apps/{appToken}', [AppController::class, 'destroy'])->middleware('throttle:family-write')->name('account.apps.destroy');
     Route::get('/account/passkey', [PasskeyPromptController::class, 'show'])->name('account.passkey-prompt');
     Route::post('/account/passkey/dismiss', [PasskeyPromptController::class, 'dismiss'])->name('account.passkey-prompt.dismiss');
 

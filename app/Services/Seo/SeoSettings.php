@@ -172,7 +172,7 @@ class SeoSettings
      */
     public function protectedPaths(): array
     {
-        $paths = ['/'.AdminArea::path(), '/admin', '/api/', '/account', '/family', '/invite/', '/login/'];
+        $paths = ['/'.AdminArea::path(), '/admin', '/api/', '/account', '/family', '/invite/', '/login/', '/app/'];
 
         foreach ($this->modules->active() as $module) {
             try {

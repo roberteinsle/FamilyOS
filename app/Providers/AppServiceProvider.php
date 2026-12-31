@@ -7,17 +7,20 @@ use App\Http\Responses\PasskeyConfirmationResponse;
 use App\Http\Responses\PasskeyLoginResponse;
 use App\Services\Ai\AiProvider;
 use App\Services\Ai\AnthropicProvider;
+use App\Services\Auth\AppTokenService;
 use App\Services\Push\PushSender;
 use App\Services\Push\WebPushSender;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse as FilamentLogoutResponseContract;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passkeys\Contracts\PasskeyConfirmationResponse as PasskeyConfirmationResponseContract;
 use Laravel\Passkeys\Contracts\PasskeyLoginResponse as PasskeyLoginResponseContract;
+use Laravel\Sanctum\Events\TokenAuthenticated;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -50,6 +53,13 @@ class AppServiceProvider extends ServiceProvider
         Route::pattern('image', self::UUID_PATTERN);
         Route::pattern('recipe', self::UUID_PATTERN);
         Route::pattern('import', self::UUID_PATTERN);
+
+        // Row IDs of app sign-ins: digits that fit into a bigint, anything else is a 404.
+        Route::pattern('appToken', '[0-9]{1,18}');
+
+        Event::listen(function (TokenAuthenticated $event): void {
+            app(AppTokenService::class)->extend($event->token);
+        });
 
         $this->configureRateLimits();
     }

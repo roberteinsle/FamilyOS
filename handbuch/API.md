@@ -1,11 +1,18 @@
 # API
 
-The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum). Native apps will use tokens later. All logic lives in the backend; the API returns the same data the web pages use.
+The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum). Native apps use tokens (see [Sign-in for native apps](#sign-in-for-native-apps)). All logic lives in the backend; the API returns the same data the web pages use.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/instance` | Public, no sign-in: `name`, `version`, `url`, `operator`, `contact_email`, `registration_open`, `locales`, active `modules` (`key`, `label`), `legal` (URLs of `imprint`, `privacy`, `terms` that exist), `notice`, `limits` (`members`, `open_tasks`, `recipes`; `null` = no limit), `push` (`web_push`, `vapid_public_key`) |
+| GET | `/api/instance` | Public, no sign-in: `name`, `version`, `api_version` (raised only when a change breaks released apps), `url`, `operator`, `contact_email`, `registration_open`, `locales`, active `modules` (`key`, `label`), `legal` (URLs of `imprint`, `privacy`, `terms` that exist), `notice`, `limits` (`members`, `open_tasks`, `recipes`; `null` = no limit), `push` (`web_push`, `vapid_public_key`) |
+| POST | `/api/auth/magic-link` | Public: ask for a sign-in link for an app (`email`, `code_challenge`). Always 202, whether the address exists or not |
+| POST | `/api/invitations/{token}` | Public: accept an invitation from an app (`code_challenge`); mails a sign-in link to the invited address. 202, or 410 when the invitation is no longer valid |
+| POST | `/api/auth/token` | Public: exchange the link for an API token (`token` from the link, `code_verifier`, `device_name`, `age_confirmed` for new accounts). 201 with `token`, 410 when the link cannot be used, 422 with `age_confirmed` when a new person has to confirm their age (the link stays usable) |
+| DELETE | `/api/auth/token` | Sign out this app (or the browser session) |
+| GET | `/api/auth/tokens` | Signed-in apps of the account: `id`, `name`, `current`, `created_at`, `last_used_at`, `expires_at`; never the token |
+| DELETE | `/api/auth/tokens/{id}` | Sign out one of the own apps |
 | GET | `/api/me` | Signed-in account, its member and family |
+| PATCH | `/api/me` | Change the language (`locale`: `en`, `de`, `fr`, `es`) |
 | GET | `/api/passkeys` | The signed-in account's passkeys (`id`, `name`, `created_at`, `last_used_at`; never the credential) |
 | GET | `/api/modules` | Active modules in navigation order: `key`, translated `label`, `web_path`, `api_prefix` |
 | GET | `/api/family` | Family (`id`, `name`, `deletion_requested_at`, `deletion_due_at`, `updated_at`) |
@@ -71,3 +78,12 @@ All writes are idempotent, so an offline client can replay its queue after a los
 ## API parity
 
 Native apps must be able to do everything the browser can. `tests/Feature/ApiParityTest.php` lists every web route of the app: it is either a pure page, or names its API counterpart. A new web route fails the test until it has one. Still missing (next step of the FamilyOS rename): magic-link sign-in with tokens for apps, accepting invitations and sign-out/revoke through the API.
+
+## Sign-in for native apps
+
+1. The app creates a random secret (`code_verifier`, 43–128 characters of `A–Z a–z 0–9 . _ ~ -`), keeps it, and sends its SHA-256 as 64 lower-case hex characters (`code_challenge`) with `POST /api/auth/magic-link`.
+2. The mail contains a link to `/app/login/{token}`. iOS opens it in the app (Universal Link, needs `IOS_APP_ID`). Otherwise the page shows a button that opens `familyos://login/{token}`, and one to sign in to the browser instead.
+3. The app sends the token from the link and its `code_verifier` to `POST /api/auth/token` and stores the returned token in the Keychain. Another app that catches the link cannot use it.
+4. Every request carries `Authorization: Bearer <token>`. A token expires after 90 days without use.
+
+Links have the same rules and limits as in the browser: 15 minutes, once, only the newest one works.

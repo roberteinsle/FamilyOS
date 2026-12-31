@@ -26,6 +26,7 @@ Running your own instance outside Coolify: see [Self-hosting](Self-hosting).
 | `MAIL_*` | SMTP for sign-in and invitation mails, e.g. Amazon SES over SMTP (see [Self-hosting](Self-hosting#mail)). Credentials only in the environment. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Web Push key pair. Generate once with `php artisan push:vapid-keys` and never change it (every browser would have to turn notifications on again). Without keys the app works without push. |
 | `VAPID_SUBJECT` | Contact for the push services, `mailto:` address or `https://` URL. Defaults to `APP_URL`. |
+| `IOS_APP_ID` | iPhone app that opens sign-in and invitation links by itself: `<Apple team ID>.<bundle ID>`. Empty: the links open a page with a button for the app. |
 
 The admin area (`/verwaltung`, or `ADMIN_PATH`) should additionally sit behind Cloudflare Access. Protect `/admin` too, since it only redirects.
 
