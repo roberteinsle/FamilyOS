@@ -3,6 +3,7 @@
 namespace App\Services\Family;
 
 use App\Models\Member;
+use App\Models\Recipe;
 use App\Models\Task;
 use Illuminate\Validation\ValidationException;
 
@@ -29,6 +30,16 @@ class FamilyLimits
         if ($limit > 0 && Task::query()->where('family_id', $familyId)->whereNull('completed_at')->count() >= $limit) {
             throw ValidationException::withMessages([
                 'title' => __('Your family has :max open tasks. Tick some off or delete them first.', ['max' => $limit]),
+            ]);
+        }
+    }
+
+    public function assertCanAddRecipe(string $familyId): void
+    {
+        $limit = (int) config('familyos.limits.recipes');
+        if ($limit > 0 && Recipe::query()->where('family_id', $familyId)->count() >= $limit) {
+            throw ValidationException::withMessages([
+                'title' => __('Your family already has :max recipes. Delete one first.', ['max' => $limit]),
             ]);
         }
     }

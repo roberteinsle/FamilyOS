@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Api\TaskImageController;
+use App\Http\Requests\RecipeRequest;
+use App\Models\Recipe;
+use App\Models\User;
+use App\Services\Recipes\RecipeFilter;
+use App\Services\Recipes\RecipeImageService;
+use App\Services\Recipes\RecipeService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+/** Recipe pages: list, one recipe and its form (plain forms, no JavaScript needed). */
+class RecipeController extends Controller
+{
+    public const PER_PAGE = 24;
+
+    public function __construct(private RecipeService $recipes) {}
+
+    public function index(Request $request): View|RedirectResponse
+    {
+        $user = $this->user($request);
+        $member = $user->member()->with('family')->first();
+
+        if ($member === null) {
+            return redirect()->route('family.create');
+        }
+
+        // Invalid filter values fall back to the full list instead of an error page.
+        $validator = Validator::make($request->only(['q', 'category', 'tag', 'sort']), RecipeFilter::rules());
+        $filter = RecipeFilter::fromArray($validator->fails() ? [] : $validator->validated());
+
+        return view('recipes.index', [
+            'family' => $member->family,
+            'filter' => $filter,
+            'recipes' => $this->recipes->list($user, $filter)->with('raters')->paginate(self::PER_PAGE)->withQueryString(),
+            'tags' => $this->recipes->tags($user),
+        ]);
+    }
+
+    public function create(Request $request): View|RedirectResponse
+    {
+        if (! $this->user($request)->member()->exists()) {
+            return redirect()->route('family.create');
+        }
+
+        return view('recipes.form', ['recipe' => new Recipe(['category' => 'main'])]);
+    }
+
+    public function store(RecipeRequest $request): RedirectResponse
+    {
+        $recipe = $this->recipes->create($this->user($request), $request->recipeData(), $request->photo());
+
+        return redirect()->route('recipes.show', $recipe);
+    }
+
+    public function show(Request $request, Recipe $recipe): View
+    {
+        $me = $this->recipes->sameFamily($this->user($request), $recipe);
+
+        return view('recipes.show', ['me' => $me, 'recipe' => $recipe, 'mayChange' => RecipeService::canChange($me, $recipe)]);
+    }
+
+    public function edit(Request $request, Recipe $recipe): View
+    {
+        $this->recipes->mayChange($this->user($request), $recipe);
+
+        return view('recipes.form', ['recipe' => $recipe]);
+    }
+
+    public function update(RecipeRequest $request, Recipe $recipe): RedirectResponse
+    {
+        $user = $this->user($request);
+        $this->recipes->update($user, $recipe, $request->recipeData(), $request->photo());
+
+        if ($request->boolean('remove_image') && $request->photo() === null) {
+            $this->recipes->removePhoto($user, $recipe);
+        }
+
+        return redirect()->route('recipes.show', $recipe);
+    }
+
+    public function destroy(Request $request, Recipe $recipe): RedirectResponse
+    {
+        $this->recipes->delete($this->user($request), $recipe);
+
+        return redirect()->route('recipes.index');
+    }
+
+    /** The star that is already chosen removes the rating again. */
+    public function rate(Request $request, Recipe $recipe): RedirectResponse
+    {
+        $data = $request->validate(['stars' => ['required', 'integer', 'between:0,5']]);
+        $this->recipes->rate($this->user($request), $recipe, (int) $data['stars'] ?: null);
+
+        return redirect()->route('recipes.show', $recipe);
+    }
+
+    public function image(Request $request, Recipe $recipe, string $size, RecipeImageService $images): BinaryFileResponse
+    {
+        $this->recipes->sameFamily($this->user($request), $recipe);
+
+        return TaskImageController::download($images->file($recipe, $size));
+    }
+
+    private function user(Request $request): User
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return $user;
+    }
+}

@@ -18,7 +18,7 @@ Running your own instance outside Coolify: see [Self-hosting](Self-hosting).
 | `INSTANCE_OPERATOR`, `INSTANCE_CONTACT_EMAIL` | Optional: who runs this instance. Shown to apps through `GET /api/instance`. |
 | `INSTANCE_IMPRINT_URL`, `INSTANCE_PRIVACY_URL`, `INSTANCE_TERMS_URL` | Optional `https://` links to legal pages hosted elsewhere. They win over pages written in the admin area. |
 | `INSTANCE_NOTICE` | Optional banner text on every page, e.g. planned maintenance. Empty: no banner. |
-| `FAMILY_MAX_MEMBERS`, `FAMILY_MAX_OPEN_TASKS` | Limits per family against abuse (default 12 members, 500 open tasks; `0` = no limit). Checked in the services; the app shows a translated message. |
+| `FAMILY_MAX_MEMBERS`, `FAMILY_MAX_OPEN_TASKS`, `FAMILY_MAX_RECIPES` | Limits per family against abuse (default 12 members, 500 open tasks, 1000 recipes; `0` = no limit). Checked in the services; the app shows a translated message. |
 | `MAIL_MAX_INVITATIONS_PER_DAY`, `MAIL_MAX_REGISTRATIONS_PER_DAY` | Mails per day to people without an account, for the whole instance (default 200 each, `0` = no limit). Sign-in links of existing accounts never count. The log shows a warning when a limit is reached. |
 | `TRUST_CLOUDFLARE` | `true` only when the server is reachable through Cloudflare alone (uses `CF-Connecting-IP`). |
 | `DB_*` | PostgreSQL resource in Coolify. |
@@ -31,6 +31,8 @@ The admin area (`/verwaltung`, or `ADMIN_PATH`) should additionally sit behind C
 ## Photos of tasks
 
 Photos that families attach to tasks are stored on the private disk `task-images` (`storage/app/private/task-images/{family}/{task}/{photo}.webp`), never under `public/`. The app only serves them to signed-in members of the same family (`Cache-Control: private`). Keep `storage/` on a persistent volume (the Coolify compose file mounts `app-storage`) and include it in backups.
+
+Recipe photos work the same way on the private disk `recipe-images` (`storage/app/private/recipe-images/{family}/{recipe}/`), each in two sizes (up to 1600 and 480 pixels).
 
 Limits live in `config/familyos.php` (`task_images`): 10 photos per task, 10 MB per upload, longest side 2048 px. PHP's upload limits in the image (`PHP_UPLOAD_MAX_FILE_SIZE=25M`, `PHP_POST_MAX_SIZE=30M`) are above that. Every photo is decoded and saved again as WebP, which drops EXIF/GPS data; the image needs the PHP extensions `gd` (with WebP) and `exif`.
 
