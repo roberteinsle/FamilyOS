@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property list<string> $steps
  * @property list<string> $tags
  * @property string|null $image_id
+ * @property bool $image_generated created by AI
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
@@ -52,6 +53,7 @@ class Recipe extends Model
         'portions' => 4,
         'steps' => '[]',
         'tags' => '[]',
+        'image_generated' => false,
     ];
 
     protected function casts(): array
@@ -61,6 +63,7 @@ class Recipe extends Model
             'prep_minutes' => 'integer',
             'steps' => 'array',
             'tags' => 'array',
+            'image_generated' => 'boolean',
         ];
     }
 

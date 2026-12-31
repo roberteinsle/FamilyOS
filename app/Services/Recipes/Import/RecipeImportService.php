@@ -59,6 +59,7 @@ class RecipeImportService
         private readonly RecipeExtraction $extraction,
         private readonly ImageSanitizer $sanitizer,
         private readonly RecipeService $recipes,
+        private readonly RecipePicture $pictures,
     ) {}
 
     public function aiAvailable(User $actor): bool
@@ -144,13 +145,15 @@ class RecipeImportService
 
         $image = $photo === null && ! $withoutImage ? $this->storedImage($actor, $importId) : null;
         $file = null;
+        $generated = false;
         try {
             if ($image !== null) {
+                $generated = $this->find($actor, $importId)->image_generated;
                 $file = (string) tempnam(sys_get_temp_dir(), 'import-');
                 File::put($file, $image);
                 $photo = new UploadedFile($file, 'import.webp', 'image/webp', test: true);
             }
-            $recipe = $this->recipes->create($actor, $data, $photo);
+            $recipe = $this->recipes->create($actor, $data, $photo, $generated);
         } finally {
             if ($file !== null) {
                 File::delete($file);
@@ -208,7 +211,7 @@ class RecipeImportService
             if ($draft === null && ($image !== null || trim((string) $text) !== '')) {
                 $draft = $this->extraction->read($import->family_id, $text, $image, $locale);
             }
-            $result = $draft === null ? ['status' => RecipeImport::FAILED, 'error' => 'no_recipe'] : ['status' => RecipeImport::READY, 'draft' => $draft, 'image' => $this->fetchImage($images)];
+            $result = $draft === null ? ['status' => RecipeImport::FAILED, 'error' => 'no_recipe'] : ['status' => RecipeImport::READY, 'draft' => $draft, ...$this->findImage($import->family_id, $draft, $images)];
         } catch (AiException $e) {
             $result = ['status' => RecipeImport::FAILED, 'error' => $e->reason];
         } catch (PageUnreachable) {
@@ -249,37 +252,52 @@ class RecipeImportService
     }
 
     /**
-     * A recipe without a picture is still a recipe: nothing here may fail the import.
+     * The picture of the video or page, else one the family's AI creates. A recipe
+     * without a picture is still a recipe: nothing here may fail the import.
      *
+     * @param  Draft  $draft
      * @param  list<string>  $urls
+     * @return array{image?: string, image_generated?: bool}
      */
-    private function fetchImage(array $urls): ?string
+    private function findImage(string $familyId, array $draft, array $urls): array
     {
         foreach (array_slice($urls, 0, self::MAX_IMAGE_TRIES) as $url) {
-            $file = null;
             try {
-                $data = $this->pages->image($url);
-                $file = (string) tempnam(sys_get_temp_dir(), 'import-');
-                File::put($file, $data);
-
-                return base64_encode($this->sanitizer->sanitize($file, RecipeImageService::SIZES['full'])['data']);
+                return ['image' => $this->encode($this->pages->image($url))];
             } catch (Throwable $e) {
                 Log::info('Recipe picture not usable.', ['host' => parse_url($url, PHP_URL_HOST), 'error' => $e->getMessage()]);
-            } finally {
-                if ($file !== null) {
-                    File::delete($file);
-                }
             }
         }
 
-        return null;
+        try {
+            return $this->pictures->available($familyId)
+                ? ['image' => $this->encode($this->pictures->draw($familyId, $draft)), 'image_generated' => true]
+                : [];
+        } catch (Throwable $e) {
+            Log::info('Recipe picture not created.', ['error' => $e instanceof AiException ? $e->reason : $e::class]);
+
+            return [];
+        }
+    }
+
+    /** Untrusted bytes as base64 of a clean WebP. */
+    private function encode(string $data): string
+    {
+        $file = (string) tempnam(sys_get_temp_dir(), 'import-');
+        try {
+            File::put($file, $data);
+
+            return base64_encode($this->sanitizer->sanitize($file, RecipeImageService::SIZES['full'])['data']);
+        } finally {
+            File::delete($file);
+        }
     }
 
     /** @return Builder<RecipeImport> the member's imports without the picture itself */
     private function own(Member $me): Builder
     {
         return RecipeImport::query()->where('member_id', $me->id)
-            ->select(['id', 'family_id', 'member_id', 'kind', 'status', 'source_url', 'draft', 'error', 'created_at', 'updated_at'])
+            ->select(['id', 'family_id', 'member_id', 'kind', 'status', 'source_url', 'draft', 'error', 'image_generated', 'created_at', 'updated_at'])
             ->selectRaw('image is not null as has_image');
     }
 

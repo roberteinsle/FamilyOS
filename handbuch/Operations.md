@@ -19,7 +19,7 @@ Running your own instance outside Coolify: see [Self-hosting](Self-hosting).
 | `INSTANCE_IMPRINT_URL`, `INSTANCE_PRIVACY_URL`, `INSTANCE_TERMS_URL` | Optional `https://` links to legal pages hosted elsewhere. They win over pages written in the admin area. |
 | `INSTANCE_NOTICE` | Optional banner text on every page, e.g. planned maintenance. Empty: no banner. |
 | `FAMILY_MAX_MEMBERS`, `FAMILY_MAX_OPEN_TASKS`, `FAMILY_MAX_RECIPES` | Limits per family against abuse (default 12 members, 500 open tasks, 1000 recipes; `0` = no limit). Checked in the services; the app shows a translated message. |
-| `AI_PROVIDERS`, `AI_MODEL`, `AI_MODEL_OPENAI`, `AI_MODEL_GOOGLE`, `AI_MODEL_OPENROUTER`, `FAMILY_MAX_AI_REQUESTS_PER_DAY` | AI providers families can choose from, the model of each for reading recipes, and requests per family and day (default 30). The key comes from each family, see [AI key](AI). |
+| `AI_PROVIDERS`, `AI_MODEL`, `AI_MODEL_OPENAI`, `AI_MODEL_GOOGLE`, `AI_MODEL_OPENROUTER`, `AI_IMAGE_MODEL_*`, `FAMILY_MAX_AI_REQUESTS_PER_DAY` | AI providers families can choose from, the model of each for reading recipes and for creating pictures, and requests per family and day (default 30). The key comes from each family, see [AI key](AI). |
 | `MAIL_MAX_INVITATIONS_PER_DAY`, `MAIL_MAX_REGISTRATIONS_PER_DAY` | Mails per day to people without an account, for the whole instance (default 200 each, `0` = no limit). Sign-in links of existing accounts never count. The log shows a warning when a limit is reached. |
 | `TRUST_CLOUDFLARE` | `true` only when the server is reachable through Cloudflare alone (uses `CF-Connecting-IP`). |
 | `DB_*` | PostgreSQL resource in Coolify. |

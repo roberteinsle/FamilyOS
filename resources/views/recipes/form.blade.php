@@ -33,6 +33,9 @@
                     default => null,
                 };
             @endphp
+            @if ($photoUrl && ($recipe->image_generated || ($import ?? null)?->image_generated))
+                <p class="mb-2 text-sm text-muted">{{ __('Picture created by AI. The real dish may look different.') }}</p>
+            @endif
             @if ($photoUrl)
                 <img src="{{ $photoUrl }}" alt="{{ __('Photo of :title', ['title' => $recipe->title]) }}" class="mb-3 h-32 rounded-xl border border-line object-cover">
                 <label class="mb-2 flex min-h-11 items-center gap-2">

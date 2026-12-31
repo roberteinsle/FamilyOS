@@ -122,6 +122,12 @@ return [
             'google' => env('AI_MODEL_GOOGLE', 'gemini-4-hydrogen'),
             'openrouter' => env('AI_MODEL_OPENROUTER', 'anthropic/claude-opus-5.6'),
         ],
+        // For a recipe without a picture. Empty: that provider creates none; Anthropic has no such model.
+        'image_models' => [
+            'openai' => env('AI_IMAGE_MODEL_OPENAI', 'gpt-image-2.6-flare'),
+            'google' => env('AI_IMAGE_MODEL_GOOGLE', 'gemini-nano-banana-2.1'),
+            'openrouter' => env('AI_IMAGE_MODEL_OPENROUTER', 'openai/gpt-image-2.6-flare'),
+        ],
         // Per family, against surprises on the family's bill.
         'daily_requests' => (int) env('FAMILY_MAX_AI_REQUESTS_PER_DAY', 30),
     ],

@@ -233,6 +233,7 @@
                     <input id="ai-key" name="api_key" type="password" required maxlength="500" class="input scroll-mt-40" autocomplete="off" @error('api_key') aria-invalid="true" aria-describedby="ai-key-error" @enderror>
                     @error('api_key')<p id="ai-key-error" class="error" role="alert">{{ $message }}</p>@enderror
                     <p class="mt-1 text-sm text-muted">{{ __('Create the key on the website of the provider and set a monthly spending limit there. A subscription such as ChatGPT Plus or Claude Pro does not include a key.') }}</p>
+                    <p class="mt-1 text-sm text-muted">{{ __('If an imported recipe has no picture, OpenAI, Google and OpenRouter create one for a few cents more. Claude cannot create pictures.') }}</p>
                     <ul class="mt-1 text-sm text-muted">
                         @foreach ($aiProviders->all() as $provider)
                             <li>{{ $provider->name() }}: {{ $provider->console() }}@if ($provider->key() === 'google'). {{ __('Google allows this only with a paid account, and its terms exclude apps that under-18s use. Choosing it is your own responsibility.') }}@endif</li>

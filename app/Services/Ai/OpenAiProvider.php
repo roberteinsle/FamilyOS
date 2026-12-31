@@ -5,8 +5,8 @@ namespace App\Services\Ai;
 use Illuminate\Http\Client\PendingRequest;
 use SensitiveParameter;
 
-/** OpenAI through its Chat Completions API. */
-class OpenAiProvider extends HttpAiProvider
+/** OpenAI through its Chat Completions and Images APIs. */
+class OpenAiProvider extends HttpAiProvider implements ImageAiProvider
 {
     protected const URL = 'https://api.openai.com/v1';
 
@@ -48,6 +48,31 @@ class OpenAiProvider extends HttpAiProvider
         ]))->json('choices.0');
 
         return $this->answer($choice['finish_reason'] ?? null, 'stop', $choice['message']['content'] ?? null);
+    }
+
+    public function canDraw(): bool
+    {
+        return $this->imageModel() !== '';
+    }
+
+    public function draw(#[SensitiveParameter] string $apiKey, string $prompt): string
+    {
+        return $this->picture($this->send(fn (PendingRequest $http) => $http->withToken($apiKey)->post(static::URL.'/images/generations', [
+            'model' => $this->imageModel(),
+            'prompt' => $prompt,
+            ...$this->imageOptions(),
+        ]))->json('data.0.b64_json'));
+    }
+
+    /** @return array<string, mixed> */
+    protected function imageOptions(): array
+    {
+        return ['size' => '1024x1024', 'quality' => 'medium', 'output_format' => 'jpeg'];
+    }
+
+    private function imageModel(): string
+    {
+        return (string) config('familyos.ai.image_models.'.$this->key());
     }
 
     /** @return array<string, mixed> */
