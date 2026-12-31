@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 import { ActivityIndicator } from 'react-native';
@@ -8,6 +7,7 @@ import { ApiError, type Credentials, fetchRecipe, imageSource } from '@/lib/api'
 import { useCredentials, useLoad } from '@/lib/session';
 import { LoadError, Message, Page, styles as kit } from '@/ui/kit';
 import { RecipeBody } from '@/ui/recipe-body';
+import { RecipePhoto } from '@/ui/recipe-photo';
 
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -39,7 +39,7 @@ export default function RecipeScreen() {
   return (
     <Page>
       <Stack.Screen options={{ title: recipe.title }} />
-      {photo !== null && <Image source={photo} style={kit.photo} contentFit="cover" transition={150} accessibilityElementsHidden />}
+      <RecipePhoto source={photo} generated={recipe.image_generated} />
       <RecipeBody recipe={recipe} stars={recipe.stars} />
     </Page>
   );

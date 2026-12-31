@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useCallback, useState } from 'react';
@@ -9,6 +8,7 @@ import { ApiError, type Credentials, discardImport, fetchImport, imageSource, ty
 import { useCredentials, useLoad, useLoadOnReturn, useRepeatWhile } from '@/lib/session';
 import { Button, ErrorText, errorText, LoadError, Message, Page, styles as kit, Txt } from '@/ui/kit';
 import { RecipeBody } from '@/ui/recipe-body';
+import { RecipePhoto } from '@/ui/recipe-photo';
 
 /** A recipe read from a shared link: nothing is saved before a person has looked at it. */
 export default function ImportScreen() {
@@ -70,7 +70,7 @@ export default function ImportScreen() {
     return (
       <Page>
         <Txt tone="secondary">{t('import.check')}</Txt>
-        {photo !== null && <Image source={photo} style={kit.photo} contentFit="cover" transition={150} accessibilityElementsHidden />}
+        <RecipePhoto source={photo} generated={data.image_generated} />
         <RecipeBody recipe={draft} />
         {problem !== null && <ErrorText>{problem}</ErrorText>}
         <Button title={saving ? t('import.saving') : t('import.save')} busy={saving} onPress={() => void save(draft)} />

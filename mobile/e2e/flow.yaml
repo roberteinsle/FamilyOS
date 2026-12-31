@@ -7,6 +7,7 @@ appId: ${APP_ID}
 - takeScreenshot: 1-anmelden
 - tapOn: 'E-Mail-Adresse'
 - inputText: 'erika@example.com'
+- takeScreenshot: 1b-eingegeben
 - pressKey: Enter
 - extendedWaitUntil: { visible: 'Schau in deine E-Mails', timeout: 20000 }
 - takeScreenshot: 2-link-gesendet

@@ -52,6 +52,7 @@
   "recipe.minutes": "{count} min",
   "recipe.stars": "{stars} de 5 estrellas",
   "recipe.original": "Abrir el original",
+  "recipe.aiPhoto": "Imagen creada por IA",
   "recipe.goneTitle": "Esta receta ya no existe",
   "recipe.goneText": "Puede que alguien de tu familia la haya eliminado.",
   "account.email": "Correo",

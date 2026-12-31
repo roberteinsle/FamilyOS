@@ -30,6 +30,8 @@ export type Recipe = {
   stars: number | null;
   image_url: string | null;
   thumb_url: string | null;
+  /** The photo was made by an AI, which people are told. */
+  image_generated?: boolean;
 };
 
 /** What was read from a shared link; the fields are the ones POST /recipes takes. */
@@ -43,6 +45,7 @@ export type RecipeImport = {
   error_message: string | null;
   /** Preview of the video or page; becomes the photo of the recipe. Missing on older servers. */
   image_url?: string | null;
+  image_generated?: boolean;
   draft: RecipeDraft | null;
 };
 

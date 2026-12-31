@@ -72,6 +72,8 @@ jobs:
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl spawn "$DEVICE" defaults write 'Apple Global Domain' AppleLanguages -array de-DE
           xcrun simctl spawn "$DEVICE" defaults write 'Apple Global Domain' AppleLocale -string de_DE
+          # The introduction to the keyboard would cover the first field.
+          xcrun simctl spawn "$DEVICE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
           xcrun simctl shutdown "$DEVICE" && xcrun simctl boot "$DEVICE" && xcrun simctl bootstatus "$DEVICE" -b
           EOF
           DEVICE="$DEVICE" nohup bash "$RUNNER_TEMP/boot.sh" > "$RUNNER_TEMP/boot.log" 2>&1 &
@@ -122,7 +124,7 @@ jobs:
         if: failure() && env.DEVICE != ''
         run: |
           cat server.log || true
-          maestro --device "$DEVICE" hierarchy 2> /dev/null | grep -oE '"(text|accessibilityText|value)" : "[^"]+"' | sort -u | head -60 || true
+          maestro --device "$DEVICE" hierarchy 2> /dev/null | grep -E '"(text|accessibilityText|value|hintText|bounds|focused)" : "[^"]+"' | tr -d '\n' | sed 's/"accessibilityText"/\n&/g' | cut -c1-300 | head -60 || true
           xcrun simctl spawn "$DEVICE" log show --last 6m --style compact --predicate '(process == "FamilyOS" OR process == "ShareExtension" OR process == "securityd") AND (messageType == error OR messageType == fault OR subsystem == "com.facebook.react.log")' | tail -60 | cut -c1-400 || true
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
