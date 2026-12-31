@@ -37,6 +37,7 @@ class RecipeResource extends JsonResource
             // Need the same authentication as the rest of the API; null without a photo.
             'image_url' => $this->imageUrl('full'),
             'thumb_url' => $this->imageUrl('thumb'),
+            'image_generated' => $this->image_generated,
             'created_by_id' => $this->created_by_id,
             'created_at' => $this->created_at->toIso8601String(),
             'updated_at' => $this->updated_at->toIso8601String(),

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ReturnsToSection;
 use App\Http\Requests\FamilyAiRequest;
 use App\Models\User;
 use App\Services\Ai\FamilyAiService;
@@ -11,37 +12,32 @@ use Illuminate\Http\Request;
 /** Web forms for the family's AI key on the family page (parents only). */
 class FamilyAiController extends Controller
 {
+    use ReturnsToSection;
+
     public function __construct(private FamilyAiService $ai) {}
 
     public function update(FamilyAiRequest $request): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
-        $this->ai->save($user, $request->string('api_key')->toString());
+        $save = fn () => $this->ai->save($user, $request->string('provider', 'anthropic')->toString(), $request->string('api_key')->toString());
 
-        return $this->back('ai-saved');
+        return $this->inSection($save, 'ai-saved', 'family-ai-status', errorSection: 'ai-key');
     }
 
     public function destroy(Request $request): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
-        $this->ai->delete($user);
 
-        return $this->back('ai-deleted');
+        return $this->inSection(fn () => $this->ai->delete($user), 'ai-deleted', 'family-ai-status');
     }
 
     public function test(Request $request): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
-        $this->ai->test($user);
 
-        return $this->back('ai-tested');
-    }
-
-    private function back(string $status): RedirectResponse
-    {
-        return redirect()->to(route('family.show').'#family-ai')->with('status', $status);
+        return $this->inSection(fn () => $this->ai->test($user), 'ai-tested', 'family-ai-status', errorBag: 'aiTest');
     }
 }

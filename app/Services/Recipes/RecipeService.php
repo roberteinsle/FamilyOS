@@ -64,6 +64,16 @@ class RecipeService
     }
 
     /**
+     * Categories with at least one recipe, in their fixed order.
+     *
+     * @return list<string>
+     */
+    public function categories(User $user): array
+    {
+        return array_values(array_intersect(Recipe::CATEGORIES, $this->visibleTo($user)->distinct()->pluck('category')->all()));
+    }
+
+    /**
      * Every current recipe of a family for the family export. Rights are
      * checked by the caller (FamilyDataService: parents only).
      *
@@ -77,7 +87,7 @@ class RecipeService
     /**
      * @param  RecipeInput  $data
      */
-    public function create(User $actor, array $data, ?UploadedFile $photo = null): Recipe
+    public function create(User $actor, array $data, ?UploadedFile $photo = null, bool $generatedPhoto = false): Recipe
     {
         $me = $this->families->memberOf($actor);
 
@@ -101,7 +111,7 @@ class RecipeService
             'created_by_id' => $me->id,
         ]);
 
-        return $this->save($recipe, $data, $photo);
+        return $this->save($recipe, $data, $photo, $generatedPhoto);
     }
 
     /**
@@ -190,7 +200,7 @@ class RecipeService
     /**
      * @param  RecipeInput  $data
      */
-    private function save(Recipe $recipe, array $data, ?UploadedFile $photo): Recipe
+    private function save(Recipe $recipe, array $data, ?UploadedFile $photo, bool $generatedPhoto = false): Recipe
     {
         $recipe->fill(array_intersect_key($data, array_flip(['title', 'description', 'source_url', 'category', 'portions', 'prep_minutes', 'steps'])));
 
@@ -199,7 +209,7 @@ class RecipeService
         }
 
         // Everything or nothing: an unreadable photo leaves no half-saved recipe behind.
-        DB::transaction(function () use ($recipe, $data, $photo) {
+        DB::transaction(function () use ($recipe, $data, $photo, $generatedPhoto) {
             $recipe->updated_at = now(); // Also when only the ingredients change.
             $recipe->save();
 
@@ -210,7 +220,7 @@ class RecipeService
             }
 
             if ($photo !== null) {
-                $this->images->replace($recipe, $photo);
+                $this->images->replace($recipe, $photo, $generatedPhoto);
             }
         });
 

@@ -40,6 +40,7 @@ class RecipeController extends Controller
         return view('recipes.index', [
             'family' => $member->family,
             'filter' => $filter,
+            'categories' => $this->recipes->categories($user),
             'recipes' => $this->recipes->list($user, $filter)->with('raters')->paginate(self::PER_PAGE)->withQueryString(),
             'tags' => $this->recipes->tags($user),
         ]);
@@ -63,11 +64,7 @@ class RecipeController extends Controller
 
     public function store(RecipeRequest $request): RedirectResponse
     {
-        $recipe = $this->recipes->create($this->user($request), $request->recipeData(), $request->photo());
-
-        if (Str::isUuid($request->input('import'))) {
-            $this->imports->delete($this->user($request), (string) $request->input('import'));
-        }
+        $recipe = $this->imports->saveRecipe($this->user($request), $request->recipeData(), $request->photo(), $request->importId(), $request->boolean('remove_image'));
 
         return redirect()->route('recipes.show', $recipe);
     }

@@ -54,6 +54,7 @@ For your account we store your email address, your language, the time of your la
 
 - **Sign-in link by email:** the link is valid for 15 minutes and only once. We only store an irreversible hash of it.
 - **Passkey:** we only store the public key and the name of the passkey. Your fingerprint, face or PIN never leave your device.
+- **App on your phone:** we store the name of the device, when the app was last used and a checksum of the sign-in key. The sign-in ends after {{ $appDays }} days without use or as soon as you sign out. The key itself is only on your device.
 
 The legal basis is providing the app (Art. 6(1)(b) GDPR).
 
@@ -63,7 +64,7 @@ We store your family's name, the names and roles of its members (parent or child
 
 ## Importing recipes and AI
 
-When you import a recipe from a link, our server opens that page; its operator sees our server's address, not yours. AI is only used if a parent stores the family's own key for the provider Anthropic PBC (USA). The text, photo or page content to be read is then sent to Anthropic under the family's own contract with that provider; names, accounts and other family data are not sent. We store the key encrypted and do not keep photos sent for reading. Imported recipes nobody saves are deleted after {{ $importDays }} days. Without a key, no data goes to an AI provider (Art. 6(1)(b) GDPR). Please do not import photos or texts that contain personal data of others.
+When you import a recipe from a link, our server opens that page; its operator sees our server's address, not yours. AI is only used if a parent stores the family's own key for an AI provider of their choice (USA; available: {{ $aiProviders }}). The text, photo or page content to be read is then sent to that provider under the family's own contract; names, accounts and other family data are not sent.@if ($openRouter) OpenRouter passes it on to the operator of the AI model used.@endif If a recipe has no picture, the provider can create one from its title and ingredients; it is labelled as created by AI. We store the key encrypted and do not keep photos sent for reading. Imported recipes nobody saves are deleted after {{ $importDays }} days. Without a key, no data goes to an AI provider (Art. 6(1)(b) GDPR). Please do not import photos or texts that contain personal data of others.
 
 ## Children
 

@@ -113,10 +113,30 @@ return [
     | there is deliberately no key for the whole instance.
     */
     'ai' => [
-        'model' => env('AI_MODEL', 'claude-opus-5-6'),
+        // Providers a family can choose from, in this order. 'google' is built in
+        // but off: Google's terms exclude apps that people under 18 may use.
+        'providers' => env('AI_PROVIDERS', 'anthropic,openai,openrouter'),
+        'models' => [
+            'anthropic' => env('AI_MODEL', 'claude-opus-5-6'),
+            'openai' => env('AI_MODEL_OPENAI', 'gpt-6.2-sol'),
+            'google' => env('AI_MODEL_GOOGLE', 'gemini-4-hydrogen'),
+            'openrouter' => env('AI_MODEL_OPENROUTER', 'anthropic/claude-opus-5.6'),
+        ],
+        // For a recipe without a picture. Empty: that provider creates none; Anthropic has no such model.
+        'image_models' => [
+            'openai' => env('AI_IMAGE_MODEL_OPENAI', 'gpt-image-2.6-flare'),
+            'google' => env('AI_IMAGE_MODEL_GOOGLE', 'gemini-nano-banana-2.1'),
+            'openrouter' => env('AI_IMAGE_MODEL_OPENROUTER', 'openai/gpt-image-2.6-flare'),
+        ],
         // Per family, against surprises on the family's bill.
         'daily_requests' => (int) env('FAMILY_MAX_AI_REQUESTS_PER_DAY', 30),
     ],
+
+    /*
+    | Program that reads description and subtitles of public video posts.
+    | It is part of the image; without it only the text of a post can be pasted.
+    */
+    'video' => ['yt_dlp' => env('YT_DLP_PATH', 'yt-dlp')],
 
     /*
     | Version shown to clients (GET /api/instance). The image sets GIT_SHA.

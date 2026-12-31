@@ -54,6 +54,7 @@ Für dein Konto speichern wir deine E-Mail-Adresse, deine Sprache, den Zeitpunkt
 
 - **Anmeldelink per E-Mail:** Der Link gilt 15 Minuten und nur einmal. Wir speichern nur einen nicht umkehrbaren Hash davon.
 - **Passkey:** Wir speichern nur den öffentlichen Schlüssel und den Namen des Passkeys. Fingerabdruck, Gesichtserkennung oder PIN verlassen dein Gerät nie.
+- **App auf dem Handy:** Wir speichern den Namen des Geräts, wann die App zuletzt benutzt wurde und eine Prüfsumme des Anmeldeschlüssels. Die Anmeldung endet nach {{ $appDays }} Tagen ohne Nutzung oder sobald du dich abmeldest. Der Schlüssel selbst liegt nur auf deinem Gerät.
 
 Rechtsgrundlage ist die Bereitstellung der App (Art. 6 Abs. 1 lit. b DSGVO).
 
@@ -63,7 +64,7 @@ Wir speichern den Namen eurer Familie, Namen und Rollen der Mitglieder (Eltern o
 
 ## Rezepte einlesen und KI
 
-Wenn du ein Rezept aus einem Link einliest, ruft unser Server diese Seite auf; deren Betreiber sieht die Adresse unseres Servers, nicht deine. KI wird nur genutzt, wenn ein Elternteil den eigenen Schlüssel der Familie für den Anbieter Anthropic PBC (USA) hinterlegt. Der Text, das Foto oder der Seiteninhalt, der gelesen werden soll, geht dann im Rahmen des eigenen Vertrags der Familie an Anthropic; Namen, Konten und andere Familiendaten werden nicht gesendet. Den Schlüssel speichern wir verschlüsselt, zum Einlesen gesendete Fotos bewahren wir nicht auf. Eingelesene Rezepte, die niemand speichert, werden nach {{ $importDays }} Tagen gelöscht. Ohne Schlüssel gehen keine Daten an einen KI-Anbieter (Art. 6 Abs. 1 lit. b DSGVO). Bitte lies keine Fotos oder Texte ein, die personenbezogene Daten anderer enthalten.
+Wenn du ein Rezept aus einem Link einliest, ruft unser Server diese Seite auf; deren Betreiber sieht die Adresse unseres Servers, nicht deine. KI wird nur genutzt, wenn ein Elternteil den eigenen Schlüssel der Familie für einen KI-Anbieter hinterlegt, den er auswählt (USA; zur Wahl: {{ $aiProviders }}). Der Text, das Foto oder der Seiteninhalt, der gelesen werden soll, geht dann im Rahmen des eigenen Vertrags der Familie an diesen Anbieter; Namen, Konten und andere Familiendaten werden nicht gesendet.@if ($openRouter) Bei OpenRouter geht er weiter an den Betreiber des genutzten KI-Modells.@endif Hat ein Rezept kein Bild, kann der Anbieter aus Titel und Zutaten eines erzeugen; es ist als KI-Bild gekennzeichnet. Den Schlüssel speichern wir verschlüsselt, zum Einlesen gesendete Fotos bewahren wir nicht auf. Eingelesene Rezepte, die niemand speichert, werden nach {{ $importDays }} Tagen gelöscht. Ohne Schlüssel gehen keine Daten an einen KI-Anbieter (Art. 6 Abs. 1 lit. b DSGVO). Bitte lies keine Fotos oder Texte ein, die personenbezogene Daten anderer enthalten.
 
 ## Kinder
 

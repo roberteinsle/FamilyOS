@@ -19,7 +19,7 @@ Running your own instance outside Coolify: see [Self-hosting](Self-hosting).
 | `INSTANCE_IMPRINT_URL`, `INSTANCE_PRIVACY_URL`, `INSTANCE_TERMS_URL` | Optional `https://` links to legal pages hosted elsewhere. They win over pages written in the admin area. |
 | `INSTANCE_NOTICE` | Optional banner text on every page, e.g. planned maintenance. Empty: no banner. |
 | `FAMILY_MAX_MEMBERS`, `FAMILY_MAX_OPEN_TASKS`, `FAMILY_MAX_RECIPES` | Limits per family against abuse (default 12 members, 500 open tasks, 1000 recipes; `0` = no limit). Checked in the services; the app shows a translated message. |
-| `AI_MODEL`, `FAMILY_MAX_AI_REQUESTS_PER_DAY` | Model for reading recipes (default `claude-opus-5-6`) and requests per family and day (default 30). The key comes from each family, see [AI key](AI). |
+| `AI_PROVIDERS`, `AI_MODEL`, `AI_MODEL_OPENAI`, `AI_MODEL_GOOGLE`, `AI_MODEL_OPENROUTER`, `AI_IMAGE_MODEL_*`, `FAMILY_MAX_AI_REQUESTS_PER_DAY` | AI providers families can choose from, the model of each for reading recipes and for creating pictures, and requests per family and day (default 30). The key comes from each family, see [AI key](AI). |
 | `MAIL_MAX_INVITATIONS_PER_DAY`, `MAIL_MAX_REGISTRATIONS_PER_DAY` | Mails per day to people without an account, for the whole instance (default 200 each, `0` = no limit). Sign-in links of existing accounts never count. The log shows a warning when a limit is reached. |
 | `TRUST_CLOUDFLARE` | `true` only when the server is reachable through Cloudflare alone (uses `CF-Connecting-IP`). |
 | `DB_*` | PostgreSQL resource in Coolify. |
@@ -52,7 +52,7 @@ The form has three parts:
 
 **Save** stores the details. **Regenerate imprint**, **Regenerate privacy policy** and **Regenerate terms of use** save as well and then replace that page in every language. Regenerate after you change details. Empty optional fields leave their section out.
 
-The privacy template describes what FamilyOS actually processes: server logs, session and CSRF cookies, the offline cache, magic links (hash only, 15 minutes), passkeys (public key only), family data, task photos and profile pictures (re-encoded without metadata), web push (only mentioned when VAPID keys are set), system mail, optional family SMTP, recipe import with the family's AI key, retention, export and deletion, and the data subject rights. If you add other services, describe them in the own text at the end.
+The privacy template describes what FamilyOS actually processes: server logs, session and CSRF cookies, the offline cache, magic links (hash only, 15 minutes), passkeys (public key only), signed-in apps (device name, last use, checksum of the key), family data, task photos and profile pictures (re-encoded without metadata), web push (only mentioned when VAPID keys are set), system mail, optional family SMTP, recipe import with the family's AI key, retention, export and deletion, and the data subject rights. If you add other services, describe them in the own text at the end.
 
 - Pages are Markdown; HTML is escaped, and the details you enter are shown as plain text.
 - Visitors get their language, else English, else any language that exists.
@@ -60,6 +60,10 @@ The privacy template describes what FamilyOS actually processes: server logs, se
 - Pages hosted elsewhere: set `INSTANCE_IMPRINT_URL` etc. instead; `/<language>/legal/<type>` and `/legal/<type>` then redirect there.
 
 Generate the legal pages before you set `REGISTRATION_OPEN=true`.
+
+## Reading video posts
+
+The image contains yt-dlp for the recipe import. Platforms change often: if imports from TikTok, Instagram or Facebook stop working, update to the newest image. The log shows "Video post not readable." with the reason. Outside the image, install yt-dlp yourself and set `YT_DLP_PATH` if it is not in the path.
 
 ## Automatic deletion
 

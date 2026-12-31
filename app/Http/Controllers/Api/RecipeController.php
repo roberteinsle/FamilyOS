@@ -8,6 +8,7 @@ use App\Http\Requests\TaskImageRequest;
 use App\Http\Resources\RecipeResource;
 use App\Models\Recipe;
 use App\Models\User;
+use App\Services\Recipes\Import\RecipeImportService;
 use App\Services\Recipes\RecipeFilter;
 use App\Services\Recipes\RecipeImageService;
 use App\Services\Recipes\RecipeService;
@@ -48,9 +49,9 @@ class RecipeController extends Controller
         return new RecipeResource($recipe);
     }
 
-    public function store(RecipeRequest $request): JsonResponse
+    public function store(RecipeRequest $request, RecipeImportService $imports): JsonResponse
     {
-        $recipe = $this->recipes->create($this->user($request), $request->recipeData(), $request->photo());
+        $recipe = $imports->saveRecipe($this->user($request), $request->recipeData(), $request->photo(), $request->importId(), $request->boolean('remove_image'));
 
         return (new RecipeResource($recipe))->response()->setStatusCode($recipe->wasRecentlyCreated ? 201 : 200);
     }

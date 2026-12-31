@@ -1,19 +1,17 @@
 <x-layouts.app :title="__('Family')">
     <h1 class="text-2xl font-semibold">{{ $family->name }}</h1>
 
-    @if (session('status'))
+    @php($sectionStatus = [
+        'mail-saved' => __('Mail account saved.'), 'mail-deleted' => __('Mail account removed.'), 'mail-test-sent' => __('Test email sent. Check your inbox.'),
+        'ai-saved' => __('AI key checked and saved.'), 'ai-deleted' => __('AI key removed.'), 'ai-tested' => __('The AI key works.'),
+    ][session('status')] ?? null)
+    @if (session('status') && $sectionStatus === null)
         <p class="notice" role="status">
             @switch(session('status'))
                 @case('family-created') {{ __('Your family is ready. Add the others now.') }} @break
                 @case('member-added') {{ __('Member added.') }} @break
                 @case('member-removed') {{ __('Member removed.') }} @break
                 @case('invitation-sent') {{ __('Invitation sent.') }} @break
-                @case('mail-saved') {{ __('Mail account saved.') }} @break
-                @case('mail-deleted') {{ __('Mail account removed.') }} @break
-                @case('mail-test-sent') {{ __('Test email sent. Check your inbox.') }} @break
-                @case('ai-saved') {{ __('AI key checked and saved.') }} @break
-                @case('ai-deleted') {{ __('AI key removed.') }} @break
-                @case('ai-tested') {{ __('The AI key works.') }} @break
             @endswitch
         </p>
     @endif
@@ -123,10 +121,9 @@
     @endif
 
     @if ($me->isParent())
-        <section class="card" id="family-mail">
+        <section class="card scroll-mt-4" id="family-mail">
             <h2 class="text-lg font-semibold">{{ __('Email notifications') }}</h2>
             <p class="mt-1 text-sm text-muted">{{ __('Optional: with your own mail account, family members can also get notifications by email. Sign-in links never go through it.') }}</p>
-            @error('mail')<p class="error" role="alert">{{ $message }}</p>@enderror
             @if ($mailSettings?->last_failure_at)
                 <p class="error" role="alert">{{ __('Sending failed on :date. Check the settings and send a test email.', ['date' => $mailSettings->last_failure_at->timezone('Europe/Berlin')->locale(app()->getLocale())->isoFormat('lll')]) }}</p>
             @elseif ($mailSettings?->last_verified_at)
@@ -185,6 +182,11 @@
                 </label>
                 <button type="submit" class="btn-primary">{{ __('Save mail account') }}</button>
             </form>
+            {{-- Next to the buttons; the page returns to this place. --}}
+            <div id="family-mail-status" class="scroll-mt-60">
+                @if ($sectionStatus && str_starts_with(session('status'), 'mail-'))<p class="notice mt-4" role="status">{{ $sectionStatus }}</p>@endif
+                @error('mail')<p class="error mt-4" role="alert">{{ $message }}</p>@enderror
+            </div>
             @if ($mailSettings)
                 <div class="mt-4 flex flex-wrap gap-3">
                     <form method="POST" action="{{ route('family.mail.test') }}" data-busy="{{ __('Sending…') }}">
@@ -206,9 +208,9 @@
         <section class="card" id="family-ai">
             <h2 class="text-lg font-semibold">{{ __('AI key') }}</h2>
             <p class="mt-1 text-sm text-muted">{{ __('Optional: with an AI key of your own, the app reads recipes from photos, texts and any web page. The provider bills your family directly, usually a few cents per recipe.') }}</p>
-            <p class="mt-2 text-sm text-muted">{{ __('What you import is sent to the provider Anthropic (USA). Nothing else about your family is sent. Without a key nothing is sent.') }}</p>
+            <p class="mt-2 text-sm text-muted">{{ __('What you import is sent to the provider you choose (USA). Nothing else about your family is sent. Without a key nothing is sent.') }}</p>
             @if ($aiSettings)
-                <p class="mt-3">{{ __('Saved key: ends in :last4', ['last4' => $aiSettings->last4]) }}</p>
+                <p class="mt-3">{{ __('Saved key: :provider, ends in :last4', ['provider' => $aiProviders->name($aiSettings->provider), 'last4' => $aiSettings->last4]) }}</p>
                 @if ($aiSettings->last_verified_at)
                     <p class="text-sm text-muted">{{ __('Tested successfully on :date.', ['date' => $aiSettings->last_verified_at->timezone('Europe/Berlin')->locale(app()->getLocale())->isoFormat('lll')]) }}</p>
                 @endif
@@ -217,14 +219,34 @@
                 @csrf
                 @method('PUT')
                 <div>
-                    <label for="ai-key" class="field-label">{{ $aiSettings ? __('New API key from Anthropic') : __('API key from Anthropic') }}</label>
+                    <label for="ai-provider" class="field-label">{{ __('Provider') }}</label>
+                    <select id="ai-provider" name="provider" class="input" @error('provider') aria-invalid="true" aria-describedby="ai-provider-error" @enderror>
+                        @foreach ($aiProviders->all() as $provider)
+                            <option value="{{ $provider->key() }}" @selected(old('provider', $aiSettings?->provider) === $provider->key())>{{ $provider->name() }}</option>
+                        @endforeach
+                    </select>
+                    @error('provider')<p id="ai-provider-error" class="error" role="alert">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="ai-key" class="field-label">{{ $aiSettings ? __('New API key') : __('API key') }}</label>
                     {{-- The stored key is never sent to the browser. --}}
-                    <input id="ai-key" name="api_key" type="password" required maxlength="500" class="input" autocomplete="off" placeholder="sk-ant-…" @error('api_key') aria-invalid="true" aria-describedby="ai-key-error" @enderror>
-                    <p class="mt-1 text-sm text-muted">{{ __('Create it at platform.claude.com under "API keys" and set a monthly spending limit there.') }}</p>
+                    <input id="ai-key" name="api_key" type="password" required maxlength="500" class="input scroll-mt-40" autocomplete="off" @error('api_key') aria-invalid="true" aria-describedby="ai-key-error" @enderror>
                     @error('api_key')<p id="ai-key-error" class="error" role="alert">{{ $message }}</p>@enderror
+                    <p class="mt-1 text-sm text-muted">{{ __('Create the key on the website of the provider and set a monthly spending limit there. A subscription such as ChatGPT Plus or Claude Pro does not include a key.') }}</p>
+                    <p class="mt-1 text-sm text-muted">{{ __('If an imported recipe has no picture, OpenAI, Google and OpenRouter create one for a few cents more. Claude cannot create pictures.') }}</p>
+                    <ul class="mt-1 text-sm text-muted">
+                        @foreach ($aiProviders->all() as $provider)
+                            <li>{{ $provider->name() }}: {{ $provider->console() }}@if ($provider->key() === 'google'). {{ __('Google allows this only with a paid account, and its terms exclude apps that under-18s use. Choosing it is your own responsibility.') }}@endif</li>
+                        @endforeach
+                    </ul>
                 </div>
                 <button type="submit" class="btn-primary">{{ __('Check and save key') }}</button>
             </form>
+            {{-- Next to the buttons; the page returns to this place. --}}
+            <div id="family-ai-status" class="scroll-mt-60">
+                @if ($sectionStatus && str_starts_with(session('status'), 'ai-'))<p class="notice mt-4" role="status">{{ $sectionStatus }}</p>@endif
+                @error('api_key', 'aiTest')<p class="error mt-4" role="alert">{{ $message }}</p>@enderror
+            </div>
             @if ($aiSettings)
                 <div class="mt-4 flex flex-wrap gap-3">
                     <form method="POST" action="{{ route('family.ai.test') }}" data-busy="{{ __('Checking…') }}">

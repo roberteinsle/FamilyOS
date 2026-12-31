@@ -13,10 +13,14 @@ use App\Services\Family\FamilyService;
 use App\Services\Net\PageUnreachable;
 use App\Services\Net\PublicPageFetcher;
 use App\Services\Recipes\IngredientText;
+use App\Services\Recipes\RecipeImageService;
+use App\Services\Recipes\RecipeService;
 use App\Support\ImageSanitizer;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -28,6 +32,9 @@ use function Illuminate\Support\defer;
  * reading runs after the response, so a phone can share a link and be put
  * away; clients ask for the status. The result is a draft for the recipe
  * form, never a saved recipe.
+ *
+ * @phpstan-import-type Draft from RecipeDraft
+ * @phpstan-import-type RecipeInput from RecipeService
  */
 class RecipeImportService
 {
@@ -41,12 +48,18 @@ class RecipeImportService
 
     private const PHOTO_SIDE = 2000;
 
+    /** Pictures tried until one works. */
+    private const MAX_IMAGE_TRIES = 3;
+
     public function __construct(
         private readonly FamilyService $families,
         private readonly FamilyAiService $ai,
         private readonly PublicPageFetcher $pages,
+        private readonly VideoPostReader $videos,
         private readonly RecipeExtraction $extraction,
         private readonly ImageSanitizer $sanitizer,
+        private readonly RecipeService $recipes,
+        private readonly RecipePicture $pictures,
     ) {}
 
     public function aiAvailable(User $actor): bool
@@ -101,7 +114,7 @@ class RecipeImportService
         $me = $this->families->memberOf($actor);
         $this->failStale($me);
 
-        return RecipeImport::query()->where('member_id', $me->id)->latest()->limit(20)->get();
+        return $this->own($me)->latest()->limit(20)->get();
     }
 
     public function find(User $actor, string $id): RecipeImport
@@ -109,7 +122,46 @@ class RecipeImportService
         $me = $this->families->memberOf($actor);
         $this->failStale($me);
 
-        return RecipeImport::query()->where('member_id', $me->id)->whereKey($id)->firstOr(fn () => throw new ModelNotFoundException);
+        return $this->own($me)->whereKey($id)->firstOr(fn () => throw new ModelNotFoundException);
+    }
+
+    /** The picture found with the recipe (WebP; 404 without one). */
+    public function image(User $actor, string $id): string
+    {
+        return $this->storedImage($actor, $id) ?? throw new ModelNotFoundException;
+    }
+
+    /**
+     * Saves a checked draft as a recipe and discards the import. Its picture
+     * becomes the photo unless the person chose another one or none.
+     *
+     * @param  RecipeInput  $data
+     */
+    public function saveRecipe(User $actor, array $data, ?UploadedFile $photo, ?string $importId, bool $withoutImage): Recipe
+    {
+        if ($importId === null) {
+            return $this->recipes->create($actor, $data, $photo);
+        }
+
+        $image = $photo === null && ! $withoutImage ? $this->storedImage($actor, $importId) : null;
+        $file = null;
+        $generated = false;
+        try {
+            if ($image !== null) {
+                $generated = $this->find($actor, $importId)->image_generated;
+                $file = (string) tempnam(sys_get_temp_dir(), 'import-');
+                File::put($file, $image);
+                $photo = new UploadedFile($file, 'import.webp', 'image/webp', test: true);
+            }
+            $recipe = $this->recipes->create($actor, $data, $photo, $generated);
+        } finally {
+            if ($file !== null) {
+                File::delete($file);
+            }
+        }
+        $this->delete($actor, $importId);
+
+        return $recipe;
     }
 
     /** Discarded, or saved as a recipe. */
@@ -143,11 +195,11 @@ class RecipeImportService
 
         try {
             $draft = null;
+            $images = [];
             if ($import->source_url !== null) {
                 try {
-                    $page = new RecipePage($this->pages->html($import->source_url));
-                    $draft = $page->declaredRecipe();
-                    $text = trim($text."\n\n".$page->text());
+                    [$draft, $found, $images] = $this->readLink($import, $locale);
+                    $text = trim($text."\n\n".$found);
                 } catch (PageUnreachable $e) {
                     // Apps often share the description with the link; that may be enough.
                     if ($text === null || ! $this->ai->availableFor($import->family_id)) {
@@ -159,7 +211,7 @@ class RecipeImportService
             if ($draft === null && ($image !== null || trim((string) $text) !== '')) {
                 $draft = $this->extraction->read($import->family_id, $text, $image, $locale);
             }
-            $result = $draft === null ? ['status' => RecipeImport::FAILED, 'error' => 'no_recipe'] : ['status' => RecipeImport::READY, 'draft' => $draft];
+            $result = $draft === null ? ['status' => RecipeImport::FAILED, 'error' => 'no_recipe'] : ['status' => RecipeImport::READY, 'draft' => $draft, ...$this->findImage($import->family_id, $draft, $images)];
         } catch (AiException $e) {
             $result = ['status' => RecipeImport::FAILED, 'error' => $e->reason];
         } catch (PageUnreachable) {
@@ -173,6 +225,87 @@ class RecipeImportService
         if (RecipeImport::query()->whereKey($import->id)->exists()) {
             $import->forceFill($result)->save();
         }
+    }
+
+    /**
+     * @return array{Draft|null, string, list<string>} the recipe the page declares itself, its text and pictures
+     *
+     * @throws AiException|PageUnreachable
+     */
+    private function readLink(RecipeImport $import, string $locale): array
+    {
+        $post = $this->videos->find((string) $import->source_url);
+        if ($post === null) {
+            $page = new RecipePage($this->pages->html((string) $import->source_url));
+
+            $images = $page->images((string) $import->source_url); // Before text(), which drops the scripts.
+
+            return [$page->declaredRecipe(), $page->text(), $images];
+        }
+        if (! $this->ai->availableFor($import->family_id)) {
+            throw new AiException('needs_key');
+        }
+
+        $found = $this->videos->read($post, $locale);
+
+        return [null, mb_substr($found['text'], 0, 20000), $found['images']];
+    }
+
+    /**
+     * The picture of the video or page, else one the family's AI creates. A recipe
+     * without a picture is still a recipe: nothing here may fail the import.
+     *
+     * @param  Draft  $draft
+     * @param  list<string>  $urls
+     * @return array{image?: string, image_generated?: bool}
+     */
+    private function findImage(string $familyId, array $draft, array $urls): array
+    {
+        foreach (array_slice($urls, 0, self::MAX_IMAGE_TRIES) as $url) {
+            try {
+                return ['image' => $this->encode($this->pages->image($url))];
+            } catch (Throwable $e) {
+                Log::info('Recipe picture not usable.', ['host' => parse_url($url, PHP_URL_HOST), 'error' => $e->getMessage()]);
+            }
+        }
+
+        try {
+            return $this->pictures->available($familyId)
+                ? ['image' => $this->encode($this->pictures->draw($familyId, $draft)), 'image_generated' => true]
+                : [];
+        } catch (Throwable $e) {
+            Log::info('Recipe picture not created.', ['error' => $e instanceof AiException ? $e->reason : $e::class]);
+
+            return [];
+        }
+    }
+
+    /** Untrusted bytes as base64 of a clean WebP. */
+    private function encode(string $data): string
+    {
+        $file = (string) tempnam(sys_get_temp_dir(), 'import-');
+        try {
+            File::put($file, $data);
+
+            return base64_encode($this->sanitizer->sanitize($file, RecipeImageService::SIZES['full'])['data']);
+        } finally {
+            File::delete($file);
+        }
+    }
+
+    /** @return Builder<RecipeImport> the member's imports without the picture itself */
+    private function own(Member $me): Builder
+    {
+        return RecipeImport::query()->where('member_id', $me->id)
+            ->select(['id', 'family_id', 'member_id', 'kind', 'status', 'source_url', 'draft', 'error', 'image_generated', 'created_at', 'updated_at'])
+            ->selectRaw('image is not null as has_image');
+    }
+
+    private function storedImage(User $actor, string $id): ?string
+    {
+        $image = RecipeImport::query()->where('member_id', $this->families->memberOf($actor)->id)->whereKey($id)->value('image');
+
+        return is_string($image) ? (string) base64_decode($image, true) : null;
     }
 
     private function failStale(Member $me): void
