@@ -6,6 +6,9 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class FamilyMailRequest extends FormRequest
 {
+    /** Web form: back to the fields, where the errors are shown. */
+    protected $redirect = '/family#family-mail';
+
     public function authorize(): bool
     {
         return true;

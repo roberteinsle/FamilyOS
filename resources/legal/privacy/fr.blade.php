@@ -54,6 +54,7 @@ Pour votre compte, nous enregistrons votre adresse e-mail, votre langue, l'heure
 
 - **Lien de connexion par e-mail :** le lien est valable 15 minutes et une seule fois. Nous n'en enregistrons qu'une empreinte irréversible.
 - **Passkey :** nous n'enregistrons que la clé publique et le nom du passkey. Votre empreinte digitale, votre visage ou votre code PIN ne quittent jamais votre appareil.
+- **Application sur le téléphone :** nous enregistrons le nom de l'appareil, la date de dernière utilisation de l'application et une empreinte de la clé de connexion. La connexion prend fin après {{ $appDays }} jours sans utilisation ou dès que vous vous déconnectez. La clé elle-même se trouve uniquement sur votre appareil.
 
 La base juridique est la fourniture de l'application (art. 6, par. 1, point b) RGPD).
 
@@ -63,7 +64,7 @@ Nous enregistrons le nom de votre famille, les noms et rôles de ses membres (pa
 
 ## Import de recettes et IA
 
-Lorsque vous importez une recette à partir d'un lien, notre serveur ouvre cette page ; son exploitant voit l'adresse de notre serveur, pas la vôtre. L'IA n'est utilisée que si un parent enregistre la propre clé de la famille pour le fournisseur Anthropic PBC (États-Unis). Le texte, la photo ou le contenu de la page à lire est alors envoyé à Anthropic dans le cadre du contrat propre de la famille ; les noms, les comptes et les autres données de la famille ne sont pas envoyés. Nous enregistrons la clé sous forme chiffrée et ne conservons pas les photos envoyées pour la lecture. Les recettes importées que personne n'enregistre sont supprimées après {{ $importDays }} jours. Sans clé, aucune donnée n'est transmise à un fournisseur d'IA (art. 6, par. 1, point b) du RGPD). Merci de ne pas importer de photos ou de textes contenant des données personnelles d'autres personnes.
+Lorsque vous importez une recette à partir d'un lien, notre serveur ouvre cette page ; son exploitant voit l'adresse de notre serveur, pas la vôtre. L'IA n'est utilisée que si un parent enregistre la propre clé de la famille pour un fournisseur d'IA de son choix (États-Unis ; disponibles : {{ $aiProviders }}). Le texte, la photo ou le contenu de la page à lire est alors envoyé à ce fournisseur dans le cadre du contrat propre de la famille ; les noms, les comptes et les autres données de la famille ne sont pas envoyés.@if ($openRouter) OpenRouter le transmet à l'exploitant du modèle d'IA utilisé.@endif Nous enregistrons la clé sous forme chiffrée et ne conservons pas les photos envoyées pour la lecture. Les recettes importées que personne n'enregistre sont supprimées après {{ $importDays }} jours. Sans clé, aucune donnée n'est transmise à un fournisseur d'IA (art. 6, par. 1, point b) du RGPD). Merci de ne pas importer de photos ou de textes contenant des données personnelles d'autres personnes.
 
 ## Enfants
 

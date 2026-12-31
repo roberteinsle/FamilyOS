@@ -62,7 +62,7 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | GET | `/api/recipe-imports/{id}` | Status for the member who started it: `status` (`reading`, `ready`, `failed`), `kind`, `source_url`, `error` (`needs_key`, `unreachable`, `no_recipe`, `invalid_key`, `quota`, `daily_limit`, `failed`), `error_message` (translated), `draft` (the fields of `POST /api/recipes`; nothing is saved yet) |
 | GET | `/api/recipe-imports` | Own open imports; `meta.ai_available` tells whether the family has an AI key. Links to pages with recipe data work without one. |
 | DELETE | `/api/recipe-imports/{id}` | Discard, also after saving the recipe |
-| GET / PUT / DELETE | `/api/family/ai` | The family's AI key (parents): `provider`, `last4`, `model`, `daily_limit`, `used_today`, `last_verified_at`, or `null`. PUT takes `api_key` and checks it with the provider. The key is never returned. |
+| GET / PUT / DELETE | `/api/family/ai` | The family's AI key (parents): `provider`, `last4`, `model`, `daily_limit`, `used_today`, `last_verified_at`, or `null`; `meta.providers` lists the providers to choose from (`key`, `name`, `console`). PUT takes `provider` (default `anthropic`) and `api_key` and checks it with the provider. The key is never returned. |
 | POST | `/api/family/ai/test` | Check the saved key (parents) |
 | POST | `/api/push-subscriptions` | Save the browser's push subscription (`endpoint`, `keys.p256dh`, `keys.auth`, optional `content_encoding`). Only endpoints of known push services. |
 | DELETE | `/api/push-subscriptions` | Remove it (`endpoint`) |

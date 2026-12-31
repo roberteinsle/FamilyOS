@@ -5,6 +5,8 @@ namespace App\Services\Instance;
 use App\Models\Family;
 use App\Models\LegalPage;
 use App\Models\Setting;
+use App\Services\Ai\AiProvider;
+use App\Services\Ai\AiProviders;
 use App\Services\Push\WebPushSender;
 use App\Services\Recipes\Import\RecipeImportService;
 use Illuminate\Support\Facades\DB;
@@ -228,6 +230,8 @@ class LegalSettings
 
         $v['address'] = implode("\\\n", array_filter([$v['street'], $v['postcode_city'], $v['country']]));
 
+        $aiProviders = app(AiProviders::class)->all();
+
         return [
             'v' => $v,
             'app' => self::escape((string) config('app.name')),
@@ -235,6 +239,9 @@ class LegalSettings
             'webPush' => WebPushSender::configured(),
             'graceDays' => Family::DELETION_GRACE_DAYS,
             'invitationDays' => (int) config('familyos.invitation_ttl_days'),
+            'aiProviders' => implode(', ', array_map(fn (AiProvider $provider) => $provider->name(), $aiProviders)),
+            'openRouter' => isset($aiProviders['openrouter']),
+            'appDays' => (int) config('familyos.apps.token_ttl_days'),
             'importDays' => RecipeImportService::KEEP_DAYS,
             'minimumAge' => (int) config('familyos.minimum_age'),
         ];

@@ -113,7 +113,15 @@ return [
     | there is deliberately no key for the whole instance.
     */
     'ai' => [
-        'model' => env('AI_MODEL', 'claude-opus-5-6'),
+        // Providers a family can choose from, in this order. 'google' is built in
+        // but off: Google's terms exclude apps that people under 18 may use.
+        'providers' => env('AI_PROVIDERS', 'anthropic,openai,openrouter'),
+        'models' => [
+            'anthropic' => env('AI_MODEL', 'claude-opus-5-6'),
+            'openai' => env('AI_MODEL_OPENAI', 'gpt-6.2-sol'),
+            'google' => env('AI_MODEL_GOOGLE', 'gemini-4-hydrogen'),
+            'openrouter' => env('AI_MODEL_OPENROUTER', 'anthropic/claude-opus-5.6'),
+        ],
         // Per family, against surprises on the family's bill.
         'daily_requests' => (int) env('FAMILY_MAX_AI_REQUESTS_PER_DAY', 30),
     ],

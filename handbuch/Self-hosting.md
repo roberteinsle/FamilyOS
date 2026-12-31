@@ -44,7 +44,7 @@ All settings come from `.env`. Nothing instance-specific is in the code.
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | | Web Push; without them the app works without notifications |
 | `TRUST_CLOUDFLARE` | | `true` only when the server is reachable through Cloudflare alone |
 | `FAMILY_MAX_MEMBERS`, `FAMILY_MAX_OPEN_TASKS`, `FAMILY_MAX_RECIPES` | | Limits per family (default 12, 500 and 1000, `0` = no limit) |
-| `AI_MODEL`, `FAMILY_MAX_AI_REQUESTS_PER_DAY` | | Model for reading recipes (default `claude-opus-5-6`) and requests per family and day (default 30). The key comes from each family, see [AI key](AI). |
+| `AI_PROVIDERS`, `AI_MODEL`, `AI_MODEL_OPENAI`, `AI_MODEL_GOOGLE`, `AI_MODEL_OPENROUTER`, `FAMILY_MAX_AI_REQUESTS_PER_DAY` | | AI providers families can choose from, the model of each for reading recipes, and requests per family and day (default 30). The key comes from each family, see [AI key](AI). |
 | `MAIL_MAX_INVITATIONS_PER_DAY`, `MAIL_MAX_REGISTRATIONS_PER_DAY` | | Mails per day to people without an account, for the whole instance (default 200 each, `0` = no limit). Sign-in links of existing accounts never count. The log shows a warning when a limit is reached. |
 | `FAMILY_MAIL_ALLOW_PRIVATE_HOSTS` | | `true` lets families use a mail server in your private network for their notifications (off by default against SSRF) |
 | `INSTANCE_*` | | Operator, contact, external legal pages, notice banner (see [Operations](Operations)) |

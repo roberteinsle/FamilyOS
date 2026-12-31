@@ -26,9 +26,19 @@ class AnthropicProvider implements AiProvider
         return 'anthropic';
     }
 
+    public function name(): string
+    {
+        return 'Anthropic (Claude)';
+    }
+
+    public function console(): string
+    {
+        return 'platform.claude.com';
+    }
+
     public function verify(#[SensitiveParameter] string $apiKey): void
     {
-        $this->guard(fn () => $this->client($apiKey)->models->retrieve((string) config('familyos.ai.model')));
+        $this->guard(fn () => $this->client($apiKey)->models->retrieve((string) config('familyos.ai.models.anthropic')));
     }
 
     public function extract(#[SensitiveParameter] string $apiKey, string $instructions, ?string $text, ?string $image, array $schema): array
@@ -44,7 +54,7 @@ class AnthropicProvider implements AiProvider
         $message = $this->guard(fn () => $this->client($apiKey)->beta->messages->create(
             maxTokens: 16000,
             messages: [['role' => 'user', 'content' => $content]],
-            model: (string) config('familyos.ai.model'),
+            model: (string) config('familyos.ai.models.anthropic'),
             // A wrongly declined request is answered by another model in the same call.
             fallbacks: 'default',
             outputConfig: ['effort' => 'low', 'format' => ['type' => 'json_schema', 'schema' => $schema]],

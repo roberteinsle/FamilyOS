@@ -10,6 +10,12 @@ interface AiProvider
 {
     public function key(): string;
 
+    /** Shown in the choice of providers, e.g. "OpenAI (ChatGPT)". */
+    public function name(): string;
+
+    /** Website where parents create their key. */
+    public function console(): string;
+
     /** Checks the key without a paid request. */
     public function verify(string $apiKey): void;
 

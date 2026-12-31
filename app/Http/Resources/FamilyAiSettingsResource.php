@@ -22,7 +22,7 @@ class FamilyAiSettingsResource extends JsonResource
             'has_key' => true,
             'provider' => $this->provider,
             'last4' => $this->last4,
-            'model' => config('familyos.ai.model'),
+            'model' => config('familyos.ai.models.'.$this->provider),
             'daily_limit' => (int) config('familyos.ai.daily_requests'),
             'used_today' => $this->used_on?->isToday() ? $this->used_today : 0,
             'last_verified_at' => $this->last_verified_at?->toIso8601String(),

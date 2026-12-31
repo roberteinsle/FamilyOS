@@ -6,8 +6,11 @@ use App\Models\Recipe;
 use App\Models\RecipeImport;
 use App\Models\User;
 use App\Services\Ai\AiException;
-use App\Services\Ai\AiProvider;
+use App\Services\Ai\AiProviders;
 use App\Services\Ai\AnthropicProvider;
+use App\Services\Ai\GoogleProvider;
+use App\Services\Ai\OpenAiProvider;
+use App\Services\Ai\OpenRouterProvider;
 use App\Services\Family\FamilyDataService;
 use App\Services\Mail\HostResolver;
 use App\Services\Recipes\Import\RecipeImportService;
@@ -34,7 +37,8 @@ beforeEach(function () {
     Process::preventStrayProcesses();
     app()->instance(HostResolver::class, new FakeHostResolver);
     $this->ai = new FakeAiProvider;
-    app()->instance(AiProvider::class, $this->ai);
+    $this->otherAi = new FakeAiProvider('openai');
+    app()->instance(AiProviders::class, new AiProviders([$this->ai, $this->otherAi]));
     $this->withoutDefer();
 });
 
@@ -97,6 +101,33 @@ it('does not save a key the provider refuses', function () {
     $this->actingAs(parentUser())->putJson('/api/family/ai', ['api_key' => SAMPLE_KEY])
         ->assertUnprocessable()->assertJsonValidationErrors('api_key')->assertDontSee(SAMPLE_KEY);
     expect(FamilyAiSettings::count())->toBe(0);
+});
+
+it('uses the provider the family chose, and none that is switched off', function () {
+    $erika = parentUser();
+    $this->actingAs($erika)->put('/family/ai', ['provider' => 'openai', 'api_key' => SAMPLE_KEY])->assertRedirect('/family#family-ai-status');
+    $this->getJson('/api/family/ai')->assertJsonPath('data.provider', 'openai')->assertJsonPath('data.model', 'gpt-6.2-sol')->assertJsonPath('meta.providers.1.key', 'openai');
+
+    $this->postJson('/api/recipe-imports', ['text' => '500 g potatoes'])->assertAccepted();
+    expect($this->otherAi->requests)->toHaveCount(1)->and($this->ai->requests)->toBe([]);
+
+    config(['familyos.ai.providers' => 'anthropic']);
+    $this->putJson('/api/family/ai', ['provider' => 'openai', 'api_key' => SAMPLE_KEY])->assertJsonValidationErrors('provider');
+    $this->getJson('/api/recipe-imports')->assertJsonPath('meta.ai_available', false);
+    $this->get('/family')->assertOk()->assertSee('Saved key');
+});
+
+it('shows the result next to the button', function () {
+    $this->actingAs(withAiKey(parentUser()));
+    $this->from('/family')->post('/family/ai/test')->assertRedirect('/family#family-ai-status');
+    $this->get('/family')->assertSeeInOrder(['id="family-ai-status"', 'The AI key works.', 'Test key'], false);
+
+    $this->ai->error = new AiException('quota');
+    $this->from('/family')->post('/family/ai/test')->assertRedirect('/family#family-ai-status');
+    $this->get('/family')->assertSeeInOrder(['id="family-ai-status"', 'no credit left', 'Test key'], false);
+    $this->from('/family')->put('/family/ai', ['api_key' => 'short'])->assertRedirect('/family#ai-key');
+    $this->from('/family')->put('/family/ai', ['api_key' => SAMPLE_KEY])->assertRedirect('/family#ai-key');
+    $this->from('/family')->post('/family/mail/test')->assertRedirect('/family#family-mail-status')->assertSessionHasErrors('mail');
 });
 
 it('keeps the key away from children and guests', function () {
@@ -341,4 +372,39 @@ it('talks to Anthropic with the key of the family and without tools', function (
 
     expect(fn () => $provider->verify(SAMPLE_KEY))->toThrow(AiException::class, 'invalid_key')
         ->and(fn () => $provider->verify(SAMPLE_KEY))->toThrow(AiException::class, 'quota');
+});
+
+it('talks to OpenAI and OpenRouter with a strict schema', function (OpenAiProvider $provider, string $url, array $options) {
+    $check = Http::sequence()->push(['id' => 'x'])->push(['error' => []], 401)->push(['error' => []], 429);
+    Http::fake([$url.'/chat/completions' => Http::sequence()
+        ->push(['choices' => [['finish_reason' => 'stop', 'message' => ['content' => '{"found":true}']]]])
+        ->push(['choices' => [['finish_reason' => 'length', 'message' => ['content' => '{"found":true}']]]]),
+        $url.'/models/*' => $check, $url.'/key' => $check]);
+
+    expect($provider->extract(SAMPLE_KEY, 'Read.', 'soup', 'image-bytes', ['type' => 'object']))->toBe(['found' => true]);
+    Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer '.SAMPLE_KEY)
+        && ! isset($request['tools'])
+        && $request['messages'][0] === ['role' => 'system', 'content' => 'Read.']
+        && $request['messages'][1]['content'][0]['image_url']['url'] === 'data:image/webp;base64,'.base64_encode('image-bytes')
+        && $request['response_format']['json_schema']['strict'] === true
+        && array_intersect_key($request->data(), $options) === $options);
+    expect(fn () => $provider->extract(SAMPLE_KEY, 'Read.', 'soup', null, []))->toThrow(AiException::class, 'failed');
+
+    $provider->verify(SAMPLE_KEY);
+    expect(fn () => $provider->verify(SAMPLE_KEY))->toThrow(AiException::class, 'invalid_key')
+        ->and(fn () => $provider->verify(SAMPLE_KEY))->toThrow(AiException::class, 'quota');
+})->with([
+    'openai' => [fn () => new OpenAiProvider, 'https://api.openai.com/v1', ['model' => 'gpt-6.2-sol', 'store' => false]],
+    'openrouter' => [fn () => new OpenRouterProvider, 'https://openrouter.ai/api/v1', ['model' => 'anthropic/claude-opus-5.6', 'provider' => ['require_parameters' => true, 'data_collection' => 'deny']]],
+]);
+
+it('talks to Google with its own format', function () {
+    Http::fake(['https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent' => Http::response(
+        ['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => 'hm', 'thought' => true], ['text' => '{"found":'], ['text' => 'true}']]]]]]),
+        'https://generativelanguage.googleapis.com/*' => Http::response(['error' => ['details' => [['reason' => 'API_KEY_INVALID']]]], 400)]);
+    $provider = new GoogleProvider;
+
+    expect($provider->extract(SAMPLE_KEY, 'Read.', 'soup', 'image-bytes', ['type' => 'object']))->toBe(['found' => true])
+        ->and(fn () => $provider->verify(SAMPLE_KEY))->toThrow(AiException::class, 'invalid_key');
+    Http::assertSent(fn ($request) => $request->hasHeader('x-goog-api-key', SAMPLE_KEY) && ! str_contains($request->url(), SAMPLE_KEY));
 });

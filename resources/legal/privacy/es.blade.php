@@ -54,6 +54,7 @@ Para tu cuenta guardamos tu dirección de correo electrónico, tu idioma, la hor
 
 - **Enlace de acceso por correo:** el enlace es válido durante 15 minutos y una sola vez. Solo guardamos un hash irreversible del mismo.
 - **Passkey:** solo guardamos la clave pública y el nombre de la passkey. Tu huella, tu rostro o tu PIN nunca salen de tu dispositivo.
+- **App en el móvil:** guardamos el nombre del dispositivo, cuándo se usó la app por última vez y una suma de comprobación de la clave de acceso. La sesión termina tras {{ $appDays }} días sin uso o en cuanto cierras sesión. La clave en sí solo está en tu dispositivo.
 
 La base jurídica es la prestación de la aplicación (art. 6, apdo. 1, letra b) RGPD).
 
@@ -63,7 +64,7 @@ Guardamos el nombre de vuestra familia, los nombres y funciones de sus miembros 
 
 ## Importar recetas e IA
 
-Cuando importas una receta desde un enlace, nuestro servidor abre esa página; su operador ve la dirección de nuestro servidor, no la tuya. La IA solo se usa si un padre o una madre guarda la clave propia de la familia para el proveedor Anthropic PBC (EE. UU.). El texto, la foto o el contenido de la página que se va a leer se envía entonces a Anthropic en el marco del contrato propio de la familia; no se envían nombres, cuentas ni otros datos de la familia. Guardamos la clave cifrada y no conservamos las fotos enviadas para la lectura. Las recetas importadas que nadie guarda se eliminan a los {{ $importDays }} días. Sin clave, ningún dato llega a un proveedor de IA (art. 6.1.b del RGPD). No importes fotos ni textos que contengan datos personales de otras personas.
+Cuando importas una receta desde un enlace, nuestro servidor abre esa página; su operador ve la dirección de nuestro servidor, no la tuya. La IA solo se usa si un padre o una madre guarda la clave propia de la familia para un proveedor de IA de su elección (EE. UU.; disponibles: {{ $aiProviders }}). El texto, la foto o el contenido de la página que se va a leer se envía entonces a ese proveedor en el marco del contrato propio de la familia; no se envían nombres, cuentas ni otros datos de la familia.@if ($openRouter) OpenRouter lo transmite al operador del modelo de IA utilizado.@endif Guardamos la clave cifrada y no conservamos las fotos enviadas para la lectura. Las recetas importadas que nadie guarda se eliminan a los {{ $importDays }} días. Sin clave, ningún dato llega a un proveedor de IA (art. 6.1.b del RGPD). No importes fotos ni textos que contengan datos personales de otras personas.
 
 ## Menores
 
