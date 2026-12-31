@@ -2,6 +2,9 @@
 appId: ${APP_ID}
 ---
 - openLink: http://localhost:8088/video
+# Safari introduces its menu on the first start, on top of the page.
+- extendedWaitUntil: { visible: 'Video teilen|Schließen', timeout: 60000 }
+- tapOn: { text: 'Schließen', optional: true }
 - extendedWaitUntil: { visible: 'Video teilen', timeout: 60000 }
 - tapOn: 'Video teilen'
 - extendedWaitUntil: { visible: 'FamilyOS', timeout: 90000 }
