@@ -16,6 +16,14 @@ class LandingFaq
 
         return [
             [
+                'question' => __('What is mental load?'),
+                'answer' => __('Mental load is the constant thinking, planning and remembering that keeps a family running, from the swimming bag to the birthday present. In many families, mothers carry most of it. :app collects these to-dos in a shared list where everyone can see them and take them on.', ['app' => $app]),
+            ],
+            [
+                'question' => __('Is :app only for mothers?', ['app' => $app]),
+                'answer' => __('No, :app is for the whole family. The mental load only gets lighter when everyone joins in, so every member can create tasks, take them on and tick them off.', ['app' => $app]),
+            ],
+            [
                 'question' => __('What does :app cost?', ['app' => $app]),
                 'answer' => __('Nothing. :app is free of charge, without ads and without a subscription.', ['app' => $app]),
             ],
