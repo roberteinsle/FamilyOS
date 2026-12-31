@@ -1,0 +1,19 @@
+# Runs after flow.yaml: shares a link from Safari and finds the recipe in the app.
+appId: ${APP_ID}
+---
+- openLink: http://localhost:8088/video
+- extendedWaitUntil: { visible: 'Video teilen', timeout: 60000 }
+- tapOn: 'Video teilen'
+- extendedWaitUntil: { visible: 'FamilyOS', timeout: 30000 }
+- takeScreenshot: 6-teilen-menue
+- tapOn: 'FamilyOS'
+- extendedWaitUntil: { visible: 'Gesendet', timeout: 30000 }
+- takeScreenshot: 7-gesendet
+- tapOn: 'Fertig'
+- launchApp: { stopApp: false }
+- tapOn: 'Rezepte'
+- extendedWaitUntil: { visible: '.*Bereit zum Prüfen.*', timeout: 30000 }
+- takeScreenshot: 8-entwurf
+- tapOn: '.*Bereit zum Prüfen.*'
+- extendedWaitUntil: { visible: '300 g Tellerlinsen', timeout: 20000 }
+- takeScreenshot: 9-pruefen

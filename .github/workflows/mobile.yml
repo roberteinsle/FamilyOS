@@ -1,0 +1,95 @@
+# Native app (mobile/): checks on every change, plus a real build in the iPhone simulator with screenshots.
+name: Mobile app
+
+on:
+  push:
+    branches: [main]
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  pull_request:
+    branches: [main]
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - run: npm ci
+      - run: npx expo customize tsconfig.json
+      - run: npm run typecheck
+      - run: npm run lint -- --max-warnings 0
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      APP_SERVER_URL: http://localhost:8088
+      APP_BUNDLE_ID: com.example.familyos
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+      MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - run: npm ci
+      - run: npx expo prebuild --platform ios
+
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -workspace ios/FamilyOS.xcworkspace -scheme FamilyOS -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
+            -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO > xcodebuild.log 2>&1 \
+            || { grep -nE 'error:|BUILD FAILED' xcodebuild.log | head -40; tail -40 xcodebuild.log; exit 1; }
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Sign in, look at a recipe, share a link
+        run: |
+          node e2e/server.mjs > server.log 2>&1 &
+          DEVICE=$(xcrun simctl list devices available -j | node -e '
+            const all = Object.entries(JSON.parse(require("fs").readFileSync(0)).devices).filter(([os]) => os.includes("iOS")).sort().reverse().flatMap(([, list]) => list);
+            console.log((all.find((d) => /^iPhone \d+ Pro$/.test(d.name)) ?? all.find((d) => d.name.startsWith("iPhone"))).udid)')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl spawn "$DEVICE" defaults write 'Apple Global Domain' AppleLanguages -array de-DE
+          xcrun simctl spawn "$DEVICE" defaults write 'Apple Global Domain' AppleLocale -string de_DE
+          xcrun simctl shutdown "$DEVICE" && xcrun simctl boot "$DEVICE" && xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl status_bar "$DEVICE" override --time 9:41 --batteryState charged --batteryLevel 100
+          xcrun simctl install "$DEVICE" build/Build/Products/Release-iphonesimulator/FamilyOS.app
+          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/flow.yaml
+          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/share.yaml
+
+      - if: always()
+        run: cat server.log || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screenshots
+          path: mobile/screenshots
+          retention-days: 14

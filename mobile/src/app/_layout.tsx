@@ -1,0 +1,46 @@
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+
+import { t } from '@/i18n';
+import { SessionProvider, useSession } from '@/lib/session';
+import { colors } from '@/ui/theme';
+
+void SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  return (
+    <SessionProvider>
+      <StatusBar style="auto" />
+      <Screens />
+    </SessionProvider>
+  );
+}
+
+function Screens() {
+  const { credentials } = useSession();
+
+  useEffect(() => {
+    if (credentials !== undefined) {
+      SplashScreen.hide();
+    }
+  }, [credentials]);
+
+  if (credentials === undefined) {
+    return null;
+  }
+
+  return (
+    <Stack screenOptions={{ headerTintColor: colors.tint as string, headerBackTitle: t('common.back'), contentStyle: { backgroundColor: colors.grouped } }}>
+      <Stack.Protected guard={credentials !== null}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={credentials === null}>
+        <Stack.Screen name="welcome" options={{ headerShown: false }} />
+        <Stack.Screen name="login/[token]" options={{ title: t('link.title') }} />
+        <Stack.Screen name="invite/[token]" options={{ title: t('invite.title') }} />
+      </Stack.Protected>
+    </Stack>
+  );
+}
