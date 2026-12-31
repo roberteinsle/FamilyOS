@@ -227,6 +227,16 @@ it('searches, filters and sorts', function () {
     }
 });
 
+it('offers buttons only for categories with a recipe', function () {
+    $erika = parentUser();
+    $this->actingAs($erika)->post('/recipes', ['title' => 'Tea', 'category' => 'drink']);
+    $this->post('/recipes', ['title' => 'Pasta', 'category' => 'main']);
+
+    $this->get('/recipes?category=drink&q=tea')->assertOk()->assertSee('Tea')->assertDontSee('Pasta')
+        ->assertSee('?category=main&amp;q=tea', false)->assertSee('name="category" value="drink"', false)
+        ->assertSeeInOrder(['Main course', 'aria-current="true"', 'Drink'], false)->assertDontSee('Dessert');
+});
+
 it('reports changes and deletions since the last sync', function () {
     $erika = parentUser();
     $old = recipeOf($erika, ['updated_at' => now()->subHour()]);

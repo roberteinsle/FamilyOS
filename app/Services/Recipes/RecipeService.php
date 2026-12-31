@@ -64,6 +64,16 @@ class RecipeService
     }
 
     /**
+     * Categories with at least one recipe, in their fixed order.
+     *
+     * @return list<string>
+     */
+    public function categories(User $user): array
+    {
+        return array_values(array_intersect(Recipe::CATEGORIES, $this->visibleTo($user)->distinct()->pluck('category')->all()));
+    }
+
+    /**
      * Every current recipe of a family for the family export. Rights are
      * checked by the caller (FamilyDataService: parents only).
      *

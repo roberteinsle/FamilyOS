@@ -132,6 +132,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/recipes/import', [RecipeImportController::class, 'create'])->name('recipes.import');
     Route::post('/recipes/import', [RecipeImportController::class, 'store'])->middleware('throttle:recipe-import')->name('recipes.import.store');
     Route::get('/recipes/import/{import}', [RecipeImportController::class, 'show'])->name('recipes.import.show');
+    Route::get('/recipes/import/{import}/image', [RecipeImportController::class, 'image'])->whereUuid('import')->name('recipes.import.image');
     Route::delete('/recipes/import/{import}', [RecipeImportController::class, 'destroy'])->middleware('throttle:recipe-write')->name('recipes.import.destroy');
     Route::get('/recipes/{recipe}', [RecipeController::class, 'show'])->name('recipes.show');
     Route::get('/recipes/{recipe}/edit', [RecipeController::class, 'edit'])->name('recipes.edit');

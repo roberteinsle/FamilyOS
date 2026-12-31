@@ -32,6 +32,7 @@ const API_COUNTERPARTS = [
     'recipes.import' => 'api.recipe-imports.index',
     'recipes.import.store' => 'api.recipe-imports.store',
     'recipes.import.show' => 'api.recipe-imports.show',
+    'recipes.import.image' => 'api.recipe-imports.image',
     'recipes.import.destroy' => 'api.recipe-imports.destroy',
     'recipes.image' => 'api.recipes.image.show',
     'family.show' => 'api.family.show',

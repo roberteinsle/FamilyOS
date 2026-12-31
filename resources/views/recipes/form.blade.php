@@ -26,14 +26,22 @@
 
         <div>
             <label for="recipe-photo" class="field-label">{{ __('Photo (optional)') }}</label>
-            @if ($recipe->image_id)
-                <img src="{{ route('recipes.image', ['recipe' => $recipe, 'size' => 'thumb', 'v' => $recipe->image_id]) }}" alt="{{ __('Photo of :title', ['title' => $recipe->title]) }}" class="mb-3 h-32 rounded-xl border border-line object-cover">
+            @php
+                $photoUrl = match (true) {
+                    $recipe->image_id !== null => route('recipes.image', ['recipe' => $recipe, 'size' => 'thumb', 'v' => $recipe->image_id]),
+                    (bool) ($import ?? null)?->hasImage() => route('recipes.import.image', $import),
+                    default => null,
+                };
+            @endphp
+            @if ($photoUrl)
+                <img src="{{ $photoUrl }}" alt="{{ __('Photo of :title', ['title' => $recipe->title]) }}" class="mb-3 h-32 rounded-xl border border-line object-cover">
                 <label class="mb-2 flex min-h-11 items-center gap-2">
-                    <input type="checkbox" name="remove_image" value="1" class="size-5 accent-brand">
+                    <input type="checkbox" name="remove_image" value="1" @checked(old('remove_image')) class="size-5 accent-brand">
                     <span>{{ __('Remove the photo') }}</span>
                 </label>
             @endif
             <input id="recipe-photo" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="input file:mr-3 file:rounded-full file:border-0 file:bg-brand-soft file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-strong" {!! $fieldError('image', 'image') !!}>
+            @if ($photoUrl)<p class="mt-1 text-sm text-muted">{{ __('Choose a file to replace the photo.') }}</p>@endif
             <p class="mt-1 text-sm text-muted">{{ __('Of the dish or of a handwritten recipe, up to :size MB.', ['size' => intdiv((int) config('familyos.task_images.max_upload_kb'), 1024)]) }}</p>
             @error('image')<p id="image-error" class="error">{{ $message }}</p>@enderror
         </div>

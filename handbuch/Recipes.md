@@ -32,6 +32,7 @@ Only the title is required. A photo of a handwritten recipe is a fine start; ing
 
 - Reading takes up to a minute. You can close the page; the recipe then waits under "Not saved yet" for the member who started it and is deleted after 14 days.
 - For a video the app reads its description and, where the platform offers them, its subtitles. It does not watch the pictures. If the recipe only appears on screen, take a screenshot and import that as a photo. Private posts and posts that need a sign-in cannot be read; paste their description as text.
+- The preview picture of the video, or the picture of the recipe on the page, becomes the recipe photo. You see it in the form and can remove or replace it before saving. Some posts and pages offer no usable picture; then add your own.
 - The AI writes the recipe in your app language and keeps the original amounts. It can misread handwriting: compare amounts with the original.
 - The photo used for reading is not kept. Add it to the recipe if you want it there.
 
@@ -40,7 +41,8 @@ How a family sets up its key: [AI key](AI).
 ## Finding a recipe
 
 - **Search** looks at title, ingredients, tags and note. With several words, all of them have to appear.
-- **Filter** by category or tag, **sort** by newest, best rated or A to Z. Tapping a tag on a recipe shows all recipes with it.
+- **Category buttons** show all recipes of one category. Only categories that contain a recipe appear.
+- **Filter** by tag, **sort** by newest, best rated or A to Z. Tapping a tag on a recipe shows all recipes with it.
 - Opened recipes and the last full list stay readable without a connection. Adding, changing and rating need one.
 
 ## Rating
