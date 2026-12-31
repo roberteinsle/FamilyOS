@@ -5,7 +5,8 @@ appId: ${APP_ID}
     clearKeychain: true
 - extendedWaitUntil: { visible: 'Willkommen', timeout: 60000 }
 - takeScreenshot: 1-anmelden
-- tapOn: 'E-Mail-Adresse'
+# By its example: the label above the field has the same name.
+- tapOn: 'name@example.com'
 - inputText: 'erika@example.com'
 - takeScreenshot: 1b-eingegeben
 - pressKey: Enter
