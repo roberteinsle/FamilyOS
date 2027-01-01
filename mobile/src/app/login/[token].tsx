@@ -27,7 +27,7 @@ export default function Login() {
         const result = await openLink(token, Constants.deviceName ?? 'iPhone', ageConfirmed);
         if (result.status === 'signedIn') {
           await signIn(result.credentials);
-          router.replace('/recipes');
+          router.replace('/tasks');
         } else if (result.status === 'needsAge') {
           setState({ step: 'age', serverUrl: result.serverUrl });
         } else {

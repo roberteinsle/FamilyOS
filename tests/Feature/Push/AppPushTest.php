@@ -127,7 +127,7 @@ it('pushes through Apple with a signed provider token', function () {
             ->and($request->header('apns-push-type'))->toBe(['alert'])
             ->and($request->data())->toBe([
                 'aps' => ['alert' => ['title' => 'Max finished a task', 'body' => 'Feed the cat'], 'sound' => 'default'],
-                'body' => ['url' => '/tasks'],
+                'body' => ['url' => '/tasks', 'app_path' => '/tasks/'.$task->id],
             ])
             ->and($request->header('apns-collapse-id'))->toBe(['task-'.$task->id])
             ->and(json_decode($decode($head), true))->toMatchArray(['alg' => 'ES256', 'kid' => 'KEY1234567'])

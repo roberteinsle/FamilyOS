@@ -48,9 +48,13 @@ When someone other than the creator ticks a task off, the creator gets a push no
 - Turn off or on again later: profile menu → **Notifications** → "This device".
 - If the browser does not ask for permission, it was already granted for this site. The browser keeps it even when you turn notifications off in the app.
 - **iPhone/iPad:** only in the installed app (iOS 16.4 or later). Install it first (Share → "Add to Home Screen"), open it from the home screen, then turn on notifications there.
-- **iPhone app from TestFlight or the App Store:** turn them on in its account tab, off in the iPhone settings. Tapping a notification about a task opens the website, because the app does not show tasks yet. If you use both the app and the website on your home screen, turn them on in only one of them, otherwise everything arrives twice.
+- **iPhone app from TestFlight or the App Store:** turn them on in its account tab, off in the iPhone settings. Tapping a notification about a task opens that task in the app. If you use both the app and the website on your home screen, turn them on in only one of them, otherwise everything arrives twice.
 - Signing out turns notifications off for that device. When the same account signs in again and the browser still allows them, they are turned on again without asking, unless they were turned off under "This device". Another account on the same device is asked first.
 - Technically: Web Push with VAPID (`WebPushSender`, keys from the environment), a Laravel notification channel (`WebPushChannel`), sent after the response. The server only sends to the push services of the browsers (Google, Mozilla, Apple, Microsoft). Subscriptions the push service reports as gone are deleted. The iPhone app gets the same messages through Apple directly (`AppPushChannel`, `ApnsSender`).
+
+## In the iPhone app
+
+The first tab shows the tasks with everything the family needs every day: tick off, search, show only one member's tasks, add, edit and delete tasks with date, members, note and steps, and look at photos. Adding or deleting photos and other sort orders are only on the website so far. The app needs a connection; it does not keep changes while offline yet.
 
 ## Offline
 

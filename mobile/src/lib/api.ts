@@ -13,7 +13,30 @@ export type LegalType = 'imprint' | 'privacy' | 'terms';
 
 export type Instance = { name: string; api_version?: number; legal: Partial<Record<LegalType, string>>; push?: { app_push?: boolean } };
 
-export type Me = { email: string; member: { id: string; name: string } | null; family: { id: string; name: string } | null };
+export type Member = { id: string; name: string; role: 'parent' | 'child'; is_me: boolean };
+
+export type Subtask = { id: string; title: string; completed_at: string | null };
+
+export type Task = {
+  id: string;
+  title: string;
+  notes: string | null;
+  /** A day such as "2027-01-05". */
+  due_on: string | null;
+  /** Empty: for everyone. */
+  assignee_ids: string[];
+  pinned_at: string | null;
+  subtasks: Subtask[];
+  images: { id: string; url: string; width: number; height: number }[];
+  created_by_id: string | null;
+  completed_at: string | null;
+  completed_by_id: string | null;
+};
+
+/** The fields a person fills in; steps are only sent with a new task. */
+export type TaskInput = Pick<Task, 'title' | 'notes' | 'due_on' | 'assignee_ids'> & { pinned: boolean };
+
+export type Me = { email: string; member: Member | null; family: { id: string; name: string } | null };
 
 /** `amount_max` is the upper end of a range such as "1–2 slices"; older servers leave it out. */
 export type Ingredient = { amount: number | null; amount_max?: number | null; unit: string | null; name: string; note: string | null };
@@ -118,6 +141,47 @@ export const deleteAccount = ({ serverUrl, token }: Credentials, confirmation: s
   request<void>(serverUrl, 'DELETE', '/me', { token, body: { confirmation } });
 
 export const fetchMe = ({ serverUrl, token }: Credentials) => request<Me>(serverUrl, 'GET', '/me', { token });
+
+export const fetchMembers = ({ serverUrl, token }: Credentials) => request<Member[]>(serverUrl, 'GET', '/members', { token });
+
+export const fetchTasks = ({ serverUrl, token }: Credentials) => request<Task[]>(serverUrl, 'GET', '/tasks?sort=smart', { token });
+
+/** The API has no address for a single task. */
+export async function fetchTask(credentials: Credentials, id: string): Promise<Task> {
+  const task = (await fetchTasks(credentials)).find((entry) => entry.id === id);
+  if (task === undefined) {
+    throw new ApiError(404, '');
+  }
+
+  return task;
+}
+
+const taskPath = (id: string) => `/tasks/${encodeURIComponent(id)}`;
+
+const subtaskPath = (taskId: string, id: string) => `${taskPath(taskId)}/subtasks/${encodeURIComponent(id)}`;
+
+/** The app picks the ID, so sending again after a lost answer does not create a second task. */
+export const createTask = ({ serverUrl, token }: Credentials, task: TaskInput & { id: string; subtasks: { id: string; title: string }[] }) =>
+  request<Task>(serverUrl, 'POST', '/tasks', { token, body: task });
+
+export const updateTask = ({ serverUrl, token }: Credentials, id: string, task: TaskInput) => request<Task>(serverUrl, 'PATCH', taskPath(id), { token, body: task });
+
+export const deleteTask = ({ serverUrl, token }: Credentials, id: string) => request<void>(serverUrl, 'DELETE', taskPath(id), { token });
+
+export const setTaskDone = ({ serverUrl, token }: Credentials, id: string, done: boolean) =>
+  request<Task>(serverUrl, done ? 'PUT' : 'DELETE', `${taskPath(id)}/done`, { token });
+
+export const addSubtask = ({ serverUrl, token }: Credentials, taskId: string, subtask: { id: string; title: string }) =>
+  request<Subtask>(serverUrl, 'POST', `${taskPath(taskId)}/subtasks`, { token, body: subtask });
+
+export const renameSubtask = ({ serverUrl, token }: Credentials, taskId: string, { id, title }: { id: string; title: string }) =>
+  request<Subtask>(serverUrl, 'PATCH', subtaskPath(taskId, id), { token, body: { title } });
+
+export const deleteSubtask = ({ serverUrl, token }: Credentials, taskId: string, id: string) =>
+  request<void>(serverUrl, 'DELETE', subtaskPath(taskId, id), { token });
+
+export const setSubtaskDone = ({ serverUrl, token }: Credentials, taskId: string, id: string, done: boolean) =>
+  request<Subtask>(serverUrl, done ? 'PUT' : 'DELETE', `${subtaskPath(taskId, id)}/done`, { token });
 
 export const fetchRecipes = ({ serverUrl, token }: Credentials) => request<Recipe[]>(serverUrl, 'GET', '/recipes?sort=title', { token });
 

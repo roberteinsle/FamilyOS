@@ -50,6 +50,7 @@ class TaskCompletedNotification extends Notification implements HasFamilyMail, H
             body: $this->task->title,
             url: '/tasks',
             tag: 'task-'.$this->task->id,
+            appPath: '/tasks/'.$this->task->id,
         );
     }
 }

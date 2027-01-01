@@ -1,8 +1,9 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { openBrowserAsync } from 'expo-web-browser';
 import { Children, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, type ScrollViewProps, StyleSheet, Text, type TextProps, View } from 'react-native';
 
-import { ApiError } from '@/lib/api';
+import { ApiError, type Credentials } from '@/lib/api';
 import { t } from '@/i18n';
 
 import { colors, type } from './theme';
@@ -128,6 +129,20 @@ export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => v
       <Button title={t('common.retry')} onPress={onRetry} />
     </Message>
   );
+}
+
+/** For someone who is signed in, but not in a family yet. */
+export function NoFamily({ credentials }: { credentials: Credentials }) {
+  return (
+    <Message symbol="person.2" title={t('family.noneTitle')} text={t('family.noneText')}>
+      <Button title={t('family.openBrowser')} onPress={() => void openBrowserAsync(`${credentials.serverUrl}/family/new`)} />
+    </Message>
+  );
+}
+
+/** What the server says about a change it refused, else the general text. */
+export function refusalText(error: unknown): string {
+  return error instanceof ApiError && (error.status === 403 || error.status === 422) && error.message !== '' ? error.message : errorText(error);
 }
 
 export function errorText(error: unknown): string {

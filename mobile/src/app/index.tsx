@@ -5,5 +5,5 @@ import { useSession } from '@/lib/session';
 export default function Index() {
   const { credentials } = useSession();
 
-  return <Redirect href={credentials ? '/recipes' : '/welcome'} />;
+  return <Redirect href={credentials ? '/tasks' : '/welcome'} />;
 }

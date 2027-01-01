@@ -4,7 +4,7 @@ import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, us
 import { AppState, Linking } from 'react-native';
 
 import { type Credentials, fetchInstance, registerPushDevice } from './api';
-import { importFromNotification, webPageFromNotification } from './links';
+import { importFromNotification, taskFromNotification, webPageFromNotification } from './links';
 import { useSession } from './session';
 
 /** hidden: signed out, or the server cannot push to this app. */
@@ -88,7 +88,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
 
 export const usePush = () => use(PushContext);
 
-/** A tapped notification opens its draft, everything else the website. Only for screens behind the sign-in. */
+/** A tapped notification opens its draft or task, everything else the website. Only for screens behind the sign-in. */
 export function useNotificationTaps() {
   const { credentials } = useSession();
   const router = useRouter();
@@ -99,11 +99,16 @@ export function useNotificationTaps() {
       return;
     }
     Notifications.clearLastNotificationResponse();
-    const url = response.notification.request.content.data?.url;
+    const { url, app_path: appPath } = response.notification.request.content.data ?? {};
     const id = importFromNotification(url);
+    const task = taskFromNotification(appPath);
     const page = webPageFromNotification(credentials.serverUrl, url);
     if (id !== null) {
       router.navigate({ pathname: '/recipes/import/[id]', params: { id } }, { withAnchor: true });
+    } else if (task !== null) {
+      router.navigate({ pathname: '/tasks/[id]', params: { id: task } }, { withAnchor: true });
+    } else if (url === '/tasks') {
+      router.navigate('/tasks');
     } else if (page !== null) {
       void Linking.openURL(page);
     }

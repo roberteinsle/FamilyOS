@@ -111,7 +111,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
 
-      - name: Sign in, look at a recipe, share a link, tap a notification
+      - name: Sign in, use tasks, look at a recipe, share a link, tap a notification
         run: |
           for _ in $(seq 60); do pgrep -f boot.sh > /dev/null || break; sleep 5; done
           tail -3 "$RUNNER_TEMP/boot.log"

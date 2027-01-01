@@ -1,7 +1,6 @@
 import { Image } from 'expo-image';
 import { Link, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { openBrowserAsync } from 'expo-web-browser';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
@@ -10,7 +9,7 @@ import { ApiError, type Credentials, fetchImports, fetchMe, fetchRecipes, imageS
 import { usePush } from '@/lib/push';
 import { importName, searchRecipes } from '@/lib/recipes';
 import { useCredentials, useLoad, useLoadOnReturn, useRepeatWhile } from '@/lib/session';
-import { Button, LoadError, Message, Row, Section, styles as kit, Txt } from '@/ui/kit';
+import { LoadError, Message, NoFamily, Row, Section, styles as kit, Txt } from '@/ui/kit';
 import { colors } from '@/ui/theme';
 
 /** recipes is null for someone who is signed in, but not in a family yet. */
@@ -76,9 +75,7 @@ export default function Recipes() {
               <LoadError error={error} onRetry={() => void run()} />
             )
           ) : data.recipes === null ? (
-            <Message symbol="person.2" title={t('recipes.noFamilyTitle')} text={t('recipes.noFamilyText')}>
-              <Button title={t('recipes.openBrowser')} onPress={() => void openBrowserAsync(`${credentials.serverUrl}/family/new`)} />
-            </Message>
+            <NoFamily credentials={credentials} />
           ) : recipes.length === 0 ? (
             <Message symbol="book" title={t('recipes.emptyTitle')} text={t('recipes.emptyText')} />
           ) : (
