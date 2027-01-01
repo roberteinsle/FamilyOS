@@ -17,6 +17,7 @@ With `REGISTRATION_MODE=invite` the landing page and the sign-in page link the f
 3. In the admin area under **Requests**, choose **Send invitation** or **Decline**. Waiting requests come first; the menu shows how many there are.
 4. The invitation goes to the address from the form, works once and is valid for 7 days. Opening it and pressing "Accept invitation" sends a sign-in link to the same address; signing in creates the account. The person can also simply enter the invited address on the sign-in page or in the phone app. **Send again** creates a new link and ends the old one.
 5. Declined people get no email, and an invitation already sent stops working. Another request from a declined address is ignored until the old one is deleted. People who ask again while they are waiting get the second email once more, invited people get a sign-in link.
+6. The trash icon deletes a request for good. An invitation already sent stops working, an existing account stays, and the address can ask again right away.
 
 Invited people create their family and invite its members themselves (see [Family](Family)); those invitations need no approval.
 

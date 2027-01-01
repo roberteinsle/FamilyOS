@@ -372,6 +372,37 @@ it('lets admins invite and decline in the admin area', function () {
     expect($request->refresh()->status())->toBe('declined');
 });
 
+it('lets admins delete a request, so the address can ask again at once', function () {
+    config(['familyos.mail_limits.access_requests_per_address' => 1]);
+    $service = app(AccessRequestService::class);
+    $request = accessRequest();
+    $service->decline($request);
+
+    Mail::fake();
+    $service->submit(requestDetails(), 'de');
+    Mail::assertNothingSent();
+
+    $service->invite($request);
+    $link = '/invite/'.tokenFromUrl(accessInvitationUrl());
+    $this->actingAs(accessAdmin())->withSession([AdminArea::PASSKEY_VERIFIED => true]);
+    Livewire::test(ListAccessRequests::class)->callTableAction('delete', $request)->assertNotified('Request deleted.');
+    expect(AccessRequest::count())->toBe(0);
+    $this->get($link)->assertStatus(410);
+
+    $service->submit(requestDetails(), 'de');
+    Mail::assertSent(AccessConfirmationMail::class, 1);
+});
+
+it('keeps the account when its request is deleted', function () {
+    $request = accessRequest();
+    User::factory()->create(['email' => 'erika@example.com']);
+    app(AccessRequestService::class)->markJoined('erika@example.com');
+
+    app(AccessRequestService::class)->delete($request->refresh());
+
+    expect(AccessRequest::count())->toBe(0)->and(User::where('email', 'erika@example.com')->exists())->toBeTrue();
+});
+
 it('keeps requests away from everyone who is no admin', function () {
     $this->get('/verwaltung/access-requests')->assertRedirect();
 

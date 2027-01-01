@@ -177,6 +177,16 @@ class AccessRequestService
         ])->save();
     }
 
+    /**
+     * Frees the address for a new request at once; an invitation already sent
+     * stops working, an account that exists stays.
+     */
+    public function delete(AccessRequest $request): void
+    {
+        $this->limits->forgetAccessConfirmations($request->email);
+        $request->delete();
+    }
+
     /** The open invitation behind the link, or null. */
     public function findInvited(string $token): ?AccessRequest
     {

@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Requests for an invitation: an admin sends one or declines. Admins only;
- * nothing is created, edited or deleted here, all logic lives in AccessRequestService.
+ * requests are never created or edited here, all logic lives in AccessRequestService.
  */
 class AccessRequestResource extends Resource
 {
@@ -98,9 +98,9 @@ class AccessRequestResource extends Resource
                 TextColumn::make('first_name')
                     ->label(__('Name'))
                     ->formatStateUsing(fn (AccessRequest $record): string => $record->fullName())
-                    ->description(fn (AccessRequest $record): string => implode(' · ', array_filter([$record->email, $record->phone])))
+                    ->description(fn (AccessRequest $record): string => $record->email)
                     ->searchable(['first_name', 'last_name', 'email']),
-                TextColumn::make('message')->label(__('Answer'))->wrap(),
+                TextColumn::make('message')->label(__('Answer'))->wrap()->description(fn (AccessRequest $record): ?string => $record->phone),
                 TextColumn::make('status')
                     ->label(__('Status'))
                     ->badge()
@@ -137,6 +137,23 @@ class AccessRequestResource extends Resource
                         abort_unless(self::canAccess(), 403);
                         app(AccessRequestService::class)->decline($record);
                         Notification::make()->success()->title(__('Request declined.'))->send();
+                    }),
+                Action::make('delete')
+                    ->label(__('Delete request'))
+                    ->icon(Heroicon::OutlinedTrash)
+                    ->iconButton()
+                    ->tooltip(__('Delete request'))
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (AccessRequest $record): string => __('Delete the request of :name?', ['name' => $record->fullName()]))
+                    ->modalDescription(fn (AccessRequest $record): string => $record->status() === AccessRequest::STATUS_JOINED
+                        ? __('The details of the request are deleted. The account stays.')
+                        : __('The details are deleted and an invitation already sent stops working. :email can ask again right away.', ['email' => $record->email]))
+                    ->modalSubmitActionLabel(__('Delete request'))
+                    ->action(function (AccessRequest $record): void {
+                        abort_unless(self::canAccess(), 403);
+                        app(AccessRequestService::class)->delete($record);
+                        Notification::make()->success()->title(__('Request deleted.'))->send();
                     }),
             ])
             ->emptyStateHeading(__('No requests yet'))

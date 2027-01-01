@@ -714,5 +714,10 @@
     "You do not need to do anything until then.": "D’ici là, vous n’avez rien à faire.",
     "Your email address is confirmed. You get the invitation link to :app as soon as :name has approved the invitation.": "Votre adresse e-mail est confirmée. Vous recevrez le lien d’invitation à :app dès que :name aura approuvé l’invitation.",
     "Your email address is confirmed. You get the invitation link to :app as soon as the invitation is approved.": "Votre adresse e-mail est confirmée. Vous recevrez le lien d’invitation à :app dès que l’invitation sera approuvée.",
-    "Your full name": "Votre nom complet"
+    "Your full name": "Votre nom complet",
+    "Delete request": "Supprimer la demande",
+    "Delete the request of :name?": "Supprimer la demande de :name ?",
+    "The details of the request are deleted. The account stays.": "Les données de la demande sont supprimées. Le compte est conservé.",
+    "The details are deleted and an invitation already sent stops working. :email can ask again right away.": "Les données sont supprimées et une invitation déjà envoyée n’est plus valable. :email peut refaire une demande immédiatement.",
+    "Request deleted.": "Demande supprimée."
 }

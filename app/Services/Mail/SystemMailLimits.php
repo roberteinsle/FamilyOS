@@ -63,6 +63,12 @@ class SystemMailLimits
         return $this->take('access-confirmation-to:'.$this->hash($email), 'access_requests_per_address');
     }
 
+    /** An admin deleted the request: the address may ask again right away. */
+    public function forgetAccessConfirmations(string $email): void
+    {
+        RateLimiter::clear('system-mail:access-confirmation-to:'.$this->hash($email));
+    }
+
     private function take(string $key, string $limit): bool
     {
         $max = (int) config("familyos.mail_limits.{$limit}");
