@@ -136,6 +136,37 @@ it('refuses wrong, replaced and expired confirmation links', function () {
     Mail::assertNotSent(AccessRequestedMail::class);
 });
 
+it('never leaves someone who asks again without a mail', function () {
+    $service = app(AccessRequestService::class);
+
+    // Waiting: the details stay, the person reads that the request has arrived.
+    $request = accessRequest();
+    Mail::fake();
+    $service->submit(requestDetails(['message' => 'Second try']), 'de');
+    Mail::assertSent(AccessReceivedMail::class, fn (AccessReceivedMail $mail) => $mail->hasTo('erika@example.com'));
+    Mail::assertSentCount(1);
+    expect($request->refresh())->message->toBe('We met at the sports club.')->status()->toBe('new');
+
+    // Invited: a sign-in link, the invitation stays valid.
+    $service->invite($request);
+    Mail::fake();
+    $service->submit(requestDetails(), 'de');
+    Mail::assertSent(MagicLinkMail::class, 1);
+    Mail::assertSentCount(1);
+    expect($request->refresh()->status())->toBe('invited');
+});
+
+it('asks for the confirmation of a request from before the confirmation existed', function () {
+    $request = accessRequest();
+    $request->forceFill(['confirmation_hash' => null, 'confirmation_expires_at' => null])->save();
+    Mail::fake();
+
+    app(AccessRequestService::class)->submit(requestDetails(), 'de');
+
+    Mail::assertSent(AccessConfirmationMail::class, 1);
+    expect($request->refresh()->status())->toBe('unconfirmed');
+});
+
 it('sends an address only a few confirmation mails per day', function () {
     foreach (range(1, 5) as $i) {
         app(AccessRequestService::class)->submit(requestDetails(), 'en');
@@ -339,6 +370,37 @@ it('lets admins invite and decline in the admin area', function () {
 
     Livewire::test(ListAccessRequests::class)->callTableAction('decline', $request)->assertNotified('Request declined.');
     expect($request->refresh()->status())->toBe('declined');
+});
+
+it('lets admins delete a request, so the address can ask again at once', function () {
+    config(['familyos.mail_limits.access_requests_per_address' => 1]);
+    $service = app(AccessRequestService::class);
+    $request = accessRequest();
+    $service->decline($request);
+
+    Mail::fake();
+    $service->submit(requestDetails(), 'de');
+    Mail::assertNothingSent();
+
+    $service->invite($request);
+    $link = '/invite/'.tokenFromUrl(accessInvitationUrl());
+    $this->actingAs(accessAdmin())->withSession([AdminArea::PASSKEY_VERIFIED => true]);
+    Livewire::test(ListAccessRequests::class)->callTableAction('delete', $request)->assertNotified('Request deleted.');
+    expect(AccessRequest::count())->toBe(0);
+    $this->get($link)->assertStatus(410);
+
+    $service->submit(requestDetails(), 'de');
+    Mail::assertSent(AccessConfirmationMail::class, 1);
+});
+
+it('keeps the account when its request is deleted', function () {
+    $request = accessRequest();
+    User::factory()->create(['email' => 'erika@example.com']);
+    app(AccessRequestService::class)->markJoined('erika@example.com');
+
+    app(AccessRequestService::class)->delete($request->refresh());
+
+    expect(AccessRequest::count())->toBe(0)->and(User::where('email', 'erika@example.com')->exists())->toBeTrue();
 });
 
 it('keeps requests away from everyone who is no admin', function () {
