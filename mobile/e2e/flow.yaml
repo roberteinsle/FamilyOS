@@ -69,7 +69,10 @@ appId: ${APP_ID}
 - tapOn: 'Liste \(.*'
 - extendedWaitUntil: { visible: 'Nudeln', timeout: 20000 }
 - tapOn: 'Nudeln'
-- scrollUntilVisible: { element: 'Einkauf abschließen', centerElement: true }
+# The button ends the list, so it never gets to the middle; the extra scroll lifts it above the tab bar.
+- scrollUntilVisible: { element: 'Einkauf abschließen' }
+- scroll
+- waitForAnimationToEnd
 - takeScreenshot: 4f-im-wagen
 - tapOn: 'Einkauf abschließen'
 - extendedWaitUntil: { visible: 'Einkauf abgeschlossen.*', timeout: 20000 }
