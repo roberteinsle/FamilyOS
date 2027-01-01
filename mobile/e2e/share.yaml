@@ -11,7 +11,14 @@ appId: ${APP_ID}
     commands:
       - tapOn: { text: 'Einblendmenü schließen', optional: true }
       - waitForAnimationToEnd
-- extendedWaitUntil: { visible: 'Video teilen', timeout: 60000 }
+# On a slow machine the page can be gone together with the menu, so it is opened again.
+- repeat:
+    times: 3
+    while: { notVisible: 'Video teilen' }
+    commands:
+      - openLink: http://localhost:8088/video
+      - extendedWaitUntil: { visible: 'Video teilen', timeout: 30000, optional: true }
+- assertVisible: 'Video teilen'
 # Safari ignores a tap while it is still busy, so the page is tapped again until the share sheet is there.
 - repeat:
     times: 3

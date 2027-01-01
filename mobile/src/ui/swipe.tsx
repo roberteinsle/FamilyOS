@@ -24,8 +24,6 @@ export function useSwipe(selected: number, count: number, onSelect: (index: numb
     }
   }, [selected, width, x]);
 
-  // The older builder attaches to the list itself. The newer hooks put a view around it, and the
-  // large title would no longer find the list it collapses with.
   const gesture = Gesture.Pan()
     .activeOffsetX([-20, 20])
     .failOffsetY([-12, 12])

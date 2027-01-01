@@ -31,7 +31,10 @@ export const isOverdue = (task: Task) => task.due_on !== null && task.completed_
 
 /** "Fri, Jan 1, 2027": always with the weekday, as on the website. */
 export const dayText = (day: string) =>
-  new Intl.DateTimeFormat(language, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(fromDay(day));
+  new Intl.DateTimeFormat(language, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+    .format(fromDay(day))
+    // iOS writes "Fr. 1. Jan." in German, the website "Fr., 1. Jan.".
+    .replace(/^([^\s\d]+\.) (?=\d+\.)/, '$1, ');
 
 /** "every week", "every 2 days" */
 export function repeatText(days: number): string {

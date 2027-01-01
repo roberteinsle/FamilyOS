@@ -95,57 +95,60 @@ export default function Tasks() {
         </Stack.Toolbar>
       )}
       <GestureDetector gesture={gesture}>
-        <SectionList
-          ref={list}
-          // The first report is the place where the list rests below the large title.
-          onScroll={({ nativeEvent }) => {
-            top.current ??= nativeEvent.contentOffset.y;
-          }}
-          contentInsetAdjustmentBehavior="automatic"
-          keyboardDismissMode="on-drag"
-          stickySectionHeadersEnabled={false}
-          contentContainerStyle={styles.list}
-          sections={sections}
-          keyExtractor={(task) => task.id}
-          ListHeaderComponent={members.length > 1 ? <Choices choices={choices} selected={selected} onSelect={select} label={t('tasks.show')} /> : undefined}
-          renderItem={({ item }) => (
-            <Swiped x={x}>
-              <TaskRow task={item} members={members} onToggle={() => void toggle(item)} />
-            </Swiped>
-          )}
-          renderSectionHeader={({ section }) => (
-            <Swiped x={x}>
-              <Txt variant="headline" accessibilityRole="header" style={styles.header}>
-                {section.title}
-              </Txt>
-            </Swiped>
-          )}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
-          ListFooterComponent={
-            push.state === 'ask' && data !== null && data.tasks !== null && !narrowed ? (
-              <View style={styles.footer}>
-                <Section>
-                  <Row label={t('push.askTasks')} tone="tint" onPress={() => void push.turnOn()} />
-                </Section>
-              </View>
-            ) : undefined
-          }
-          ListEmptyComponent={
-            data === null ? (
-              error === null ? (
-                <ActivityIndicator size="large" style={styles.loading} />
+        {/* The list alone as the child got no swipes on iOS. As its first child it still collapses the large title. */}
+        <View collapsable={false} style={styles.fill}>
+          <SectionList
+            ref={list}
+            // The first report is the place where the list rests below the large title.
+            onScroll={({ nativeEvent }) => {
+              top.current ??= nativeEvent.contentOffset.y;
+            }}
+            contentInsetAdjustmentBehavior="automatic"
+            keyboardDismissMode="on-drag"
+            stickySectionHeadersEnabled={false}
+            contentContainerStyle={styles.list}
+            sections={sections}
+            keyExtractor={(task) => task.id}
+            ListHeaderComponent={members.length > 1 ? <Choices choices={choices} selected={selected} onSelect={select} label={t('tasks.show')} /> : undefined}
+            renderItem={({ item }) => (
+              <Swiped x={x}>
+                <TaskRow task={item} members={members} onToggle={() => void toggle(item)} />
+              </Swiped>
+            )}
+            renderSectionHeader={({ section }) => (
+              <Swiped x={x}>
+                <Txt variant="headline" accessibilityRole="header" style={styles.header}>
+                  {section.title}
+                </Txt>
+              </Swiped>
+            )}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
+            ListFooterComponent={
+              push.state === 'ask' && data !== null && data.tasks !== null && !narrowed ? (
+                <View style={styles.footer}>
+                  <Section>
+                    <Row label={t('push.askTasks')} tone="tint" onPress={() => void push.turnOn()} />
+                  </Section>
+                </View>
+              ) : undefined
+            }
+            ListEmptyComponent={
+              data === null ? (
+                error === null ? (
+                  <ActivityIndicator size="large" style={styles.loading} />
+                ) : (
+                  <LoadError error={error} onRetry={() => void run()} />
+                )
+              ) : data.tasks === null ? (
+                <NoFamily credentials={credentials} />
+              ) : query !== '' ? (
+                <Message symbol="magnifyingglass" title={t('tasks.noMatchTitle')} text={t('tasks.noMatchText')} />
               ) : (
-                <LoadError error={error} onRetry={() => void run()} />
+                <Message symbol="checkmark.circle" title={t('tasks.emptyTitle')} text={t('tasks.emptyText')} />
               )
-            ) : data.tasks === null ? (
-              <NoFamily credentials={credentials} />
-            ) : query !== '' ? (
-              <Message symbol="magnifyingglass" title={t('tasks.noMatchTitle')} text={t('tasks.noMatchText')} />
-            ) : (
-              <Message symbol="checkmark.circle" title={t('tasks.emptyTitle')} text={t('tasks.emptyText')} />
-            )
-          }
-        />
+            }
+          />
+        </View>
       </GestureDetector>
     </>
   );
@@ -188,6 +191,7 @@ function TaskRow({ task, members, onToggle }: { task: Task; members: Member[]; o
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   list: { padding: 16, flexGrow: 1 },
   loading: { paddingVertical: 64 },
   header: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 },
