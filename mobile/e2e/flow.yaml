@@ -11,7 +11,7 @@ appId: ${APP_ID}
 - takeScreenshot: 1b-eingegeben
 - pressKey: Enter
 # A busy runner sometimes loses the key press, then the button does the same.
-- extendedWaitUntil: { visible: 'Schau in deine E-Mails', timeout: 20000, optional: true }
+- extendedWaitUntil: { visible: 'Schau in deine E-Mails', timeout: 60000, optional: true }
 - runFlow:
     when: { notVisible: 'Schau in deine E-Mails' }
     commands:
@@ -24,61 +24,64 @@ appId: ${APP_ID}
 - extendedWaitUntil: { visible: '.*Schwimmtasche packen.*fällig.*', timeout: 120000 }
 - takeScreenshot: 3a-aufgaben
 - tapOn: 'Blumen gießen'
-- extendedWaitUntil: { visible: '.*Blumen gießen.*Von dir erledigt.*', timeout: 20000 }
+- extendedWaitUntil: { visible: '.*Blumen gießen.*Von dir erledigt.*', timeout: 60000 }
 - tapOn: '.*Schwimmtasche packen, fällig.*'
-- extendedWaitUntil: { visible: 'Als erledigt markieren', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Als erledigt markieren', timeout: 60000 }
 - takeScreenshot: 3b-aufgabe
 - tapOn: 'Aufgaben'
-- extendedWaitUntil: { visible: 'Neue Aufgabe', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Neue Aufgabe', timeout: 60000 }
 - tapOn: 'Neue Aufgabe'
-- extendedWaitUntil: { visible: 'Was ist zu tun\?', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Was ist zu tun\?', timeout: 60000 }
 - tapOn: 'Was ist zu tun\?'
 - inputText: 'Kuchen backen'
 - tapOn: 'Max'
 - takeScreenshot: 3c-neue-aufgabe
 - tapOn: 'Sichern'
-- extendedWaitUntil: { visible: '.*Kuchen backen, Max.*', timeout: 20000 }
+- extendedWaitUntil: { visible: '.*Kuchen backen, Max.*', timeout: 60000 }
 - takeScreenshot: 3d-angelegt
 - tapOn: 'Rezepte'
 - extendedWaitUntil: { visible: '.*Käsespätzle.*', timeout: 60000 }
 - takeScreenshot: 3-rezepte
 - tapOn: '.*Käsespätzle.*'
-- extendedWaitUntil: { visible: '500 g Mehl', timeout: 20000 }
+- extendedWaitUntil: { visible: '500 g Mehl', timeout: 60000 }
 - takeScreenshot: 4-rezept
-- scrollUntilVisible: { element: 'Auf die Einkaufsliste', centerElement: true }
+# Not centered: that swings back and forth on a slow machine. The short swipe lifts it above the tab bar.
+- scrollUntilVisible: { element: 'Auf die Einkaufsliste', timeout: 90000 }
+- swipe: { start: '50%,60%', end: '50%,45%' }
+- waitForAnimationToEnd
 - tapOn: 'Auf die Einkaufsliste'
 # Salt is in every kitchen, so it stays unticked.
-- extendedWaitUntil: { visible: '4 Zutaten stehen auf der Einkaufsliste.', timeout: 20000 }
+- extendedWaitUntil: { visible: '4 Zutaten stehen auf der Einkaufsliste.', timeout: 60000 }
 - takeScreenshot: 4b-auf-die-liste
 - tapOn: 'Liste öffnen'
-- extendedWaitUntil: { visible: 'Nudeln', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Nudeln', timeout: 60000 }
 - takeScreenshot: 4c-einkaufsliste
 - tapOn: 'Auswählen'
-- extendedWaitUntil: { visible: 'Wohl wieder dran', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Wohl wieder dran', timeout: 60000 }
 - tapOn: 'Alle 2 nehmen'
-- extendedWaitUntil: { visible: 'Milch, 1 auf der Liste. Eins mehr', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Milch, 1 auf der Liste. Eins mehr', timeout: 60000 }
 - takeScreenshot: 4d-auswaehlen
 - tapOn: 'Milch, 1 auf der Liste. Eins mehr'
 - tapOn: 'Laden oder Marke für Milch'
-- extendedWaitUntil: { visible: 'Laden, auch fürs nächste Mal', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Laden, auch fürs nächste Mal', timeout: 60000 }
 - assertVisible: 'Anzahl: 2'
 - tapOn: 'Edeka'
 - takeScreenshot: 4e-laden
 - tapOn: 'Fertig'
-- extendedWaitUntil: { notVisible: 'Laden, auch fürs nächste Mal', timeout: 20000 }
+- extendedWaitUntil: { notVisible: 'Laden, auch fürs nächste Mal', timeout: 60000 }
 - tapOn: 'Liste \(.*'
-- extendedWaitUntil: { visible: 'Nudeln', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Nudeln', timeout: 60000 }
 - tapOn: 'Nudeln'
 # The button ends the list, so it never gets to the middle; the extra scroll lifts it above the tab bar.
-- scrollUntilVisible: { element: 'Einkauf abschließen' }
+- scrollUntilVisible: { element: 'Einkauf abschließen', timeout: 90000 }
 - scroll
 - waitForAnimationToEnd
 - takeScreenshot: 4f-im-wagen
 - tapOn: 'Einkauf abschließen'
-- extendedWaitUntil: { visible: 'Einkauf abgeschlossen.*', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Einkauf abgeschlossen.*', timeout: 60000 }
 - takeScreenshot: 4g-abgeschlossen
 - tapOn: 'Konto'
-- extendedWaitUntil: { visible: '.*Familie Mustermann.*', timeout: 20000 }
+- extendedWaitUntil: { visible: '.*Familie Mustermann.*', timeout: 60000 }
 - takeScreenshot: 5-konto
 - tapOn: 'Dunkel'
 - waitForAnimationToEnd

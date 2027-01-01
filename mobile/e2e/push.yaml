@@ -17,5 +17,5 @@ appId: ${APP_ID}
 - assertVisible: '300 g Tellerlinsen'
 - takeScreenshot: 11-aus-mitteilung
 - tapOn: 'Konto'
-- extendedWaitUntil: { visible: 'Mitteilungen.*', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Mitteilungen.*', timeout: 60000 }
 - takeScreenshot: 12-konto-mitteilungen
