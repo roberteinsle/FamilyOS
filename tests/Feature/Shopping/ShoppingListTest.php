@@ -66,6 +66,41 @@ it('sets the amount, remembers shop and brand and takes a product off again', fu
     expect(shoppingProducts($erika))->not->toHaveKey('Toilet paper');
 });
 
+it('still knows the shop of the last time, however a product gets back on the list', function (Closure $gone, Closure $back) {
+    $erika = parentUser();
+    put($erika, ['name' => 'Toilet paper', 'quantity' => 1]);
+    put($erika, ['name' => 'Toilet paper', 'shop' => 'Aldi', 'brand' => 'Example']);
+    $gone($erika);
+    expect(ShoppingItem::whereNull('bought_at')->count())->toBe(0);
+
+    $this->travel(5)->days();
+    $back($erika);
+
+    expect(shoppingProducts($erika)['Toilet paper'])->toMatchArray(['quantity' => 1, 'got' => false, 'shop' => 'Aldi', 'brand' => 'Example']);
+})->with([
+    'bought' => function (User $user) {
+        put($user, ['name' => 'Toilet paper', 'got' => true]);
+        test()->postJson('/api/shopping/trips', ['id' => (string) Str::uuid()])->assertJsonPath('data.bought', 1);
+    },
+    'taken off the list' => fn (User $user) => put($user, ['name' => 'Toilet paper', 'quantity' => 0]),
+    'no longer suggested' => fn (User $user) => put($user, ['name' => 'Toilet paper', 'hidden' => true]),
+])->with([
+    'tapped' => fn (User $user) => put($user, ['name' => 'Toilet paper', 'quantity' => 1, 'got' => false]),
+    'typed in lower case' => fn (User $user) => put($user, ['name' => 'toilet paper', 'quantity' => 1, 'got' => false]),
+    'from a recipe' => fn (User $user) => app(ShoppingListSink::class)->add($user->member->family, $user->member, [['name' => 'toilet paper', 'quantity' => '1']]),
+]);
+
+it('keeps a product among the suggestions that was taken off the list before it was bought', function () {
+    $erika = parentUser();
+    put($erika, ['name' => 'Toilet paper', 'quantity' => 1, 'shop' => 'Aldi']);
+    put($erika, ['name' => 'Toilet paper', 'quantity' => 0]);
+
+    expect(shoppingProducts($erika)['Toilet paper'])->toMatchArray(['starter' => true, 'shop' => 'Aldi', 'quantity' => null]);
+
+    boughtOn($erika, 'Toilet paper', [3]);
+    expect(shoppingProducts($erika)['Toilet paper']['starter'])->toBeFalse();
+});
+
 it('can replay every change', function () {
     $erika = parentUser();
     $trip = (string) Str::uuid();

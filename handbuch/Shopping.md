@@ -20,7 +20,7 @@ The tab "Shopping" (`/shopping`) is the family's one shared shopping list. It is
 Tap the shop label on a tile or the number on the list to change a product:
 
 - **Amount** 1 to 99; from 2 on it is shown large and dark on the list.
-- **Shop:** the coloured label, e.g. "Aldi". It stays with the product for the next time.
+- **Shop:** the coloured label, e.g. "Aldi". It stays with the product: whether you tap it, type it or take it from a recipe next time, the shop is already set, also when it was taken off the list in between. This goes by the name, so "Onion" and "Onions" are two products.
 - **Brand** (optional), also remembered.
 - **Shelf:** the product group. The app knows it for about 110 common products; everything new starts under "Other" until you choose a shelf once.
 - **Take off the list**, or **Remove and no longer suggest** for products you do not want to see any more. Adding such a product again brings it back.
