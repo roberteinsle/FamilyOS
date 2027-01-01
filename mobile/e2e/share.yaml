@@ -42,7 +42,7 @@ appId: ${APP_ID}
 - launchApp: { stopApp: false }
 # The tab still shows the recipe from flow.yaml, the second tap goes back to the list.
 - tapOn: 'Rezepte'
-- extendedWaitUntil: { visible: 'Liste öffnen|500 g Mehl|Zubereitung', timeout: 60000 }
+- extendedWaitUntil: { visible: 'Liste öffnen|500 g Mehl|Zubereitung|.*Käsespätzle.*', timeout: 60000 }
 - tapOn: 'Rezepte'
 - extendedWaitUntil: { visible: '.*Bereit zum Prüfen.*', timeout: 90000 }
 - takeScreenshot: 8-entwurf

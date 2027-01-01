@@ -35,6 +35,7 @@ export default function Tasks() {
 
   const list = useRef<SectionList<Task>>(null);
   const top = useRef<number | null>(null);
+  const place = useRef(0);
 
   useLoadOnReturn(run);
 
@@ -61,7 +62,7 @@ export default function Tasks() {
   const selected = chosen === undefined ? 0 : members.indexOf(chosen) + 1;
   const select = (index: number) => {
     setMemberId(index === 0 ? null : (members[index - 1]?.id ?? null));
-    if (top.current !== null) {
+    if (top.current !== null && place.current > top.current) {
       list.current?.getScrollResponder()?.scrollTo({ y: top.current, animated: false });
     }
   };
@@ -101,8 +102,12 @@ export default function Tasks() {
             ref={list}
             // The first report is the place where the list rests below the large title.
             onScroll={({ nativeEvent }) => {
-              top.current ??= nativeEvent.contentOffset.y;
+              place.current = nativeEvent.contentOffset.y;
+              top.current ??= place.current;
             }}
+            scrollEventThrottle={16}
+            // That place is negative; without this a jump there ends at 0, below the title bar.
+            scrollToOverflowEnabled
             contentInsetAdjustmentBehavior="automatic"
             keyboardDismissMode="on-drag"
             stickySectionHeadersEnabled={false}
