@@ -8,7 +8,7 @@
     <h1 class="text-2xl font-semibold">{{ $title }}</h1>
 
     @if ($import ?? null)
-        <p class="notice" role="status">{{ __('The recipe was read for you and is not saved yet. Please compare the amounts with the original, then save.') }}</p>
+        <x-notice>{{ __('The recipe was read for you and is not saved yet. Please compare the amounts with the original, then save.') }}</x-notice>
     @elseif (! $recipe->exists)
         <a href="{{ route('recipes.import') }}" class="btn-secondary">{{ __('Import from a link, photo or text') }}</a>
     @endif

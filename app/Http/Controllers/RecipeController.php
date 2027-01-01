@@ -66,7 +66,7 @@ class RecipeController extends Controller
     {
         $recipe = $this->imports->saveRecipe($this->user($request), $request->recipeData(), $request->photo(), $request->importId(), $request->boolean('remove_image'));
 
-        return redirect()->route('recipes.show', $recipe);
+        return redirect()->route('recipes.show', $recipe)->with('status', 'recipe-saved');
     }
 
     public function show(Request $request, Recipe $recipe): View
@@ -92,14 +92,14 @@ class RecipeController extends Controller
             $this->recipes->removePhoto($user, $recipe);
         }
 
-        return redirect()->route('recipes.show', $recipe);
+        return redirect()->route('recipes.show', $recipe)->with('status', 'recipe-saved');
     }
 
     public function destroy(Request $request, Recipe $recipe): RedirectResponse
     {
         $this->recipes->delete($this->user($request), $recipe);
 
-        return redirect()->route('recipes.index');
+        return redirect()->route('recipes.index')->with('status', 'recipe-deleted');
     }
 
     /** The star that is already chosen removes the rating again. */

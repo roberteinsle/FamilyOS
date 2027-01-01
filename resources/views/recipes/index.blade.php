@@ -10,6 +10,10 @@
         </a>
     </div>
 
+    @if (session('status') === 'recipe-deleted')
+        <x-toast>{{ __('Recipe deleted.') }}</x-toast>
+    @endif
+
     @if ($recipes->isEmpty() && ! $filter->narrows())
         <section class="card">
             <h2 class="text-lg font-semibold">{{ __('No recipes yet') }}</h2>

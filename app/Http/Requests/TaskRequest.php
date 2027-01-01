@@ -72,6 +72,16 @@ class TaskRequest extends FormRequest
     }
 
     /**
+     * Names for error messages, because people see them next to the form.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return ['subtasks.*.title' => __('subtask'), 'images.*' => __('photo')];
+    }
+
+    /**
      * Only the fields the services know; the web form's helper fields are dropped.
      *
      * @return TaskInput
