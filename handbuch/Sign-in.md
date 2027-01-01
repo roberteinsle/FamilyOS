@@ -12,16 +12,17 @@ FamilyOS has no passwords.
 
 With `REGISTRATION_MODE=invite` the landing page and the sign-in page link the form **Request an invitation** (`/request-invitation`): first name, last name, email, phone (optional) and a short answer to "How do you know us?".
 
-1. Every admin gets an email with the name of the person. All other details stay in the admin area.
-2. In the admin area under **Requests**, choose **Send invitation** or **Decline**. Waiting requests come first; the menu shows how many there are.
-3. The invitation goes to the address from the form, works once and is valid for 7 days. Opening it and pressing "Accept invitation" sends a sign-in link to the same address; signing in creates the account. The person can also simply enter the invited address on the sign-in page or in the phone app. **Send again** creates a new link and ends the old one.
-4. Declined people get no email, and an invitation already sent stops working. Another request from the same address is ignored until the old one is deleted.
+1. The person gets an email and confirms the address with a button. Until then nobody else hears about the request, and it does not appear in the admin area. The link is valid for 7 days; sending the form again sends a new one.
+2. Then every admin gets an email with the name of the person. All other details stay in the admin area. The person gets a second email: thank you, the invitation link follows as soon as the invitation is approved.
+3. In the admin area under **Requests**, choose **Send invitation** or **Decline**. Waiting requests come first; the menu shows how many there are.
+4. The invitation goes to the address from the form, works once and is valid for 7 days. Opening it and pressing "Accept invitation" sends a sign-in link to the same address; signing in creates the account. The person can also simply enter the invited address on the sign-in page or in the phone app. **Send again** creates a new link and ends the old one.
+5. Declined people get no email, and an invitation already sent stops working. Another request from the same address is ignored until the old one is deleted.
 
 Invited people create their family and invite its members themselves (see [Family](Family)); those invitations need no approval.
 
-**Form and guide** (button at the top of the page) sets whose name the question uses ("How do you know Erika?") and, if you have one, the address of your own guide to setting up a server, with its language. The landing page links that guide under "Host it yourself", next to this handbook. Both are stored in the database of this instance only.
+**Form and guide** (button at the top of the page) sets whose name the question uses ("How do you know Erika?"), the full name in the second email ("as soon as Erika Mustermann has approved the invitation") and, if you have one, the address of your own guide to setting up a server, with its language. The landing page links that guide under "Host it yourself", next to this handbook. All of this is stored in the database of this instance only.
 
-Requests are deleted 30 days after the decision, or together with the account. Waiting requests stay until you decide. The form always gives the same answer, so it does not reveal whether an address is known; people who already have an account get a sign-in link instead. Limits: 3 requests per minute and 10 per hour per IP address, and a daily limit for the instance (`MAIL_MAX_ACCESS_REQUESTS_PER_DAY`, default 50).
+Requests nobody confirms are deleted after 7 days, all others 30 days after the decision, or together with the account. Confirmed requests stay until you decide. The form always gives the same answer, so it does not reveal whether an address is known; people who already have an account get a sign-in link instead. Limits: 3 requests per minute and 10 per hour per IP address, 3 confirmation emails per address and day, and a daily limit for the instance (`MAIL_MAX_ACCESS_REQUESTS_PER_DAY`, default 50).
 
 ## Admin area
 

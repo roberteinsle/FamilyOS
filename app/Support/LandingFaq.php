@@ -17,7 +17,7 @@ class LandingFaq
         // Only while people can ask for an invitation (App\Support\Registration).
         $invitation = Registration::acceptsRequests() ? [[
             'question' => __('How do I get an invitation?'),
-            'answer' => __('Fill in the form “Request an invitation”. Once it is approved, you get a link by email that is valid for :days days. Then you create your family and invite the others yourself.', ['days' => (int) config('familyos.invitation_ttl_days')]),
+            'answer' => __('Fill in the form “Request an invitation” and confirm your email address. Once it is approved, you get a link by email that is valid for :days days. Then you create your family and invite the others yourself.', ['days' => (int) config('familyos.invitation_ttl_days')]),
         ]] : [];
 
         return [

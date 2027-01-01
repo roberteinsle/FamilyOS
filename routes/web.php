@@ -56,6 +56,12 @@ Route::get('/app/login/{token}', [MagicLinkController::class, 'openApp'])
     ->name('magic-link.open-app');
 Route::get('/.well-known/apple-app-site-association', AppleAppSiteAssociationController::class)->name('apps.apple-association');
 
+// Confirms the address of a request for an invitation; works signed in or not.
+Route::middleware([NoReferrer::class, 'throttle:magic-link-consume'])->group(function () {
+    Route::get('/request-invitation/{token}', [AccessRequestController::class, 'show'])->where('token', SecureToken::PATTERN)->name('access-request.show');
+    Route::post('/request-invitation/{token}', [AccessRequestController::class, 'confirm'])->where('token', SecureToken::PATTERN)->name('access-request.confirm');
+});
+
 // Invitation links work signed in or not; the magic link they send decides.
 Route::middleware([NoReferrer::class])->group(function () {
     Route::get('/invite/{token}', [InvitationController::class, 'show'])

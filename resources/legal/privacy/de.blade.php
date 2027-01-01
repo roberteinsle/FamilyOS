@@ -51,7 +51,7 @@ Die App setzt nur technisch notwendige Cookies: ein Sitzungs-Cookie, das dich an
 @if ($accessRequests)
 ## Anfrage nach einer Einladung
 
-Wenn du eine Einladung anfragst, speichern wir Vorname, Nachname, E-Mail-Adresse, deine Antwort auf die Frage, woher du uns kennst, die Sprache und, wenn du sie angibst, deine Telefonnummer. Die Telefonnummer ist freiwillig. Wir nutzen diese Angaben nur, um über die Anfrage zu entscheiden und dir die Einladung zu schicken (Art. 6 Abs. 1 lit. b DSGVO). Sehen kann sie nur, wer diese Instanz verwaltet.
+Wenn du eine Einladung anfragst, speichern wir Vorname, Nachname, E-Mail-Adresse, deine Antwort auf die Frage, woher du uns kennst, die Sprache und, wenn du sie angibst, deine Telefonnummer. Die Telefonnummer ist freiwillig. Danach bestätigst du deine E-Mail-Adresse über einen Link; erst dann erfahren wir von der Anfrage und schicken dir eine Eingangsbestätigung. Wir nutzen diese Angaben nur, um über die Anfrage zu entscheiden und dir die Einladung zu schicken (Art. 6 Abs. 1 lit. b DSGVO). Sehen kann sie nur, wer diese Instanz verwaltet.
 
 @endif
 ## Konto und Anmeldung
@@ -100,7 +100,7 @@ Eltern können für ihre Familie optional ein eigenes E-Mail-Konto hinterlegen. 
 - Konto- und Familiendaten: bis ihr sie in der App löscht. Eine gelöschte Familie wird nach {{ $graceDays }} Tagen endgültig entfernt, einschließlich aller Fotos.
 - Anmeldelinks: 15 Minuten gültig, danach automatisch samt E-Mail-Adresse gelöscht.
 @if ($accessRequests)
-- Anfragen nach einer Einladung: bis zur Entscheidung, danach noch {{ $requestDays }} Tage. Löschst du dein Konto vorher, wird auch die Anfrage gelöscht.
+- Anfragen nach einer Einladung: ohne Bestätigung der E-Mail-Adresse {{ $confirmDays }} Tage, sonst bis zur Entscheidung, danach noch {{ $requestDays }} Tage. Löschst du dein Konto vorher, wird auch die Anfrage gelöscht.
 @endif
 - Nicht angenommene Einladungen: nach {{ $invitationDays }} Tagen automatisch gelöscht.
 - Server-Logs: {{ $v['log_retention_days'] }} Tage.

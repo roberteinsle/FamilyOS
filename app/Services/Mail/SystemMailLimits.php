@@ -47,7 +47,7 @@ class SystemMailLimits
         return true;
     }
 
-    /** Counts one request for an invitation (a mail to the admin); independent of the address, so it reveals nothing. */
+    /** Counts one request for an invitation (a confirmation mail); independent of the address, so it reveals nothing. */
     public function takeAccessRequest(): void
     {
         if (! $this->take('access-requests', 'access_requests')) {
@@ -55,6 +55,12 @@ class SystemMailLimits
 
             throw ValidationException::withMessages(['email' => __('No more requests can be sent today. Please try again tomorrow.')]);
         }
+    }
+
+    /** Counts one confirmation mail; false when the address has had enough today. */
+    public function takeAccessConfirmation(string $email): bool
+    {
+        return $this->take('access-confirmation-to:'.$this->hash($email), 'access_requests_per_address');
     }
 
     private function take(string $key, string $limit): bool

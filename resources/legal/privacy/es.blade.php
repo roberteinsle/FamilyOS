@@ -51,7 +51,7 @@ La aplicación solo usa cookies técnicamente necesarias: una cookie de sesión 
 @if ($accessRequests)
 ## Solicitud de invitación
 
-Si solicitas una invitación, guardamos tu nombre, tus apellidos, tu dirección de correo electrónico, tu respuesta a la pregunta de qué nos conoces, el idioma y, si lo indicas, tu número de teléfono. El teléfono es opcional. Usamos estos datos solo para decidir sobre la solicitud y enviarte la invitación (art. 6, apdo. 1, letra b) RGPD). Solo pueden verlos las personas que gestionan esta instancia.
+Si solicitas una invitación, guardamos tu nombre, tus apellidos, tu dirección de correo electrónico, tu respuesta a la pregunta de qué nos conoces, el idioma y, si lo indicas, tu número de teléfono. El teléfono es opcional. Después confirmas tu dirección de correo con un enlace; solo entonces conocemos la solicitud y te enviamos un acuse de recibo. Usamos estos datos solo para decidir sobre la solicitud y enviarte la invitación (art. 6, apdo. 1, letra b) RGPD). Solo pueden verlos las personas que gestionan esta instancia.
 
 @endif
 ## Cuenta e inicio de sesión
@@ -100,7 +100,7 @@ Los padres pueden configurar opcionalmente una cuenta de correo propia para su f
 - Datos de la cuenta y de la familia: hasta que los eliminéis en la aplicación. Una familia eliminada se borra definitivamente a los {{ $graceDays }} días, incluidas todas las fotos.
 - Enlaces de acceso: válidos durante 15 minutos; después se eliminan automáticamente junto con la dirección de correo.
 @if ($accessRequests)
-- Solicitudes de invitación: hasta la decisión y después {{ $requestDays }} días más. Si eliminas tu cuenta antes, también se elimina la solicitud.
+- Solicitudes de invitación: {{ $confirmDays }} días si no se confirma la dirección de correo; en caso contrario, hasta la decisión y después {{ $requestDays }} días más. Si eliminas tu cuenta antes, también se elimina la solicitud.
 @endif
 - Invitaciones no aceptadas: se eliminan automáticamente después de {{ $invitationDays }} días.
 - Registros del servidor: {{ $v['log_retention_days'] }} días.

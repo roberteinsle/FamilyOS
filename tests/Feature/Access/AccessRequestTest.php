@@ -2,12 +2,15 @@
 
 use App\Filament\Resources\AccessRequests\AccessRequestResource;
 use App\Filament\Resources\AccessRequests\Pages\ListAccessRequests;
+use App\Mail\AccessConfirmationMail;
 use App\Mail\AccessInvitationMail;
+use App\Mail\AccessReceivedMail;
 use App\Mail\AccessRequestedMail;
 use App\Mail\MagicLinkMail;
 use App\Models\AccessRequest;
 use App\Models\User;
 use App\Services\Access\AccessRequestService;
+use App\Services\Access\RegistrationSettings;
 use App\Services\Family\FamilyDataService;
 use App\Services\Instance\LegalSettings;
 use App\Support\AdminArea;
@@ -34,9 +37,16 @@ function requestDetails(array $overrides = []): array
     ];
 }
 
+function confirmationToken(): string
+{
+    return tokenFromUrl((string) Mail::sent(AccessConfirmationMail::class)->last()?->url);
+}
+
+/** A request whose address is confirmed. */
 function accessRequest(): AccessRequest
 {
     app(AccessRequestService::class)->submit(requestDetails(), 'de');
+    app(AccessRequestService::class)->confirm(confirmationToken());
 
     return AccessRequest::query()->where('email', 'erika@example.com')->sole();
 }
@@ -60,11 +70,27 @@ it('never opens the registration by a typo or a missing value', function (mixed 
     expect(Registration::mode())->toBe($expected);
 })->with([[null, 'invite'], ['', 'invite'], ['opne', 'invite'], ['true', 'invite'], ['Open', 'open'], ['closed', 'closed']]);
 
-it('stores a request and tells the admin only the name', function () {
+it('tells the admin only the name, and only after the address is confirmed', function () {
     $this->get('/request-invitation')->assertOk()->assertSee('How do you know us?')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 
     $this->post('/request-invitation', requestDetails())->assertRedirect('/request-invitation')->assertSessionHasNoErrors();
+    $this->get('/request-invitation')->assertSee('Almost done: please confirm your email address');
+
+    expect(AccessRequest::sole()->status())->toBe('unconfirmed')
+        ->and(app(AccessRequestService::class)->pendingCount())->toBe(0);
+    Mail::assertSent(AccessConfirmationMail::class, fn (AccessConfirmationMail $mail) => $mail->hasTo('erika@example.com'));
+    Mail::assertSentCount(1);
+
+    // GET only shows a button (mail scanners).
+    $link = '/request-invitation/'.confirmationToken();
+    expect(AccessRequest::sole()->confirmation_hash)->toBe(hash('sha256', confirmationToken()));
+    $this->get($link)->assertOk()->assertSee('Confirm email address')->assertHeader('Referrer-Policy', 'no-referrer');
+    Mail::assertSentCount(1);
+
+    // A double click sends nothing twice.
+    $this->post($link)->assertRedirect('/request-invitation');
     $this->get('/request-invitation')->assertSee('Your request has been sent');
+    $this->post($link)->assertRedirect('/request-invitation');
 
     expect(AccessRequest::sole())
         ->email->toBe('erika@example.com')->phone->toBe('+491711234567')->status()->toBe('new');
@@ -74,8 +100,71 @@ it('stores a request and tells the admin only the name', function () {
 
         return $mail->hasTo('admin@example.com');
     });
-    Mail::assertSentCount(1);
+    Mail::assertSent(AccessReceivedMail::class, fn (AccessReceivedMail $mail) => $mail->hasTo('erika@example.com')
+        && str_contains($mail->render(), 'as soon as the invitation is approved'));
+    Mail::assertSentCount(3);
 });
+
+it('confirms from the app', function () {
+    app(AccessRequestService::class)->submit(requestDetails(), 'en');
+
+    $this->postJson('/api/access-requests/'.confirmationToken().'/confirmation')->assertOk();
+    $this->postJson('/api/access-requests/'.str_repeat('a', 64).'/confirmation')->assertStatus(410);
+    expect(AccessRequest::sole()->status())->toBe('new');
+});
+
+it('refuses wrong, replaced and expired confirmation links', function () {
+    $service = app(AccessRequestService::class);
+    $service->submit(requestDetails(), 'en');
+    $first = confirmationToken();
+    $service->submit(requestDetails(['message' => 'Second try']), 'en');
+    $second = confirmationToken();
+
+    $this->get('/request-invitation/'.$first)->assertStatus(410)->assertSee('This link is no longer valid');
+    $this->post('/request-invitation/'.$first)->assertStatus(410);
+    $this->post('/request-invitation/'.str_repeat('a', 64))->assertStatus(410);
+    foreach (["' OR '1'='1", '%27%20OR%201=1%20--', "'; DROP TABLE users; --", strtoupper($second).'x'] as $payload) {
+        $this->get('/request-invitation/'.$payload)->assertNotFound();
+    }
+    expect(AccessRequest::sole())->message->toBe('Second try')->status()->toBe('unconfirmed');
+
+    $this->travel(8)->days();
+    expect($service->confirm($second))->toBeFalse()
+        ->and($service->purgeExpired())->toBe(1)
+        ->and(AccessRequest::count())->toBe(0);
+    $this->post('/request-invitation/'.$second)->assertStatus(410);
+    Mail::assertNotSent(AccessRequestedMail::class);
+});
+
+it('sends an address only a few confirmation mails per day', function () {
+    foreach (range(1, 5) as $i) {
+        app(AccessRequestService::class)->submit(requestDetails(), 'en');
+    }
+
+    Mail::assertSent(AccessConfirmationMail::class, 3);
+});
+
+it('never invites an address nobody confirmed and hides it in the admin area', function () {
+    $service = app(AccessRequestService::class);
+    $service->submit(requestDetails(), 'en');
+    $service->invite(AccessRequest::sole());
+
+    Mail::assertNotSent(AccessInvitationMail::class);
+    expect($service->isInvited('erika@example.com'))->toBeFalse();
+    $this->actingAs(accessAdmin())->withSession([AdminArea::PASSKEY_VERIFIED => true])
+        ->get('/verwaltung/access-requests')->assertOk()->assertDontSee('Erika Mustermann');
+});
+
+it('names the person who decides in the second mail', function (array $settings, string $name) {
+    app(RegistrationSettings::class)->update($settings);
+    accessRequest();
+
+    Mail::assertSent(AccessReceivedMail::class, fn (AccessReceivedMail $mail) => $mail->locale === 'de'
+        && str_contains($mail->render(), 'sobald '.$name.' die Einladung bestätigt hat'));
+})->with([
+    [['inviter_name' => 'Max', 'inviter_full_name' => 'Max Mustermann'], 'Max Mustermann'],
+    [['inviter_name' => 'Max'], 'Max'],
+]);
 
 it('validates every field and keeps the phone number optional', function () {
     $this->post('/request-invitation', [])->assertSessionHasErrors(['first_name', 'last_name', 'email', 'message'])->assertSessionDoesntHaveErrors('phone');
@@ -117,9 +206,9 @@ it('answers the same for known, waiting and declined addresses', function () {
     expect(array_unique($answers, SORT_REGULAR))->toHaveCount(1)
         ->and(AccessRequest::where('email', 'erika@example.com')->sole()->status())->toBe('declined')
         ->and(AccessRequest::where('email', 'max@example.com')->exists())->toBeFalse();
-    // The existing account gets a sign-in link, the new address a request.
+    // The existing account gets a sign-in link, the new address a confirmation mail.
     Mail::assertSent(MagicLinkMail::class, fn (MagicLinkMail $mail) => $mail->hasTo('max@example.com') && ! $mail->isRegistration);
-    Mail::assertSent(AccessRequestedMail::class, 1);
+    Mail::assertSent(AccessConfirmationMail::class, 1);
 });
 
 it('ignores bots and limits requests per visitor and day', function () {
@@ -220,6 +309,7 @@ it('deletes requests 30 days after the decision, waiting ones stay', function ()
     $service = app(AccessRequestService::class);
     $service->decline(accessRequest());
     $service->submit(requestDetails(['email' => 'max@example.com']), 'en');
+    $service->confirm(confirmationToken());
 
     $this->travel(29)->days();
     expect($service->purgeExpired())->toBe(0);

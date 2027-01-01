@@ -8,6 +8,7 @@ use App\Services\Access\RegistrationSettings;
 use App\Services\Mail\SystemMailLimits;
 use App\Support\Registration;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 use function Illuminate\Support\defer;
@@ -36,5 +37,23 @@ class AccessRequestController extends Controller
         }
 
         return redirect()->route('access-request.create')->with('status', 'request-sent');
+    }
+
+    /** The link from the confirmation mail only shows a button, POST confirms (mail scanners only GET). */
+    public function show(string $token, AccessRequestService $requests): Response
+    {
+        abort_unless(Registration::acceptsRequests(), 404);
+        $valid = $requests->canConfirm($token);
+
+        return response()->view('auth.request-confirm', ['token' => $token, 'valid' => $valid], $valid ? 200 : 410);
+    }
+
+    public function confirm(string $token, AccessRequestService $requests): RedirectResponse|Response
+    {
+        abort_unless(Registration::acceptsRequests(), 404);
+
+        return $requests->confirm($token)
+            ? redirect()->route('access-request.create')->with('status', 'request-confirmed')
+            : response()->view('auth.request-confirm', ['token' => $token, 'valid' => false], 410);
     }
 }

@@ -2,7 +2,9 @@
 
 namespace App\Services\Access;
 
+use App\Mail\AccessConfirmationMail;
 use App\Mail\AccessInvitationMail;
+use App\Mail\AccessReceivedMail;
 use App\Mail\AccessRequestedMail;
 use App\Models\AccessRequest;
 use App\Models\User;
@@ -12,13 +14,16 @@ use App\Support\Email;
 use App\Support\SecureToken;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
+use function Illuminate\Support\defer;
+
 /**
- * People ask for an invitation to this instance, an admin sends one or
- * declines. An invited address may create an account until the invitation
+ * People ask for an invitation to this instance and confirm their address; only
+ * then an admin hears about it and sends an invitation or declines. An invited address may create an account until the invitation
  * ends (MagicLinkService::mayRegister); the link in the mail leads to a magic
  * link for exactly that address, like an invitation into a family.
  */
@@ -27,13 +32,17 @@ class AccessRequestService
     /** Requests are deleted this many days after the decision. */
     public const KEEP_DAYS = 30;
 
-    public function __construct(private readonly SystemMailLimits $limits) {}
+    /** The confirmation link works this long; a request nobody confirms is then deleted. */
+    public const CONFIRM_DAYS = 7;
+
+    public function __construct(private readonly SystemMailLimits $limits, private readonly RegistrationSettings $settings) {}
 
     /**
-     * Stores a request and tells the admins. Callers run this after the response
+     * Stores a request and asks for a confirmation of the address. Callers run this after the response
      * (defer) and always show the same message, so nothing reveals whether the
      * address is known: existing accounts get a sign-in link instead, and an
-     * address that is waiting, invited or declined stays as it is.
+     * address that is waiting, invited or declined stays as it is. Sending the
+     * form again before confirming replaces the details and the link.
      *
      * @param  array{first_name: string, last_name: string, email: string, phone?: ?string, message: string}  $data
      */
@@ -49,10 +58,16 @@ class AccessRequestService
 
         $request = AccessRequest::query()->where('email', $email)->first();
 
-        if ($request !== null && ! in_array($request->status(), [AccessRequest::STATUS_EXPIRED, AccessRequest::STATUS_JOINED], true)) {
+        if ($request !== null && ! in_array($request->status(), [AccessRequest::STATUS_UNCONFIRMED, AccessRequest::STATUS_EXPIRED, AccessRequest::STATUS_JOINED], true)) {
             return;
         }
 
+        // Nobody can fill a stranger's mailbox with this form.
+        if (! $this->limits->takeAccessConfirmation($email)) {
+            return;
+        }
+
+        [$token, $hash] = SecureToken::generate();
         $request ??= new AccessRequest;
         $request->forceFill([
             'first_name' => $data['first_name'],
@@ -61,6 +76,9 @@ class AccessRequestService
             'phone' => $data['phone'] ?? null,
             'message' => $data['message'],
             'locale' => $locale,
+            'confirmed_at' => null,
+            'confirmation_hash' => $hash,
+            'confirmation_expires_at' => now()->addDays(self::CONFIRM_DAYS),
             'decided_at' => null,
             'declined_at' => null,
             'token_hash' => null,
@@ -75,13 +93,45 @@ class AccessRequestService
             return; // Sent twice at the same moment.
         }
 
-        $this->notifyAdmins($request);
+        $this->mail($request, new AccessConfirmationMail($this->confirmationUrl($token), $request->first_name));
+    }
+
+    /** Whether the link from the confirmation mail works; also after it was used, until it expires. */
+    public function canConfirm(string $token): bool
+    {
+        return SecureToken::isWellFormed($token) && $this->confirmable($token)->exists();
+    }
+
+    /**
+     * Confirms the address; the admins and the person then get their mails after
+     * the response. A second click changes nothing and sends nothing.
+     */
+    public function confirm(string $token): bool
+    {
+        if (! $this->canConfirm($token)) {
+            return false;
+        }
+
+        // Atomic, so a double click does not send the mails twice.
+        if ($this->confirmable($token)->whereNull('confirmed_at')->update(['confirmed_at' => now()]) === 1) {
+            $request = $this->confirmable($token)->first();
+
+            // Someone who joined through a family in the meantime needs no invitation.
+            if ($request !== null && $request->accepted_at === null) {
+                defer(function () use ($request): void {
+                    $this->notifyAdmins($request);
+                    $this->mail($request, new AccessReceivedMail($request->first_name, $this->settings->decider()));
+                });
+            }
+        }
+
+        return true;
     }
 
     /** Sends the invitation, or a new one; the link of an earlier mail stops working. */
     public function invite(AccessRequest $request): void
     {
-        if ($request->accepted_at !== null) {
+        if ($request->accepted_at !== null || $request->confirmed_at === null) {
             return;
         }
 
@@ -95,12 +145,7 @@ class AccessRequestService
             'invitation_expires_at' => now()->addDays((int) config('familyos.invitation_ttl_days')),
         ])->save();
 
-        try {
-            Mail::to($request->email)->locale($request->locale)->send(new AccessInvitationMail($this->url($token), $request->first_name));
-        } catch (Throwable $e) {
-            // Standard: report a failed mail, never undo the action. The token is not in the message.
-            report($e);
-        }
+        $this->mail($request, new AccessInvitationMail($this->url($token), $request->first_name));
     }
 
     /** The person is not told; an invitation already sent stops working. */
@@ -149,18 +194,52 @@ class AccessRequestService
 
     public function pendingCount(): int
     {
-        return AccessRequest::query()->whereNull('decided_at')->count();
+        return $this->confirmed()->whereNull('decided_at')->count();
+    }
+
+    /**
+     * What admins see: an address nobody confirmed stays out of the list.
+     *
+     * @return Builder<AccessRequest>
+     */
+    public function confirmed(): Builder
+    {
+        return AccessRequest::query()->whereNotNull('confirmed_at');
     }
 
     public function purgeExpired(): int
     {
-        return AccessRequest::query()->where('decided_at', '<=', now()->subDays(self::KEEP_DAYS))->delete();
+        return AccessRequest::query()->where('decided_at', '<=', now()->subDays(self::KEEP_DAYS))->delete()
+            + AccessRequest::query()->whereNull('confirmed_at')->where('confirmation_expires_at', '<=', now())->delete();
     }
 
+    // Host of both links only from APP_URL, never from the request (host header poisoning).
     public function url(string $token): string
     {
-        // Host only from APP_URL, never from the request (host header poisoning).
         return rtrim((string) config('app.url'), '/').'/invite/'.$token;
+    }
+
+    public function confirmationUrl(string $token): string
+    {
+        return rtrim((string) config('app.url'), '/').'/request-invitation/'.$token;
+    }
+
+    /** @return Builder<AccessRequest> */
+    private function confirmable(string $token): Builder
+    {
+        return AccessRequest::query()
+            ->where('confirmation_hash', SecureToken::hash($token))
+            ->where('confirmation_expires_at', '>', now());
+    }
+
+    private function mail(AccessRequest $request, Mailable $mail): void
+    {
+        try {
+            Mail::to($request->email)->locale($request->locale)->send($mail);
+        } catch (Throwable $e) {
+            // Standard: report a failed mail, never undo the action. The token is not in the message.
+            report($e);
+        }
     }
 
     /** @return Builder<AccessRequest> */

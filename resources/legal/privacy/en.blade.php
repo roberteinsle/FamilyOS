@@ -51,7 +51,7 @@ The app only sets technically necessary cookies: a session cookie that keeps you
 @if ($accessRequests)
 ## Requesting an invitation
 
-If you request an invitation, we store your first name, last name, email address, your answer to the question how you know us, the language and, if you enter it, your phone number. The phone number is optional. We use these details only to decide on the request and to send you the invitation (Art. 6(1)(b) GDPR). Only the people who run this instance can see them.
+If you request an invitation, we store your first name, last name, email address, your answer to the question how you know us, the language and, if you enter it, your phone number. The phone number is optional. You then confirm your email address with a link; only after that we hear about the request and send you a receipt. We use these details only to decide on the request and to send you the invitation (Art. 6(1)(b) GDPR). Only the people who run this instance can see them.
 
 @endif
 ## Account and sign-in
@@ -100,7 +100,7 @@ Parents can optionally set up their own email account for their family. Notifica
 - Account and family data: until you delete them in the app. A deleted family is removed for good after {{ $graceDays }} days, including all photos.
 - Sign-in links: valid for 15 minutes, then deleted automatically together with the email address.
 @if ($accessRequests)
-- Requests for an invitation: until the decision, then another {{ $requestDays }} days. If you delete your account before that, the request is deleted too.
+- Requests for an invitation: {{ $confirmDays }} days if the email address is not confirmed, otherwise until the decision, then another {{ $requestDays }} days. If you delete your account before that, the request is deleted too.
 @endif
 - Invitations nobody accepts: deleted automatically after {{ $invitationDays }} days.
 - Server logs: {{ $v['log_retention_days'] }} days.

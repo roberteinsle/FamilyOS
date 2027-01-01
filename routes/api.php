@@ -27,6 +27,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/instance', InstanceController::class)->middleware('throttle:api')->name('api.instance');
 
 Route::post('/access-requests', [AccessRequestController::class, 'store'])->middleware('throttle:access-request')->name('api.access-requests.store');
+Route::post('/access-requests/{token}/confirmation', [AccessRequestController::class, 'confirm'])
+    ->where('token', SecureToken::PATTERN)
+    ->middleware('throttle:magic-link-consume')
+    ->name('api.access-requests.confirm');
 
 // Sign-in of native apps: ask for a link, then exchange it for a token. Same rules and limits as the web.
 Route::middleware('throttle:magic-link-request')->group(function () {

@@ -25,6 +25,16 @@ class AccessRequestController extends Controller
             defer(fn () => $requests->submit($details, $locale));
         }
 
-        return response()->json(['message' => __('Thank you. Your request has been sent.')], 202);
+        return response()->json(['message' => __('Almost done: please confirm your email address')], 202);
+    }
+
+    /** Confirms the address with the token from the mail; the admins then hear about the request. */
+    public function confirm(string $token, AccessRequestService $requests): JsonResponse
+    {
+        abort_unless(Registration::acceptsRequests(), 404);
+
+        return $requests->confirm($token)
+            ? response()->json(['message' => __('Thank you. Your request has been sent.')])
+            : response()->json(['message' => __('This link is no longer valid')], 410);
     }
 }
