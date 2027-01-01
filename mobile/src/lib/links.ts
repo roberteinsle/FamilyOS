@@ -14,6 +14,16 @@ export function routeForLink(link: string): string {
   return login ? `/login/${login[1]}` : invite ? `/invite/${invite[1]}` : '/';
 }
 
+/** The draft a notification is about; its data comes from outside, so only the exact form counts. */
+export function importFromNotification(url: unknown): string | null {
+  return (typeof url === 'string' && url.match(/^\/recipes\/import\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/)?.[1]) || null;
+}
+
+/** A page of the own server, for what the app does not show itself. */
+export function webPageFromNotification(serverUrl: string, url: unknown): string | null {
+  return typeof url === 'string' && /^\/[a-z0-9/-]*$/i.test(url) && !url.startsWith('//') ? `${serverUrl}${url}` : null;
+}
+
 /** "Example.com/" becomes "https://example.com"; null for anything that is not an https address. */
 export function normalizeServerUrl(input: string): string | null {
   const text = input.trim().replace(/\s+/g, '');

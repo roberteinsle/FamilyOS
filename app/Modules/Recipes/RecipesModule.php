@@ -5,12 +5,13 @@ namespace App\Modules\Recipes;
 use App\Http\Resources\RecipeResource;
 use App\Models\Family;
 use App\Modules\Contracts\HasFamilyData;
+use App\Modules\Contracts\HasNotificationTypes;
 use App\Modules\Contracts\Module;
 use App\Services\Recipes\RecipeImageService;
 use App\Services\Recipes\RecipeService;
 
 /** The family's recipe collection (#22); its logic lives in App\Services\Recipes. */
-class RecipesModule implements HasFamilyData, Module
+class RecipesModule implements HasFamilyData, HasNotificationTypes, Module
 {
     public function key(): string
     {
@@ -61,5 +62,10 @@ class RecipesModule implements HasFamilyData, Module
     {
         // Rows cascade with the family row; photo files live on a disk.
         app(RecipeImageService::class)->deleteAllOfFamily($family);
+    }
+
+    public function notificationTypes(): array
+    {
+        return ['recipe_import' => __('A recipe you shared from another app was read')];
     }
 }

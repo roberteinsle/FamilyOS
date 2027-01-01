@@ -75,11 +75,17 @@ Lorsque vous importez une recette à partir d'un lien, notre serveur ouvre cette
 ## Enfants
 
 Les parents ajoutent leurs enfants à la famille et sont responsables de leurs données. Les enfants de moins de 16 ans n'obtiennent un compte personnel qu'avec le consentement de leurs parents : un parent les invite et confirme ce consentement, dont nous enregistrons la date. Toute autre personne confirme, lors de la création du compte, avoir au moins {{ $minimumAge }} ans.
-@if ($webPush)
+@if ($webPush || $appPush)
 
 ## Notifications push
+@if ($webPush)
 
 Si vous activez les notifications push, nous enregistrons l'adresse que votre navigateur attribue à cet effet ainsi que les clés correspondantes. Les notifications passent par le service push de l'éditeur de votre navigateur (par ex. Apple, Google, Mozilla ou Microsoft). Le contenu est chiffré ; le service voit seulement qu'un message est remis. La base juridique est votre consentement (art. 6, par. 1, point a) RGPD), que vous pouvez retirer à tout moment dans l'application ou dans votre navigateur.
+@endif
+@if ($appPush)
+
+Si vous autorisez les notifications dans l'application iPhone, nous enregistrons l'identifiant qu'Apple attribue pour cela à l'application sur votre iPhone. Les notifications passent par le service push d'Apple. Elles sont chiffrées pendant le transport, mais Apple peut techniquement lire leur contenu, par exemple le titre d'une tâche ou d'une recette. Nous supprimons l'identifiant lorsque vous vous déconnectez de l'application. La base juridique est votre consentement (art. 6, par. 1, point a) RGPD), que vous pouvez retirer à tout moment dans les réglages de votre iPhone.
+@endif
 @endif
 
 ## E-mails

@@ -49,6 +49,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       'expo-image',
       'expo-web-browser',
       ['expo-secure-store', { faceIDPermission: false }],
+      // The server pushes through Apple directly. TestFlight and the App Store use the production service.
+      ['expo-notifications', { mode: 'production' }],
       ['expo-localization', { supportedLocales: { ios: ['en', 'de', 'fr', 'es'] } }],
       ['expo-splash-screen', { backgroundColor: '#fbf4e2', dark: { backgroundColor: '#000000' }, image: './assets/splash.png', imageWidth: 120 }],
     ],

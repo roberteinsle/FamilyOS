@@ -5,8 +5,9 @@ import { ActivityIndicator, Alert } from 'react-native';
 
 import { t } from '@/i18n';
 import { ApiError, type Credentials, deleteAccount, fetchInstance, fetchMe } from '@/lib/api';
+import { usePush } from '@/lib/push';
 import { useCredentials, useLoad, useSession } from '@/lib/session';
-import { errorText, LoadError, Page, Row, Section } from '@/ui/kit';
+import { errorText, LoadError, Page, Row, Section, Txt } from '@/ui/kit';
 
 const LEGAL = ['imprint', 'privacy', 'terms'] as const;
 
@@ -20,6 +21,7 @@ export default function Account() {
   const credentials = useCredentials();
   const { signOut, forget } = useSession();
   const { data, error, run } = useLoad(loadAccount);
+  const push = usePush();
 
   useEffect(() => {
      
@@ -68,6 +70,20 @@ export default function Account() {
           {data.me.member !== null && <Row label={t('account.name')} value={data.me.member.name} />}
           {data.me.family !== null && <Row label={t('account.family')} value={data.me.family.name} />}
           <Row label={t('account.email')} value={data.me.email} />
+        </Section>
+      )}
+      {push.state !== 'hidden' && (
+        <Section
+          footer={
+            <Txt variant="footnote" tone="secondary">
+              {t(push.state === 'ask' ? 'push.why' : 'push.settings')}
+            </Txt>
+          }>
+          {push.state === 'ask' ? (
+            <Row label={t('push.turnOn')} tone="tint" onPress={() => void push.turnOn()} />
+          ) : (
+            <Row label={t('push.title')} value={t(push.state === 'on' ? 'push.on' : 'push.off')} onPress={() => void push.turnOn()} />
+          )}
         </Section>
       )}
       <Section header={t('account.about')}>

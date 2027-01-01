@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notification;
 
 /**
  * Laravel notification channel for Web Push; notifications implement
- * HasWebPush. APNs for a native app can be added later as another channel.
+ * HasWebPush. AppPushChannel sends the same message to the iPhone app.
  */
 class WebPushChannel
 {

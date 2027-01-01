@@ -42,7 +42,8 @@ const video = `<!doctype html><meta charset="utf-8"><meta name="viewport" conten
 const routes = {
   'GET /api/recipe-imports': () => imports,
   'POST /api/recipe-imports': startImport,
-  'GET /api/instance': () => ({ name: 'FamilyOS', api_version: 1, legal: { imprint: 'https://example.com/imprint', privacy: 'https://example.com/privacy' } }),
+  'GET /api/instance': () => ({ name: 'FamilyOS', api_version: 1, legal: { imprint: 'https://example.com/imprint', privacy: 'https://example.com/privacy' }, push: { app_push: true } }),
+  'PUT /api/push-device': () => null,
   'POST /api/auth/magic-link': () => ({ expires_in_minutes: 15 }),
   'POST /api/auth/token': () => ({ token: '1|sample' }),
   'GET /api/me': () => ({ email: 'erika@example.com', locale: 'de', member: { id: '1', name: 'Erika' }, family: { id: '1', name: 'Familie Mustermann' } }),

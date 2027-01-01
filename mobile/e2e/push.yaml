@@ -1,0 +1,14 @@
+# Runs after share.yaml, while the workflow sends a notification every few seconds.
+appId: ${APP_ID}
+---
+# From a closed app, the harder case.
+- stopApp
+- pressKey: Home
+- extendedWaitUntil: { visible: '.*Dein Rezept ist bereit zum Prüfen.*', timeout: 90000 }
+- takeScreenshot: 10-mitteilung
+- tapOn: '.*Dein Rezept ist bereit zum Prüfen.*'
+- extendedWaitUntil: { visible: '300 g Tellerlinsen', timeout: 60000 }
+- takeScreenshot: 11-aus-mitteilung
+- tapOn: 'Konto'
+- extendedWaitUntil: { visible: 'Mitteilungen.*', timeout: 20000 }
+- takeScreenshot: 12-konto-mitteilungen

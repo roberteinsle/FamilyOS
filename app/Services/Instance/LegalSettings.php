@@ -8,6 +8,7 @@ use App\Models\Setting;
 use App\Services\Access\AccessRequestService;
 use App\Services\Ai\AiProvider;
 use App\Services\Ai\AiProviders;
+use App\Services\Push\ApnsSender;
 use App\Services\Push\WebPushSender;
 use App\Services\Recipes\Import\RecipeImportService;
 use App\Support\Registration;
@@ -239,6 +240,7 @@ class LegalSettings
             'app' => self::escape((string) config('app.name')),
             'url' => self::escape((string) config('app.url')),
             'webPush' => WebPushSender::configured(),
+            'appPush' => ApnsSender::configured(),
             'graceDays' => Family::DELETION_GRACE_DAYS,
             'accessRequests' => Registration::acceptsRequests(),
             'confirmDays' => AccessRequestService::CONFIRM_DAYS,

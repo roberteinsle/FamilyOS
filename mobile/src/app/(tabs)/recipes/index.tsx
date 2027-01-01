@@ -7,9 +7,10 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Vie
 
 import { formatNumber, t } from '@/i18n';
 import { ApiError, type Credentials, fetchImports, fetchMe, fetchRecipes, imageSource, type Recipe, type RecipeImport } from '@/lib/api';
+import { usePush } from '@/lib/push';
 import { importName, searchRecipes } from '@/lib/recipes';
 import { useCredentials, useLoad, useLoadOnReturn, useRepeatWhile } from '@/lib/session';
-import { Button, LoadError, Message, Section, styles as kit, Txt } from '@/ui/kit';
+import { Button, LoadError, Message, Row, Section, styles as kit, Txt } from '@/ui/kit';
 import { colors } from '@/ui/theme';
 
 /** recipes is null for someone who is signed in, but not in a family yet. */
@@ -35,6 +36,7 @@ export default function Recipes() {
   const credentials = useCredentials();
   const { data, error, run, refresh, refreshing } = useLoad(loadRecipes);
   const [query, setQuery] = useState('');
+  const push = usePush();
 
   const recipes = data?.recipes ?? [];
   const imports = data?.imports ?? [];
@@ -62,6 +64,7 @@ export default function Recipes() {
               {imports.map((entry) => (
                 <ImportRow key={entry.id} entry={entry} />
               ))}
+              {push.state === 'ask' && <Row label={t('push.askRecipes')} tone="tint" onPress={() => void push.turnOn()} />}
             </Section>
           ) : undefined
         }

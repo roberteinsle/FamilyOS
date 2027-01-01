@@ -75,11 +75,17 @@ Wenn du ein Rezept aus einem Link einliest, ruft unser Server diese Seite auf; d
 ## Kinder
 
 Eltern legen ihre Kinder in der Familie an und sind für deren Daten verantwortlich. Kinder unter 16 Jahren bekommen ein eigenes Konto nur mit Einwilligung der Eltern: Ein Elternteil lädt sie ein und bestätigt dabei die Einwilligung, den Zeitpunkt speichern wir. Alle anderen bestätigen beim Anlegen des Kontos, mindestens {{ $minimumAge }} Jahre alt zu sein.
-@if ($webPush)
+@if ($webPush || $appPush)
 
 ## Push-Benachrichtigungen
+@if ($webPush)
 
 Wenn du Push-Benachrichtigungen einschaltest, speichern wir die Adresse, die dein Browser dafür vergibt, und die zugehörigen Schlüssel. Benachrichtigungen laufen über den Push-Dienst des Browser-Herstellers (z. B. Apple, Google, Mozilla oder Microsoft). Der Inhalt ist verschlüsselt; der Dienst sieht nur, dass eine Nachricht zugestellt wird. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit in der App oder im Browser widerrufen kannst.
+@endif
+@if ($appPush)
+
+Wenn du in der iPhone-App Mitteilungen erlaubst, speichern wir die Kennung, die Apple der App auf deinem iPhone dafür gibt. Mitteilungen laufen über den Push-Dienst von Apple. Übertragen werden sie verschlüsselt, Apple kann ihren Inhalt technisch aber lesen, zum Beispiel den Titel einer Aufgabe oder eines Rezepts. Wir löschen die Kennung, wenn du dich in der App abmeldest. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit in den Einstellungen deines iPhones widerrufen kannst.
+@endif
 @endif
 
 ## E-Mails

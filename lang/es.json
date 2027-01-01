@@ -719,5 +719,10 @@
     "Delete the request of :name?": "¿Eliminar la solicitud de :name?",
     "The details of the request are deleted. The account stays.": "Se eliminan los datos de la solicitud. La cuenta se mantiene.",
     "The details are deleted and an invitation already sent stops working. :email can ask again right away.": "Se eliminan los datos y una invitación ya enviada deja de ser válida. :email puede volver a solicitarla de inmediato.",
-    "Request deleted.": "Solicitud eliminada."
+    "Request deleted.": "Solicitud eliminada.",
+    "Your recipe is ready to check": "Tu receta está lista para revisar",
+    "The recipe could not be read": "No se pudo leer la receta",
+    "A recipe you shared from another app was read": "Se ha leído una receta que compartiste desde otra aplicación",
+    "Push notifications of the iPhone app are set up": "Las notificaciones push de la aplicación para iPhone están configuradas",
+    "Optional. Set APNS_KEY and APNS_KEY_ID to the key from your Apple developer account.": "Opcional. Define APNS_KEY y APNS_KEY_ID con la clave de tu cuenta de desarrollador de Apple."
 }

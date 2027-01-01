@@ -6,6 +6,7 @@ use App\Models\FamilyMailSettings;
 use App\Models\Member;
 use App\Models\Task;
 use App\Models\User;
+use App\Notifications\Channels\AppPushChannel;
 use App\Notifications\Channels\WebPushChannel;
 use App\Notifications\TaskCompletedNotification;
 use App\Services\Mail\FamilyMailerFactory;
@@ -183,7 +184,7 @@ it('falls back to push when the family has no mail account', function () {
 
     expect(app(NotificationPreferenceService::class)
         ->channels($erika, new TaskCompletedNotification(Task::factory()->create(['family_id' => $erika->member->family_id]), $erika->member)))
-        ->toBe([WebPushChannel::class]);
+        ->toBe([WebPushChannel::class, AppPushChannel::class]);
 });
 
 it('stops at the daily limit and keeps the action done when mail fails', function () {

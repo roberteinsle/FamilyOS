@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RecipeImportRequest;
 use App\Http\Resources\RecipeImportResource;
 use App\Models\User;
+use App\Services\Auth\AppTokenService;
 use App\Services\Recipes\Import\RecipeImportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,9 +26,10 @@ class RecipeImportController extends Controller
             ->additional(['meta' => ['ai_available' => $this->imports->aiAvailable($user)]]);
     }
 
-    public function store(RecipeImportRequest $request): JsonResponse
+    public function store(RecipeImportRequest $request, AppTokenService $tokens): JsonResponse
     {
-        $import = $this->imports->start($this->user($request), $request->importData(), $request->photo());
+        $user = $this->user($request);
+        $import = $this->imports->start($user, $request->importData(), $request->photo(), notify: $tokens->current($user) !== null);
 
         return (new RecipeImportResource($import))->response()->setStatusCode(202);
     }
