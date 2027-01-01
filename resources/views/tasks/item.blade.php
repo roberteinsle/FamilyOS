@@ -2,9 +2,10 @@
 @php
     $done = $task->isDone();
     $mayChange = $me->isParent() || $task->created_by_id === $me->id;
+    $mayRepeat = $task->repeat_days && $mayChange && ! $done;
     $subtasksDone = $task->subtasks->filter->isDone()->count();
 @endphp
-<li class="task flex items-start gap-3 py-3" data-task-id="{{ $task->id }}" data-done="{{ $done ? '1' : '0' }}">
+<li class="task flex items-start gap-3 py-3" data-task-id="{{ $task->id }}" data-done="{{ $done ? '1' : '0' }}" @if ($task->repeat_days) data-repeats @endif>
     @include('tasks.check', ['task' => $task])
     <div class="min-w-0 flex-1">
         <p class="task-title break-words font-medium">
@@ -20,10 +21,16 @@
             @else
                 @include('tasks.avatars', ['task' => $task, 'me' => $me])
             @endif
-            @if ($task->due_on)
-                @php($date = $task->due_on->locale(app()->getLocale())->isoFormat('ll'))
+            @if ($task->due_on || $task->repeat_days)
                 @if ($done)<span aria-hidden="true">·</span>@endif
-                <span class="{{ $task->isOverdue() ? 'text-danger' : '' }}">{{ $task->isOverdue() ? __('overdue since :date', ['date' => $date]) : __('due :date', ['date' => $date]) }}</span>
+                <span>
+                    @if ($task->due_on)<span class="{{ $task->isOverdue() ? 'text-danger' : '' }}">{{ __($task->isOverdue() ? 'overdue since :date' : 'due :date', ['date' => $task->dueLabel()]) }}</span>@endif{{ $task->due_on && $task->repeat_days ? ',' : '' }}
+                    @if ($mayRepeat)
+                        <button type="button" class="repeat-link" popovertarget="repeat-{{ $task->id }}" aria-label="{{ __('Change repetition: :repeat', ['repeat' => $task->repeatLabel()]) }}">{{ $task->repeatLabel() }}</button>
+                    @elseif ($task->repeat_days)
+                        {{ $task->repeatLabel() }}
+                    @endif
+                </span>
             @endif
             @if ($task->subtasks->isNotEmpty())
                 <span aria-hidden="true">·</span> <span>{{ __(':done of :total steps', ['done' => $subtasksDone, 'total' => $task->subtasks->count()]) }}</span>
@@ -32,6 +39,21 @@
                 <span aria-hidden="true">·</span> <span>{{ $task->completer->is($me) ? __('done by you') : __('done by :name', ['name' => $task->completer->name]) }}</span>
             @endif
         </p>
+        @if ($mayRepeat)
+            {{-- Opens without JavaScript, too (popover). --}}
+            <div id="repeat-{{ $task->id }}" popover class="sheet" role="dialog" aria-labelledby="repeat-title-{{ $task->id }}">
+                <h3 id="repeat-title-{{ $task->id }}" class="text-lg font-semibold break-words">{{ $task->title }}</h3>
+                <form method="POST" action="{{ route('tasks.repeat', $task) }}" class="mt-3 flex flex-col gap-4" data-task-action="repeat">
+                    @csrf
+                    @method('PUT')
+                    @include('tasks.repeat', ['days' => $task->repeat_days, 'key' => $task->id])
+                    <div class="flex gap-3">
+                        <button type="button" class="btn-secondary" popovertarget="repeat-{{ $task->id }}" popovertargetaction="hide">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn-primary">{{ __('Save') }}</button>
+                    </div>
+                </form>
+            </div>
+        @endif
         @if ($task->notes)
             <p class="mt-1 text-sm break-words whitespace-pre-line">{{ \App\Support\Linkify::html($task->notes) }}</p>
         @endif
@@ -95,9 +117,9 @@
             @endunless
             <form method="POST" action="{{ route('tasks.destroy', $task) }}" data-task-action="delete"
                   data-confirm-title="{{ __('Delete task?') }}"
-                  data-confirm-text="{{ $task->images->isNotEmpty() || $task->subtasks->isNotEmpty()
+                  data-confirm-text="{{ ($task->images->isNotEmpty() || $task->subtasks->isNotEmpty()
                       ? __('":title" will be deleted for the whole family, including its photos and subtasks.', ['title' => $task->title])
-                      : __('":title" will be deleted for the whole family.', ['title' => $task->title]) }}"
+                      : __('":title" will be deleted for the whole family.', ['title' => $task->title])).($task->repeat_days && ! $done ? ' '.__('It will not come back.') : '') }}"
                   data-confirm-action="{{ __('Delete task') }}">
                 @csrf
                 @method('DELETE')

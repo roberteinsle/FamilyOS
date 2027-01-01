@@ -39,11 +39,11 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | DELETE | `/api/members/{id}/avatar` | Remove the picture and its file (the member itself or a parent) |
 | POST | `/api/members/{id}/invitation` | Invite an `email` into the member; for a child `parental_consent: true` is required |
 | GET | `/api/tasks` | Tasks; `?since=<ISO 8601>` returns changes since then, including deleted tasks (`deleted_at`). Optional, can be combined: `q` (search in title, note and subtask titles, up to 100 characters), `assignee` (member UUID: tasks for that member plus tasks for everyone; `everyone`: only tasks without assignees), `status` (`open`, `done`, `all` = default), `sort` (`oldest` = default, `newest`, `due`, `title`, `smart` = pinned first, then by due date, like the task page). Unknown values return 422. |
-| POST | `/api/tasks` | Create (`title`, optional `notes`, `due_on` as `YYYY-MM-DD`, `assignee_ids` (list of member UUIDs, empty = for everyone), `pinned` (bool), `subtasks` (list of `{id?, title}`, up to 50), `id` as UUID for offline creation). Sending the same `id` again returns the existing task (200) instead of a duplicate. The older `assignee_id` (one member) is still accepted. |
-| PATCH | `/api/tasks/{id}` | Change `title`, `notes`, `due_on`, `assignee_ids` (replaces the whole list), `pinned` (creator or parent). Fields not sent stay as they are. |
+| POST | `/api/tasks` | Create (`title`, optional `notes`, `due_on` as `YYYY-MM-DD`, `repeat_days` (1–365, `null` = does not repeat), `assignee_ids` (list of member UUIDs, empty = for everyone), `pinned` (bool), `subtasks` (list of `{id?, title}`, up to 50), `id` as UUID for offline creation). Sending the same `id` again returns the existing task (200) instead of a duplicate. The older `assignee_id` (one member) is still accepted. |
+| PATCH | `/api/tasks/{id}` | Change `title`, `notes`, `due_on`, `repeat_days` (`null` ends the repetition), `assignee_ids` (replaces the whole list), `pinned` (creator or parent). Fields not sent stay as they are. |
 | DELETE | `/api/tasks/{id}` | Delete (soft delete; creator or parent) |
-| PUT | `/api/tasks/{id}/done` | Tick off (any family member). Ticking off a done task changes nothing. |
-| DELETE | `/api/tasks/{id}/done` | Reopen (any family member) |
+| PUT | `/api/tasks/{id}/done` | Tick off (any family member). Ticking off a done task changes nothing. With `repeat_days` the server creates the next task in the same step; load the list again to get it (`repeated_from_id` names the task it follows). |
+| DELETE | `/api/tasks/{id}/done` | Reopen (any family member). Deletes the next task of a repeating one, unless someone has already changed it. |
 | POST | `/api/tasks/{id}/subtasks` | Add a subtask (`title`, optional `id` as UUID; creator or parent). Same `id` again returns the existing subtask (200). |
 | PATCH | `/api/tasks/{id}/subtasks/{subtask}` | Rename (`title`; creator or parent) |
 | DELETE | `/api/tasks/{id}/subtasks/{subtask}` | Delete (soft delete; creator or parent) |
@@ -79,7 +79,7 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 
 ## Offline sync
 
-A task in the answer carries `assignee_ids`, `pinned_at`, its `subtasks` (each with `id`, `title`, `position`, `completed_at`, `completed_by_id`) and its `images` (each with `id`, `url`, `width`, `height`, `size`). A change to its assignees, subtasks or photos also updates the task's `updated_at`, so `?since=` returns the whole task again.
+A task in the answer carries `repeat_days`, `repeated_from_id`, `assignee_ids`, `pinned_at`, its `subtasks` (each with `id`, `title`, `position`, `completed_at`, `completed_by_id`) and its `images` (each with `id`, `url`, `width`, `height`, `size`). A change to its assignees, subtasks or photos also updates the task's `updated_at`, so `?since=` returns the whole task again.
 
 Records use UUIDs chosen by the server or the client, `updated_at` and soft deletes. A client stores `meta.server_time` from the last sync and asks for `?since=` that value next time. Members and tasks of other families answer 404.
 

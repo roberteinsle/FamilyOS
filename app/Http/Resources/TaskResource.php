@@ -20,6 +20,9 @@ class TaskResource extends JsonResource
             'title' => $this->title,
             'notes' => $this->notes,
             'due_on' => $this->due_on?->toDateString(),
+            // Days until it comes back after ticking off; null: does not repeat.
+            'repeat_days' => $this->repeat_days,
+            'repeated_from_id' => $this->repeated_from_id,
             // Empty: for everyone.
             'assignee_ids' => $this->assignees->map(fn (Member $member) => $member->id)->values(),
             'pinned_at' => $this->pinned_at?->toIso8601String(),

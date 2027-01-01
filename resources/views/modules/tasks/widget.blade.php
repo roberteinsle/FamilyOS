@@ -25,7 +25,7 @@
         <ul class="mt-2 divide-y divide-line">
             @foreach ($tasks as $task)
                 @php($overdue = $task->isOverdue())
-                <li class="task flex items-start gap-3 py-3" data-task-id="{{ $task->id }}" data-done="0" data-task-overdue="{{ $overdue ? '1' : '0' }}">
+                <li class="task flex items-start gap-3 py-3" data-task-id="{{ $task->id }}" data-done="0" data-task-overdue="{{ $overdue ? '1' : '0' }}" @if ($task->repeat_days) data-repeats @endif>
                     @include('tasks.check', ['task' => $task, 'from' => 'home'])
                     <div class="min-w-0 flex-1">
                         <p class="task-title break-words font-medium">
@@ -38,8 +38,9 @@
                         <p class="text-sm text-muted">
                             @include('tasks.assignees', ['task' => $task, 'me' => $me])
                             @if ($task->due_on)
-                                @php($date = $task->due_on->locale(app()->getLocale())->isoFormat('ll'))
-                                · <span class="{{ $overdue ? 'text-danger' : '' }}">{{ $overdue ? __('overdue since :date', ['date' => $date]) : __('due :date', ['date' => $date]) }}</span>
+                                · <span class="{{ $overdue ? 'text-danger' : '' }}">{{ __($overdue ? 'overdue since :date' : 'due :date', ['date' => $task->dueLabel()]) }}</span>{{ $task->repeat_days ? ', '.$task->repeatLabel() : '' }}
+                            @elseif ($task->repeat_days)
+                                · {{ $task->repeatLabel() }}
                             @endif
                         </p>
                     </div>
