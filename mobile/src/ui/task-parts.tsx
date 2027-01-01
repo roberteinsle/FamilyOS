@@ -3,7 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { language, t } from '@/i18n';
 import type { Member, Task } from '@/lib/api';
-import { daysUntil, fromDay } from '@/lib/tasks';
+import { daysUntil, fromDay, repeatUnit } from '@/lib/tasks';
 
 import { colors } from './theme';
 
@@ -29,19 +29,25 @@ export const assigneeNames = (task: Task, members: Member[]) =>
 
 export const isOverdue = (task: Task) => task.due_on !== null && task.completed_at === null && daysUntil(task.due_on) < 0;
 
-/** "today", "tomorrow" or the date. */
-export function dayText(day: string): string {
-  const days = daysUntil(day);
+/** "Fri, Jan 1, 2027": always with the weekday, as on the website. */
+export const dayText = (day: string) =>
+  new Intl.DateTimeFormat(language, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(fromDay(day));
 
-  return days === 0
-    ? t('task.today')
-    : days === 1
-      ? t('task.tomorrow')
-      : new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric' }).format(fromDay(day));
+/** "every week", "every 2 days" */
+export function repeatText(days: number): string {
+  const { unit, count } = repeatUnit(days);
+
+  return count === 1 ? t(unit === 'week' ? 'task.everyWeek' : 'task.everyDay') : t(unit === 'week' ? 'task.everyWeeks' : 'task.everyDays', { count });
 }
 
+/** "due Fri, Jan 1, 2027, every 2 weeks" */
 export function dueText(task: Task): string | null {
-  return task.due_on === null ? null : t(isOverdue(task) ? 'task.overdue' : 'task.dueOn', { date: dayText(task.due_on) });
+  const parts = [
+    task.due_on === null ? null : t(isOverdue(task) ? 'task.overdue' : 'task.dueOn', { date: dayText(task.due_on) }),
+    task.repeat_days ? repeatText(task.repeat_days) : null,
+  ].filter((part) => part !== null);
+
+  return parts.length === 0 ? null : parts.join(', ');
 }
 
 const styles = StyleSheet.create({

@@ -9,7 +9,7 @@ import { ApiError, type Credentials, deleteTask, fetchMembers, fetchTask, imageS
 import { useCredentials, useLoad, useLoadOnReturn } from '@/lib/session';
 import { mayChange, noteParts } from '@/lib/tasks';
 import { Button, LoadError, Message, Page, refusalText, Row, Section, styles as kit, Txt } from '@/ui/kit';
-import { assigneeNames, Check, dayText, dueText, isOverdue, nameOf } from '@/ui/task-parts';
+import { assigneeNames, Check, dayText, dueText, isOverdue, nameOf, repeatText } from '@/ui/task-parts';
 
 export default function TaskScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -153,6 +153,7 @@ export default function TaskScreen() {
         <Section>
           <Row label={t('task.for')} value={assigneeNames(task, members)} />
           {task.due_on !== null && <Row label={t('task.due')} value={dayText(task.due_on)} />}
+          {!!task.repeat_days && <Row label={t('task.repeat')} value={repeatText(task.repeat_days)} />}
           {creator !== null && <Row label={t('task.from')} value={creator} />}
           {finisher !== null && <Row label={t('task.doneBy')} value={finisher} />}
         </Section>

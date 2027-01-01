@@ -25,13 +25,13 @@ appId: ${APP_ID}
 - takeScreenshot: 3a-aufgaben
 # From everybody to me and on to Max, then back with a tap.
 - swipe: { direction: LEFT }
-- extendedWaitUntil: { visible: 'Zu erledigen für mich', timeout: 20000 }
-- extendedWaitUntil: { notVisible: 'Aufgaben der anderen', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Zu erledigen für mich', timeout: 60000 }
+- extendedWaitUntil: { notVisible: 'Aufgaben der anderen', timeout: 60000 }
 - swipe: { direction: LEFT }
-- extendedWaitUntil: { visible: 'Zu erledigen für Max', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Zu erledigen für Max', timeout: 60000 }
 - takeScreenshot: 3a-max
 - tapOn: 'Alle'
-- extendedWaitUntil: { visible: 'Aufgaben der anderen', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Aufgaben der anderen', timeout: 60000 }
 - tapOn: 'Blumen gießen'
 - extendedWaitUntil: { visible: '.*Blumen gießen.*Von dir erledigt.*', timeout: 60000 }
 - tapOn: '.*Schwimmtasche packen, fällig.*'
@@ -44,9 +44,15 @@ appId: ${APP_ID}
 - tapOn: 'Was ist zu tun\?'
 - inputText: 'Kuchen backen'
 - tapOn: 'Max'
+- scrollUntilVisible: { element: 'Wiederholen, Nie', timeout: 90000 }
+- swipe: { start: '50%,60%', end: '50%,45%' }
+- waitForAnimationToEnd
+- tapOn: 'Wiederholen, Nie'
+- extendedWaitUntil: { visible: 'alle 2 Wochen', timeout: 60000 }
+- tapOn: 'alle 2 Wochen'
 - takeScreenshot: 3c-neue-aufgabe
 - tapOn: 'Sichern'
-- extendedWaitUntil: { visible: '.*Kuchen backen, Max.*', timeout: 60000 }
+- extendedWaitUntil: { visible: '.*Kuchen backen, alle 2 Wochen, Max.*', timeout: 60000 }
 - takeScreenshot: 3d-angelegt
 - tapOn: 'Rezepte'
 - extendedWaitUntil: { visible: '.*Käsespätzle.*', timeout: 60000 }

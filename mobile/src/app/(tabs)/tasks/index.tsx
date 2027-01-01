@@ -75,6 +75,10 @@ export default function Tasks() {
     replace({ ...task, completed_at: finish ? new Date().toISOString() : null, completed_by_id: finish ? (members.find((member) => member.is_me)?.id ?? null) : null });
     try {
       replace(await setTaskDone(credentials, task.id, finish));
+      // The server adds the next task of a repeating one, or takes it back.
+      if (task.repeat_days) {
+        void run();
+      }
     } catch (caught) {
       replace(task);
       Alert.alert(task.title, caught instanceof ApiError && caught.status === 404 ? t('task.goneTitle') : refusalText(caught));

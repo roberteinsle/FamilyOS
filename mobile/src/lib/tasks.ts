@@ -50,6 +50,23 @@ export function daysUntil(day: string, today = new Date()): number {
   return Math.round((fromDay(day).getTime() - fromDay(toDay(today)).getTime()) / 86_400_000);
 }
 
+/** Offered with one tap, as on the website (Task::REPEAT_PRESETS). */
+export const REPEAT_PRESETS = [1, 2, 7, 14, 30];
+
+const MAX_REPEAT_DAYS = 365;
+
+/** The number of days someone typed, or null if the server would refuse it. */
+export function repeatDays(text: string): number | null {
+  const days = /^\s*\d{1,3}\s*$/.test(text) ? Number(text) : 0;
+
+  return days >= 1 && days <= MAX_REPEAT_DAYS ? days : null;
+}
+
+/** Same rule as Task::repeatText: full weeks are named as weeks. */
+export function repeatUnit(days: number): { unit: 'day' | 'week'; count: number } {
+  return days % 7 === 0 ? { unit: 'week', count: days / 7 } : { unit: 'day', count: days };
+}
+
 /** Splits a note into text and http(s) links, by the same rule as App\Support\Linkify. */
 export function noteParts(text: string): { text: string; url: boolean }[] {
   return text.split(/(\bhttps?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]}])/i).flatMap((part, index) => (part === '' ? [] : [{ text: part, url: index % 2 === 1 }]));
