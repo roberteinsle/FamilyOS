@@ -69,7 +69,66 @@
     }
 
     .notice {
-        @apply rounded-xl border border-brand/20 bg-brand-soft px-4 py-3 text-sm text-brand-strong;
+        @apply flex items-start gap-3 rounded-xl border border-brand/20 bg-brand-soft px-4 py-3 text-sm text-brand-strong;
+    }
+
+    /* Dark text on a light tint (over 12:1); green stays a fill, never the text. */
+    .notice-success {
+        @apply border-done/50 bg-done/15 text-ink;
+    }
+
+    /* White card with a red edge: danger on white 6.5:1. */
+    .notice-error {
+        @apply border-danger bg-surface text-danger;
+    }
+
+    /* Short confirmation: floats above the tab bar, in the page without JavaScript. */
+    .toast {
+        @apply flex items-center gap-3 rounded-xl border border-done/50 bg-surface px-4 py-3 text-sm font-medium text-ink;
+    }
+
+    .toast-icon {
+        @apply size-6 shrink-0 rounded-full bg-done p-1;
+    }
+
+    .toast-close {
+        @apply hidden;
+    }
+
+    @media (scripting: enabled) {
+        .toast {
+            @apply fixed inset-x-4 z-20 mx-auto max-w-md shadow-lg;
+            bottom: calc(5rem + env(safe-area-inset-bottom));
+        }
+
+        .toast-close {
+            @apply inline-flex;
+        }
+    }
+
+    /* Changes on their way to the server; no gap in the page while there is nothing to say. */
+    .sync-status {
+        @apply flex flex-col gap-3;
+    }
+
+    .sync-status:not(:has(> :not([hidden]))) {
+        display: none;
+    }
+
+    .upload-bar {
+        @apply mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-line accent-brand;
+    }
+
+    .upload-bar::-webkit-progress-bar {
+        @apply bg-line;
+    }
+
+    .upload-bar::-webkit-progress-value {
+        @apply bg-brand;
+    }
+
+    .upload-bar::-moz-progress-bar {
+        @apply bg-brand;
     }
 
     .error {
@@ -387,6 +446,7 @@
 @media print {
     body > header,
     .tab-bar,
+    .toast,
     main > footer {
         display: none;
     }

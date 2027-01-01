@@ -11,8 +11,7 @@
         </a>
     </div>
 
-    <p id="offline-notice" class="notice" role="status" hidden>{{ __('You are offline. Your changes are saved on this device and sent as soon as you are back online.') }}</p>
-    <p id="sync-error" class="error" role="alert" hidden></p>
+    <x-sync-status />
 
     <dialog id="new-task" class="sheet" aria-labelledby="new-task-title" @if ($formOpen) open @endif>
         <div class="flex items-center justify-between gap-3">
@@ -22,13 +21,17 @@
                 <span class="sr-only">{{ __('Cancel') }}</span>
             </a>
         </div>
-        <form method="POST" action="{{ route('tasks.store') }}" enctype="multipart/form-data" class="mt-3 flex flex-col gap-4" data-task-action="create">
+        <form method="POST" action="{{ route('tasks.store') }}" enctype="multipart/form-data" class="mt-3 flex flex-col gap-4" data-task-action="create"
+              data-saving="{{ __('Saving…') }}"
+              data-max-photo-bytes="{{ (int) config('familyos.task_images.max_upload_kb') * 1024 }}"
+              data-photo-too-large="{{ __('The photo ":name" is larger than :size MB. Please choose another one.', ['size' => intdiv((int) config('familyos.task_images.max_upload_kb'), 1024)]) }}"
+              data-not-stored="{{ __('This device could not store the task. Please try again with fewer or smaller photos.') }}">
             @csrf
             <input type="hidden" name="id" value="">
             <div>
-                <label for="task-title" class="sr-only">{{ __('What needs doing?') }}</label>
-                <input id="task-title" name="title" type="text" required maxlength="200" class="input" placeholder="{{ __('What needs doing?') }}" value="{{ old('title') }}">
-                @error('title')<p class="error">{{ $message }}</p>@enderror
+                <label for="task-title" class="field-label">{{ __('What needs doing?') }}</label>
+                <input id="task-title" name="title" type="text" required maxlength="200" class="input" value="{{ old('title') }}" @error('title') aria-invalid="true" aria-describedby="task-title-error" @enderror>
+                @error('title')<p id="task-title-error" class="error">{{ $message }}</p>@enderror
             </div>
 
             <div>
@@ -98,18 +101,19 @@
                 <span>{{ __('Pin to the top') }}</span>
             </label>
 
+            <x-notice type="error" data-form-error hidden></x-notice>
             <button type="submit" class="btn-primary">{{ __('Add task') }}</button>
         </form>
     </dialog>
 
-    <form method="GET" action="{{ route('tasks.index') }}" class="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_auto]" role="search" data-task-filter>
+    <form method="GET" action="{{ route('tasks.index') }}" class="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_auto_auto]" role="search" data-task-filter>
         <div class="col-span-2 sm:col-span-1">
-            <label for="task-search" class="sr-only">{{ __('Search tasks') }}</label>
-            <input id="task-search" name="q" type="search" maxlength="{{ \App\Services\Tasks\TaskFilter::MAX_SEARCH }}" class="input py-2.5" placeholder="{{ __('Search tasks') }}" value="{{ $filter->search }}">
+            <label for="task-search" class="field-label">{{ __('Search tasks') }}</label>
+            <input id="task-search" name="q" type="search" maxlength="{{ \App\Services\Tasks\TaskFilter::MAX_SEARCH }}" class="input" placeholder="{{ __('Title, note or subtask') }}" value="{{ $filter->search }}">
         </div>
         <div>
-            <label for="task-assignee" class="sr-only">{{ __('Show tasks for') }}</label>
-            <select id="task-assignee" name="assignee" class="input py-2.5 pr-8 pl-3 text-sm">
+            <label for="task-assignee" class="field-label">{{ __('Show tasks for') }}</label>
+            <select id="task-assignee" name="assignee" class="input pr-1 pl-3">
                 <option value="">{{ __('All members') }}</option>
                 @foreach ($members as $member)
                     <option value="{{ $member->id }}" @selected($filter->assignee === $member->id)>{{ $member->is($me) ? __('Me') : $member->name }}</option>
@@ -118,8 +122,8 @@
             </select>
         </div>
         <div>
-            <label for="task-sort" class="sr-only">{{ __('Sort') }}</label>
-            <select id="task-sort" name="sort" class="input py-2.5 pr-8 pl-3 text-sm">
+            <label for="task-sort" class="field-label">{{ __('Sort') }}</label>
+            <select id="task-sort" name="sort" class="input pr-1 pl-3">
                 @foreach ([
                     'smart' => __('Pinned first'),
                     'due' => __('By due date'),
@@ -169,7 +173,7 @@
             <span class="task-check" aria-hidden="true"></span>
             <div class="min-w-0 flex-1">
                 <p class="task-title break-words font-medium"></p>
-                <p class="text-sm text-muted">{{ __('Waiting to be sent…') }}</p>
+                <p class="text-sm text-muted" data-pending-text data-photos="{{ __('Saved. The photos are still being uploaded…') }}">{{ __('Waiting to be sent…') }}</p>
             </div>
         </li>
     </template>

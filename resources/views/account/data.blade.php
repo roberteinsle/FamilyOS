@@ -5,12 +5,12 @@
     </div>
 
     @if (session('status'))
-        <p class="notice" role="status">
+        <x-notice type="success">
             @switch(session('status'))
                 @case('family-deletion-requested') {{ __('Your family will be deleted. You can still undo this.') }} @break
                 @case('family-deletion-cancelled') {{ __('Your family will not be deleted.') }} @break
             @endswitch
-        </p>
+        </x-notice>
     @endif
 
     @if ($family?->deletion_requested_at)

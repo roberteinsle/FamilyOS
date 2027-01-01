@@ -20,8 +20,7 @@
         </p>
         <p class="mt-1 text-muted" data-task-counts-empty @if ($openCount > 0) hidden @endif>{{ __('Nothing to do. Enjoy the day!') }}</p>
     </div>
-    <p id="offline-notice" class="notice mt-3" role="status" hidden>{{ __('You are offline. Your changes are saved on this device and sent as soon as you are back online.') }}</p>
-    <p id="sync-error" class="error" role="alert" hidden></p>
+    <x-sync-status class="mt-3" />
     @if ($tasks->isNotEmpty())
         <ul class="mt-2 divide-y divide-line">
             @foreach ($tasks as $task)

@@ -5,23 +5,24 @@
         'mail-saved' => __('Mail account saved.'), 'mail-deleted' => __('Mail account removed.'), 'mail-test-sent' => __('Test email sent. Check your inbox.'),
         'ai-saved' => __('AI key checked and saved.'), 'ai-deleted' => __('AI key removed.'), 'ai-tested' => __('The AI key works.'),
     ][session('status')] ?? null)
-    @if (session('status') && $sectionStatus === null)
-        <p class="notice" role="status">
+    @if (session('status') === 'family-created')
+        <x-notice type="success">{{ __('Your family is ready. Add the others now.') }}</x-notice>
+    @elseif (session('status') && $sectionStatus === null)
+        <x-toast>
             @switch(session('status'))
-                @case('family-created') {{ __('Your family is ready. Add the others now.') }} @break
                 @case('member-added') {{ __('Member added.') }} @break
                 @case('member-removed') {{ __('Member removed.') }} @break
                 @case('invitation-sent') {{ __('Invitation sent.') }} @break
             @endswitch
-        </p>
+        </x-toast>
     @endif
     @if ($family->deletion_requested_at)
-        <p class="error" role="alert">
+        <x-notice type="error">
             {{ __(':family and everything in it will be deleted for good on :date.', ['family' => $family->name, 'date' => $family->deletionDueAt()->timezone('Europe/Berlin')->locale(app()->getLocale())->isoFormat('LL')]) }}
             <a href="{{ route('account.data') }}" class="underline">{{ __('Your data') }}</a>
-        </p>
+        </x-notice>
     @endif
-    @error('member')<p class="error" role="alert">{{ $message }}</p>@enderror
+    @error('member')<x-notice type="error">{{ $message }}</x-notice>@enderror
 
     <section class="card">
         <h2 class="text-lg font-semibold">{{ __('Members') }}</h2>
@@ -70,11 +71,11 @@
                         <form method="POST" action="{{ route('family.members.invite', $member) }}" class="mt-2" data-busy="{{ __('Sending…') }}">
                             @csrf
                             <input type="hidden" name="_member" value="{{ $member->id }}">
-                            <label for="invite-{{ $member->id }}" class="sr-only">{{ __('Email') }}</label>
+                            <label for="invite-{{ $member->id }}" class="field-label">{{ __('Email to invite') }}</label>
                             <div class="flex gap-2">
-                                <input id="invite-{{ $member->id }}" name="email" type="email" required maxlength="255" class="input py-2" placeholder="{{ __('Email to invite') }}"
+                                <input id="invite-{{ $member->id }}" name="email" type="email" required maxlength="255" class="input" placeholder="name@example.com"
                                        value="{{ $inviteError.$consentError !== '' ? old('email') : '' }}" @if ($inviteError !== '') aria-invalid="true" aria-describedby="invite-error-{{ $member->id }}" @endif>
-                                <button type="submit" class="btn-secondary w-auto py-2">{{ __('Invite') }}</button>
+                                <button type="submit" class="btn-secondary w-auto">{{ __('Invite') }}</button>
                             </div>
                             @if ($inviteError !== '')
                                 <p id="invite-error-{{ $member->id }}" class="error" role="alert">{{ $inviteError }}</p>
@@ -184,7 +185,7 @@
             </form>
             {{-- Next to the buttons; the page returns to this place. --}}
             <div id="family-mail-status" class="scroll-mt-60">
-                @if ($sectionStatus && str_starts_with(session('status'), 'mail-'))<p class="notice mt-4" role="status">{{ $sectionStatus }}</p>@endif
+                @if ($sectionStatus && str_starts_with(session('status'), 'mail-'))<x-toast class="mt-4">{{ $sectionStatus }}</x-toast>@endif
                 @error('mail')<p class="error mt-4" role="alert">{{ $message }}</p>@enderror
             </div>
             @if ($mailSettings)
@@ -244,7 +245,7 @@
             </form>
             {{-- Next to the buttons; the page returns to this place. --}}
             <div id="family-ai-status" class="scroll-mt-60">
-                @if ($sectionStatus && str_starts_with(session('status'), 'ai-'))<p class="notice mt-4" role="status">{{ $sectionStatus }}</p>@endif
+                @if ($sectionStatus && str_starts_with(session('status'), 'ai-'))<x-toast class="mt-4">{{ $sectionStatus }}</x-toast>@endif
                 @error('api_key', 'aiTest')<p class="error mt-4" role="alert">{{ $message }}</p>@enderror
             </div>
             @if ($aiSettings)

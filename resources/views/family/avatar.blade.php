@@ -10,12 +10,12 @@
     </div>
 
     @if (session('status'))
-        <p class="notice" role="status">
+        <x-toast>
             @switch(session('status'))
                 @case('avatar-saved') {{ __('Profile picture saved.') }} @break
                 @case('avatar-removed') {{ __('Profile picture removed.') }} @break
             @endswitch
-        </p>
+        </x-toast>
     @endif
 
     <section class="card">

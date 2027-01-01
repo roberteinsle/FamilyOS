@@ -1,10 +1,12 @@
 import { forgetRecipeList } from './recipes';
 import { api, upload } from './api';
 import { queue } from './offline-queue';
+import { clearReport, fill, report, sync as status } from './sync-status';
 
 // Progressive enhancement of the task page and the home page card: forms are sent
 // to the JSON API, the page changes right away, and without a network the
 // change waits in the offline queue. Without JavaScript the forms still work.
+// Whatever the server does not take is shown (sync-status.js), never dropped silently.
 
 const list = {
     open: () => document.getElementById('open-tasks'),
@@ -14,80 +16,225 @@ const list = {
 /** The card on the home page (modules/tasks/widget.blade.php). */
 const homeCard = () => document.querySelector('[data-widget="tasks"]');
 
-function send(entry) {
-    if (entry.file) {
-        // Photos wait in IndexedDB as Blobs until the device is online.
-        return upload(entry.url, entry.file, { id: entry.imageId });
-    }
-    return api(entry.method, entry.url, entry.body);
-}
+/** A new task waits this long for the server's answer before the form closes and the queue takes over. */
+const CREATE_TIMEOUT = 10_000;
+const RETRY_FIRST = 5_000;
+const RETRY_MAX = 60_000;
 
-let flushing = false;
+let running = null;
+let again = false;
 let needsReload = false;
+let retryTimer = null;
+let retryDelay = RETRY_FIRST;
+let photosSent = 0; // including refused ones
+let photosRefused = 0;
+let created = 0;
+
+/** New tasks whose form is still open: id => function that gets the server's answer. */
+const openForms = new Map();
 
 /** Sends queued changes in order. Returns true when the queue is empty. */
-export async function flush() {
-    if (flushing) {
-        return false;
-    }
-    flushing = true;
-    let sent = 0;
+export function flush() {
+    again = true;
+    running ??= drain();
+    return running;
+}
+
+async function drain() {
     try {
-        for (const entry of await queue.all()) {
-            let response;
-            try {
-                response = await send(entry);
-            } catch {
-                setOffline(true);
-                return false;
-            }
-
-            if (response.status === 401) {
-                window.location.href = '/login';
-                return false;
-            }
-            if (response.status === 429 || response.status >= 500 || response.status === 419) {
-                return false; // Try again later, keep the order.
-            }
-
-            // Done, or it can never succeed (404: deleted meanwhile, 422/403: not allowed): drop it.
-            await queue.remove(entry.seq);
-            sent++;
-            if (response.status === 422 || response.status === 403) {
-                const data = await response.json().catch(() => ({}));
-                showError(data.message);
-            }
-            if (entry.kind === 'image' || entry.kind === 'image-delete') {
-                needsReload = needsReload || response.ok;
-            }
-            if (entry.kind === 'create') {
-                document.querySelector(`[data-pending-id="${entry.body.id}"]`)?.remove();
-                needsReload = needsReload || response.ok;
-                updateEmptyState();
+        while (again) {
+            again = false;
+            for (let entries = await queue.all(); entries.length > 0; entries = await queue.all()) {
+                if (!(await sendFirst(entries))) {
+                    status.upload(null);
+                    return false;
+                }
             }
         }
-        setOffline(false);
-        if (sent > 0) {
-            navigator.serviceWorker?.controller?.postMessage('refresh');
-        }
+        status.upload(null);
         return true;
     } finally {
-        flushing = false;
+        running = null;
     }
 }
 
-function setOffline(offline) {
-    const notice = document.getElementById('offline-notice');
-    if (notice) {
-        notice.hidden = !offline;
+/** Sends the oldest change. Returns false when the queue has to wait. */
+async function sendFirst(entries) {
+    const entry = entries[0];
+    let response;
+    try {
+        response = await send(entry, entries);
+    } catch {
+        status.offline(true);
+        retryLater();
+        return false;
+    }
+    status.offline(false);
+
+    if (response.status === 401) {
+        window.location.href = '/login';
+        return false;
+    }
+    if ([408, 419, 425, 429].includes(response.status) || response.status >= 500) {
+        status.waiting(true);
+        retryLater();
+        return false; // Keep the order.
+    }
+
+    status.waiting(false);
+    clearTimeout(retryTimer);
+    retryDelay = RETRY_FIRST;
+    await queue.remove(entry.seq);
+    if (response.ok) {
+        accepted(entry, entries);
+    } else {
+        await rejected(entry, entries, response);
+    }
+    navigator.serviceWorker?.controller?.postMessage('refresh');
+    return true;
+}
+
+function send(entry, entries) {
+    if (!entry.file) {
+        return api(entry.method, entry.url, entry.body);
+    }
+    // Photos wait in IndexedDB as Blobs until the device is online.
+    const total = photosSent + entries.filter((other) => other.file).length;
+    const show = (share) => status.upload({ current: photosSent + 1, total, share });
+    show(0);
+    return upload(entry.url, entry.file, { id: entry.imageId }, show);
+}
+
+function retryLater() {
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(sync, retryDelay);
+    retryDelay = Math.min(retryDelay * 2, RETRY_MAX);
+}
+
+function accepted(entry, entries) {
+    if (entry.kind === 'create') {
+        created++;
+        needsReload = true;
+        openForms.get(entry.body.id)?.({ ok: true });
+        // With photos the entry stays until they are uploaded, too.
+        const item = pendingItem(entry.body.id);
+        if (entries.some((other) => other.file && other.taskId === entry.body.id)) {
+            showPhotosPending(item);
+        } else {
+            item?.remove();
+        }
+        updateEmptyState();
+    } else if (entry.kind === 'image') {
+        photosSent++;
+        needsReload = true;
+    } else if (entry.kind === 'image-delete') {
+        needsReload = true;
     }
 }
 
-function showError(message) {
-    const box = document.getElementById('sync-error');
-    if (box && message) {
-        box.textContent = message;
-        box.hidden = false;
+/** The server will never take this change: say so and show the server's state again. */
+async function rejected(entry, entries, response) {
+    const reason = await reasonOf(response);
+
+    if (entry.kind === 'create') {
+        const photos = entries.filter((other) => other.file && other.taskId === entry.body.id);
+        for (const photo of photos) {
+            await queue.remove(photo.seq);
+        }
+        pendingItem(entry.body.id)?.remove();
+        updateEmptyState();
+        const form = openForms.get(entry.body.id);
+        if (form) {
+            form({ reason });
+            return;
+        }
+        report('createRejected', { title: entry.body.title, reason });
+        if (photos.length > 0) {
+            report('photosAgain');
+        }
+        saveDraft(entry.body);
+        restoreDraft();
+        return;
+    }
+    if (response.status === 404 && (entry.kind === 'delete' || entry.kind === 'image-delete')) {
+        return; // Somebody else deleted it first.
+    }
+    needsReload = true;
+    if (entry.kind === 'image') {
+        photosSent++;
+        photosRefused++;
+        report('photoRejected', { name: entry.file.name || '', reason });
+    } else {
+        report('changeRejected', { reason });
+    }
+}
+
+async function reasonOf(response) {
+    if (response.status === 404) {
+        return status.text('gone');
+    }
+    if (response.status === 413) {
+        return status.text('tooLarge');
+    }
+    const data = await response.json().catch(() => ({}));
+    return Object.values(data.errors || {})[0]?.[0] || data.message || status.text('refused');
+}
+
+/** Sends the queue and loads the page again when the server knows more than it shows. */
+async function sync() {
+    const empty = await flush();
+    if (empty && needsReload) {
+        reloadPage();
+    }
+    return empty;
+}
+
+function reloadPage() {
+    const dialog = document.getElementById('new-task');
+    if (dialog?.open) {
+        // Somebody is typing a new task: wait until the form is closed.
+        dialog.addEventListener('close', () => sync(), { once: true });
+        return;
+    }
+    needsReload = false;
+    status.keepForNextPage(photosSent > 0 && photosRefused === 0 ? 'photosDone' : created > 0 ? 'taskAdded' : null);
+    window.location.reload();
+}
+
+const DRAFT = 'familyos-task-draft';
+
+/** A new task the server refused after its form was closed: the text goes back into the form. */
+function saveDraft(body) {
+    try {
+        sessionStorage.setItem(DRAFT, JSON.stringify(body));
+    } catch {
+        // Storage blocked: the message still says what happened.
+    }
+}
+
+function restoreDraft() {
+    const form = document.querySelector('form[data-task-action="create"]');
+    if (!form || form.elements.title.value !== '') {
+        return; // Home page card, or somebody is typing: the task page offers it later.
+    }
+    let body;
+    try {
+        body = JSON.parse(sessionStorage.getItem(DRAFT));
+        sessionStorage.removeItem(DRAFT);
+    } catch {
+        return;
+    }
+    if (!body) {
+        return;
+    }
+    form.elements.title.value = body.title;
+    form.elements.due_on.value = body.due_on || '';
+    form.elements.notes.value = body.notes || '';
+    form.elements.pinned.checked = body.pinned;
+    form.elements.subtasks_text.value = body.subtasks.map((subtask) => subtask.title).join('\n');
+    form.elements.subtasks_text.closest('details').open = body.subtasks.length > 0;
+    for (const box of form.querySelectorAll('input[name="assignee_ids[]"]')) {
+        box.checked = body.assignee_ids.includes(box.value);
     }
 }
 
@@ -174,6 +321,15 @@ function applyCreate(id, title) {
     updateEmptyState();
 }
 
+const pendingItem = (id) => document.querySelector(`[data-pending-id="${id}"]`);
+
+function showPhotosPending(item) {
+    const text = item?.querySelector('[data-pending-text]');
+    if (text) {
+        text.textContent = text.dataset.photos;
+    }
+}
+
 /** Re-applies queued changes to a page that may come from the offline cache. */
 function applyQueued(entries) {
     for (const entry of entries) {
@@ -197,11 +353,7 @@ function applyQueued(entries) {
 
 async function enqueue(entry) {
     await queue.add(entry);
-    const empty = await flush();
-    if (empty && needsReload) {
-        // New tasks were confirmed: show them with names and actions from the server.
-        window.location.reload();
-    }
+    await sync();
 }
 
 function onSubmit(event) {
@@ -233,11 +385,7 @@ function onSubmit(event) {
             return;
         }
         const files = data.getAll('images[]').filter((file) => file instanceof File && file.size > 0);
-        applyCreate(body.id, body.title);
-        form.reset();
-        document.getElementById('new-task')?.close();
-        updatePhotoCount(form);
-        queueCreate(body, files);
+        createTask(form, body, files);
     } else if (action === 'toggle') {
         const done = item.dataset.done !== '1';
         applyToggle(item, done);
@@ -267,16 +415,77 @@ function onSubmit(event) {
     }
 }
 
-/** The task first, then one upload per photo; all of it waits in the queue while offline. */
+function showFormError(form, message) {
+    const box = form.querySelector('[data-form-error]');
+    box.querySelector('[data-notice-text]').textContent = message;
+    box.hidden = message === '';
+    if (message !== '') {
+        box.scrollIntoView({ block: 'nearest' });
+    }
+}
+
+/** The task first, then one upload per photo. Returns false when the device cannot store them. */
 async function queueCreate(body, files) {
-    await queue.add({ kind: 'create', method: 'POST', url: '/api/tasks', body });
-    for (const file of files) {
-        await queue.add({ kind: 'image', taskId: body.id, method: 'POST', url: `/api/tasks/${body.id}/images`, file, imageId: crypto.randomUUID() });
+    const added = [];
+    try {
+        added.push(await queue.add({ kind: 'create', method: 'POST', url: '/api/tasks', body }));
+        for (const file of files) {
+            added.push(await queue.add({ kind: 'image', taskId: body.id, method: 'POST', url: `/api/tasks/${body.id}/images`, file, imageId: crypto.randomUUID() }));
+        }
+        return true;
+    } catch {
+        for (const seq of added) {
+            await queue.remove(seq).catch(() => {});
+        }
+        return false;
     }
-    const empty = await flush();
-    if (empty && needsReload) {
-        window.location.reload();
+}
+
+/**
+ * The form stays open until the server took the task, so nothing typed gets lost when it
+ * refuses. Without an answer (offline, server trouble) the task waits in the queue.
+ */
+async function createTask(form, body, files) {
+    const button = form.querySelector('button[type="submit"]');
+    if (button.disabled) {
+        return;
     }
+    showFormError(form, '');
+    const tooLarge = files.find((file) => file.size > Number(form.dataset.maxPhotoBytes));
+    if (tooLarge) {
+        showFormError(form, fill(form.dataset.photoTooLarge, { name: tooLarge.name }));
+        return;
+    }
+
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = form.dataset.saving;
+
+    const answer = new Promise((resolve) => openForms.set(body.id, resolve));
+    let result = { reason: form.dataset.notStored };
+    if (await queueCreate(body, files)) {
+        const waiting = new Promise((resolve) => setTimeout(() => resolve({ waiting: true }), CREATE_TIMEOUT));
+        const sent = flush().then((empty) => (empty ? answer : { waiting: true }));
+        result = await Promise.race([answer, sent, waiting]);
+    }
+    openForms.delete(body.id);
+    button.disabled = false;
+    button.textContent = label;
+
+    if (result.reason) {
+        showFormError(form, result.reason);
+        return;
+    }
+    if (result.waiting || files.length > 0) {
+        applyCreate(body.id, body.title);
+    }
+    if (result.ok && files.length > 0) {
+        showPhotosPending(pendingItem(body.id));
+    }
+    form.reset();
+    updatePhotoCount(form);
+    document.getElementById('new-task')?.close();
+    sync();
 }
 
 function updatePhotoCount(form) {
@@ -383,30 +592,36 @@ export async function initTasks() {
     initFormHelpers();
     initNewTaskDialog();
     initFilter();
+    status.showKept();
+    restoreDraft();
     if (!('indexedDB' in window)) {
         return; // Browser without IndexedDB: plain forms.
     }
 
     document.addEventListener('submit', onSubmit);
-    window.addEventListener('online', async () => {
-        if ((await flush()) && needsReload) {
-            window.location.reload();
-        }
-    });
-    window.addEventListener('offline', () => setOffline(true));
+    window.addEventListener('online', sync);
+    window.addEventListener('offline', () => status.offline(true));
+    document.querySelector('[data-sync-retry]')?.addEventListener('click', sync);
 
     const pending = await queue.all();
     applyQueued(pending);
     if (!navigator.onLine) {
-        setOffline(true);
-    } else if (pending.length > 0 && (await flush())) {
-        window.location.reload();
+        status.offline(true);
+    } else if (pending.length > 0) {
+        needsReload = true;
+        await sync();
     }
 }
 
 /** Called on sign-out: nothing of the family stays on the device. */
 export async function forgetLocalData() {
     forgetRecipeList();
+    clearReport();
+    try {
+        sessionStorage.removeItem(DRAFT);
+    } catch {
+        // Storage blocked: nothing was kept.
+    }
     navigator.serviceWorker?.controller?.postMessage('clear');
     if ('indexedDB' in window) {
         await queue.clear().catch(() => {});

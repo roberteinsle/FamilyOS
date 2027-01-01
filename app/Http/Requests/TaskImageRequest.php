@@ -24,6 +24,16 @@ class TaskImageRequest extends FormRequest
     }
 
     /**
+     * Names for error messages, because people see them next to the form.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return ['image' => __('photo')];
+    }
+
+    /**
      * Shared with the plain task form (images[]). The content is checked again when
      * the photo is decoded (ImageSanitizer); these rules only keep junk out early.
      *
