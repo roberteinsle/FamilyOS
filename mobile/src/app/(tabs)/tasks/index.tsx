@@ -38,8 +38,8 @@ export default function Tasks() {
 
   useLoadOnReturn(run);
 
-  // The whole family first, then me and the others: the order for swiping.
-  const members = [...(data?.members ?? [])].sort((a, b) => Number(b.is_me) - Number(a.is_me));
+  // The whole family first, then me and the others by name, as on the website: the order for swiping.
+  const members = [...(data?.members ?? [])].sort((a, b) => Number(b.is_me) - Number(a.is_me) || a.name.localeCompare(b.name));
   const me = members.find((member) => member.is_me);
   const chosen = members.find((member) => member.id === memberId);
   const { open, done } = taskLists(data?.tasks ?? [], { query, memberId: chosen?.id ?? null });
@@ -49,8 +49,8 @@ export default function Tasks() {
     parts === null
       ? [{ title: chosen === undefined ? t('tasks.todo') : chosen.is_me ? t('tasks.todoMe') : t('tasks.todoFor', { name: chosen.name }), data: open }]
       : [
-          { title: t('tasks.todoMe'), data: parts.mine },
-          { title: t('tasks.todoOthers'), data: parts.others },
+          { title: t('tasks.mine'), data: parts.mine },
+          { title: t('tasks.others'), data: parts.others },
         ];
   const sections = [
     ...openSections,
