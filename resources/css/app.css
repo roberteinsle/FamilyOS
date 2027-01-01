@@ -177,6 +177,26 @@
         @apply inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm text-ink transition hover:border-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none aria-[current]:border-brand aria-[current]:bg-brand aria-[current]:font-semibold aria-[current]:text-white;
     }
 
+    /* People above the task list: one row that scrolls sideways on a phone, up to the screen's edge. */
+    .person-bar {
+        @apply relative -mx-4 overflow-x-auto overscroll-x-contain px-4 py-1 sm:mx-0 sm:overflow-visible sm:px-0;
+        scrollbar-width: none;
+    }
+
+    .person-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .task-group-title {
+        @apply mt-4 text-sm font-semibold text-muted;
+    }
+
+    /* Empty groups disappear, and "My tasks" needs no title while there is nothing else. */
+    .task-group:not(:has(li)),
+    .task-groups:not(:has(#others-tasks li)) .task-group-title {
+        @apply hidden;
+    }
+
     .member-pick {
         @apply inline-flex cursor-pointer items-center gap-2 rounded-full border border-line bg-white py-1 pr-3 pl-1 text-sm transition has-checked:border-brand has-checked:bg-brand-soft has-focus-visible:ring-2 has-focus-visible:ring-brand/40;
     }

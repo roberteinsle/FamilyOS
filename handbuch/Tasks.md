@@ -8,8 +8,9 @@ The card on the home page shows how many tasks are open and how many of them are
 
 - **Who does it:** every open task shows avatars (initials) of the members it is for; your own avatar is filled and comes first. More than three members show as "+n". A group icon means "for everyone". Done tasks name who they were for and who ticked them off.
 - **Search:** finds tasks whose title, note or subtasks contain the words (upper and lower case do not matter).
-- **Filter by member:** shows what a member has to do, that is the tasks for them and the tasks for everyone. "Only tasks for everyone" shows tasks without assignees.
-- **Sort:** "Pinned first" (default: pinned tasks, then by due date, tasks without a date last), "By due date", "Newest first", "Oldest first", "A to Z".
+- **My tasks first:** as long as no person is chosen, "To do" starts with your own tasks (including the tasks for everyone), followed by the tasks of the others. The sort order applies within both groups.
+- **One person's tasks:** the row of people above the list shows what one member has to do with a single tap, that is the tasks for them and the tasks for everyone. On a phone the row scrolls sideways. "All" shows the whole family again, "Only tasks for everyone" shows tasks without assignees.
+- **Sort:** "Pinned first" (default: pinned tasks, then by due date, tasks without a date last), "Overdue first" (the task that is overdue the longest comes first, then the next due dates), "Latest due date first", "Last added first", "First added first", "A to Z". Tasks without a date always come last when sorting by date.
 - Search and filter apply to both lists; the done list is always sorted by when the task was ticked off. "Reset" shows the full list again. With JavaScript the list updates as soon as a choice changes (search: Enter); without it, use "Apply".
 - Offline the task page shows the last full list; search, filter and sort need a connection.
 

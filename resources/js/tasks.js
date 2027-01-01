@@ -11,6 +11,8 @@ import { clearReport, fill, report, sync as status } from './sync-status';
 
 const list = {
     open: () => document.getElementById('open-tasks'),
+    /** Open tasks of the others; only there while no person is chosen. */
+    others: () => document.getElementById('others-tasks'),
     done: () => document.getElementById('done-tasks'),
 };
 
@@ -275,7 +277,7 @@ function updateEmptyState() {
     }
     const empty = document.getElementById('no-open-tasks');
     if (empty) {
-        empty.hidden = list.open().children.length > 0;
+        empty.hidden = list.open().children.length + (list.others()?.children.length ?? 0) > 0;
     }
     const count = document.querySelector('[data-done-count]');
     if (count && list.done()) {
@@ -309,9 +311,11 @@ function applyToggle(item, done) {
         }
         return;
     }
-    (done ? list.done() : list.open()).prepend(item);
+    (done ? list.done() : openListFor('others' in item.dataset)).prepend(item);
     updateEmptyState();
 }
+
+const openListFor = (others) => (others && list.others()) || list.open();
 
 function applyDelete(item) {
     if (!list.open() && item.dataset.done !== '1') {
@@ -321,7 +325,7 @@ function applyDelete(item) {
     updateEmptyState();
 }
 
-function applyCreate(id, title) {
+function applyCreate({ id, title, assignee_ids: assignees = [] }) {
     const template = document.getElementById('pending-task');
     if (!template) {
         return; // Home page card: new tasks appear once the server has them.
@@ -329,7 +333,8 @@ function applyCreate(id, title) {
     const item = template.content.firstElementChild.cloneNode(true);
     item.dataset.pendingId = id;
     item.querySelector('.task-title').textContent = title;
-    list.open().append(item);
+    const me = document.querySelector('[data-me]')?.dataset.me;
+    openListFor(assignees.length > 0 && !assignees.includes(me)).append(item);
     updateEmptyState();
 }
 
@@ -347,7 +352,7 @@ function applyQueued(entries) {
     for (const entry of entries) {
         const item = entry.taskId ? document.querySelector(`[data-task-id="${entry.taskId}"]`) : null;
         if (entry.kind === 'create') {
-            applyCreate(entry.body.id, entry.body.title);
+            applyCreate(entry.body);
         } else if (item && entry.kind === 'complete') {
             applyToggle(item, true);
         } else if (item && entry.kind === 'reopen') {
@@ -524,7 +529,7 @@ async function createTask(form, body, files) {
         return;
     }
     if (result.waiting || files.length > 0) {
-        applyCreate(body.id, body.title);
+        applyCreate(body);
     }
     if (result.ok && files.length > 0) {
         showPhotosPending(pendingItem(body.id));
@@ -611,7 +616,16 @@ function initNewTaskDialog() {
     }
 }
 
-/** Search, filter and sort apply right away; the "Apply" button is only needed without JavaScript. */
+/** The chosen person is visible in the row, even when the row is wider than the phone. */
+function initPersonBar() {
+    const bar = document.querySelector('[data-person-bar]');
+    const current = bar?.querySelector('[aria-current]');
+    if (current) {
+        bar.scrollLeft = current.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2;
+    }
+}
+
+/** Search and sort apply right away; the "Apply" button is only needed without JavaScript. */
 function initFilter() {
     const form = document.querySelector('form[data-task-filter]');
     if (!form) {
@@ -640,6 +654,7 @@ export async function initTasks() {
     initRepeatFields();
     initNewTaskDialog();
     initFilter();
+    initPersonBar();
     status.showKept();
     restoreDraft();
     if (!('indexedDB' in window)) {

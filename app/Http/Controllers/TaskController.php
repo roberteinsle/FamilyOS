@@ -44,13 +44,17 @@ class TaskController extends Controller
         $validator = Validator::make($request->only(['q', 'assignee', 'sort']), TaskFilter::rules());
         $filter = TaskFilter::fromArray($validator->fails() ? [] : $validator->validated());
         $with = ['assignees', 'creator', 'completer', 'subtasks', 'images'];
+        $open = $this->tasks->list($user, $filter)->with($with)->whereNull('completed_at')->get();
+        // Everybody's tasks: mine first, then the others'. The chosen order applies within both.
+        $mine = $filter->assignee === null ? $open->filter(fn (Task $task) => $task->isFor($member)) : $open;
 
         return view('tasks.index', [
             'me' => $member,
             'family' => $member->family,
             'members' => $member->family->members()->orderBy('name')->get(),
             'filter' => $filter,
-            'openTasks' => $this->tasks->list($user, $filter)->with($with)->whereNull('completed_at')->get(),
+            'openTasks' => $mine,
+            'othersTasks' => $open->diff($mine),
             'doneTasks' => $this->tasks->list($user, new TaskFilter($filter->search, $filter->assignee))->with($with)
                 ->where('completed_at', '>=', now()->subDays(self::DONE_VISIBLE_DAYS))
                 ->reorder()->latest('completed_at')->get(),
