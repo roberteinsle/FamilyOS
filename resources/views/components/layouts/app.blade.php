@@ -125,6 +125,7 @@
         </nav>
 
         <x-confirm-dialog />
+        <template id="toast-template"><x-toast /></template>
     @endauth
 </body>
 </html>

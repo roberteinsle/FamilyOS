@@ -5,12 +5,14 @@ import { initConfirm } from './confirm';
 import { forgetPushSubscription, initPush } from './push';
 import { initRecipes } from './recipes';
 import { forgetLocalData, initTasks } from './tasks';
+import { initToasts } from './toast';
 
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
 initConfirm();
+initToasts();
 initAvatar();
 initBusy();
 initTasks();

@@ -8,13 +8,13 @@
         </p>
 
         @if (session('status') === 'account-deleted')
-            <p class="notice mt-5" role="status">{{ __('Your account has been deleted.') }}</p>
+            <x-notice type="success" class="mt-5">{{ __('Your account has been deleted.') }}</x-notice>
         @endif
 
         @if (session('status') === 'link-sent')
-            <p class="notice mt-5" role="status">
+            <x-notice class="mt-5">
                 {{ __('If an account or an invitation exists for this address, a link is on its way. Please check your inbox.') }}
-            </p>
+            </x-notice>
         @endif
 
         <form method="POST" action="{{ route('login.send') }}" class="mt-6 space-y-4" novalidate data-busy="{{ __('Sending…') }}">

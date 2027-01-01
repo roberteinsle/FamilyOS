@@ -5,7 +5,7 @@
     </div>
 
     @if (session('status') === 'app-signed-out')
-        <p class="notice" role="status">{{ __('The app is signed out.') }}</p>
+        <x-toast>{{ __('The app is signed out.') }}</x-toast>
     @endif
 
     <section class="card">

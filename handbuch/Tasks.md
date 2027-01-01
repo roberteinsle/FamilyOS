@@ -13,6 +13,14 @@ The card on the home page shows how many tasks are open and how many of them are
 - Search and filter apply to both lists; the done list is always sorted by when the task was ticked off. "Reset" shows the full list again. With JavaScript the list updates as soon as a choice changes (search: Enter); without it, use "Apply".
 - Offline the task page shows the last full list; search, filter and sort need a connection.
 
+## Is it saved?
+
+- **New task:** the form stays open until the server has taken the task. If it refuses (for example because a subtask is longer than 200 characters), the reason appears in the form and everything you typed is still there. A photo over the size limit is reported before anything is sent.
+- **Photos:** while they are uploaded, the page shows "Uploading photo 1 of 3" with a progress bar. If the server does not take a photo, the page names the photo and the reason; the task and the other photos are saved.
+- **Server trouble:** if the server answers with an error, a red notice says that your last changes are not saved there yet. They stay on the device and are sent again automatically (after 5 seconds, then less often, at most once a minute) or with "Try again now".
+- **Refused changes:** if the server refuses a change for good (for example because someone deleted the task meanwhile), the page says so and shows the state of the server again.
+- Short confirmations such as "Task added." disappear after a few seconds. Errors stay until you open the next page.
+
 ## Rights
 
 | | Parent | Child | Creator |
@@ -62,8 +70,8 @@ FamilyOS is an installable web app (PWA):
 
 - **Install:** iPhone/iPad: Safari → Share → "Add to Home Screen". Android/Chrome: menu → "Install app".
 - The service worker (`public/sw.js`) keeps the last loaded home page, the task page and the app's files on the device. Without a network they open from there.
-- Ticking tasks and subtasks off, reopening, creating (with all fields), pinning and deleting work offline. Photos picked offline wait on the device and are uploaded once it is online; photos already on the server are only shown online. The change shows immediately and waits in a queue on the device (IndexedDB). As soon as the device is online again, the queue is sent in order and the list reloads with the server's state.
+- Ticking tasks and subtasks off, reopening, creating (with all fields), pinning and deleting work offline. Photos picked offline wait on the device and are uploaded once it is online; photos already on the server are only shown online. The change shows immediately and waits in a queue on the device (IndexedDB). As soon as the device is online again, the queue is sent in order and the list reloads with the server's state. If the server refuses a task that was created offline, its text goes back into the form for a new task; photos have to be chosen again.
 - The API is never cached. Signing out deletes the stored list and the queue and opens the public start page; once that page has loaded, no signed-in page is served from the offline copy any more.
 - Without JavaScript the page still works with plain forms (online only).
 
-Conflicts are simple: ticking off is first come, first served; the last change to a title, the assignees or the pin wins; a change to a task someone deleted meanwhile is dropped.
+Conflicts are simple: ticking off is first come, first served; the last change to a title, the assignees or the pin wins; a change to a task someone deleted meanwhile is dropped, and the page says so.

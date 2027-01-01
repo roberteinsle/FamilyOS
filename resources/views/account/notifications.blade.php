@@ -5,7 +5,7 @@
     </div>
 
     @if (session('status') === 'notifications-saved')
-        <p class="notice" role="status">{{ __('Saved.') }}</p>
+        <x-toast>{{ __('Saved.') }}</x-toast>
     @endif
 
     <x-push-card settings />

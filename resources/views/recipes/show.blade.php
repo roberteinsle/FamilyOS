@@ -2,6 +2,10 @@
 <x-layouts.app :title="$recipe->title">
     @include('recipes.breadcrumb', ['current' => $recipe->title])
 
+    @if (session('status') === 'recipe-saved')
+        <x-toast>{{ __('Recipe saved.') }}</x-toast>
+    @endif
+
     <article class="flex flex-col gap-6">
         <header>
             <h1 class="text-2xl font-semibold break-words">{{ $recipe->title }}</h1>
