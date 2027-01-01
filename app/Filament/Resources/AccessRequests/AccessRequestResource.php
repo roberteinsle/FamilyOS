@@ -82,6 +82,12 @@ class AccessRequestResource extends Resource
         return $pending > 0 ? (string) $pending : null;
     }
 
+    /** @return Builder<AccessRequest> */
+    public static function getEloquentQuery(): Builder
+    {
+        return app(AccessRequestService::class)->confirmed();
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -134,7 +140,7 @@ class AccessRequestResource extends Resource
                     }),
             ])
             ->emptyStateHeading(__('No requests yet'))
-            ->emptyStateDescription(__('When someone asks for an invitation on the landing page, the request appears here and you get an email.'));
+            ->emptyStateDescription(__('When someone asks for an invitation on the landing page and confirms their email address, the request appears here and you get an email.'));
     }
 
     public static function getPages(): array

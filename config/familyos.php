@@ -96,8 +96,9 @@ return [
     'mail_limits' => [
         'invitations' => (int) env('MAIL_MAX_INVITATIONS_PER_DAY', 200),
         'registrations' => (int) env('MAIL_MAX_REGISTRATIONS_PER_DAY', 200),
-        // Requests for an invitation, each one a mail to the admin.
+        // Requests for an invitation, each one a confirmation mail.
         'access_requests' => (int) env('MAIL_MAX_ACCESS_REQUESTS_PER_DAY', 50),
+        'access_requests_per_address' => 3,
         'invitations_per_address' => 3,
         'registrations_per_address' => 5,
     ],

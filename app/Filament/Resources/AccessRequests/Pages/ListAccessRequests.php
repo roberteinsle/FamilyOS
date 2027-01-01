@@ -40,6 +40,11 @@ class ListAccessRequests extends ListRecords
                         ->helperText(__('The form asks “How do you know …?” with this name. Empty: “How do you know us?”'))
                         ->maxLength(RegistrationSettings::NAME_MAX)
                         ->rules([new PlainName]),
+                    TextInput::make('inviter_full_name')
+                        ->label(__('Your full name'))
+                        ->helperText(__('After confirming their address, people read by email that they get the link as soon as this person has approved the invitation. Empty: the name above.'))
+                        ->maxLength(RegistrationSettings::NAME_MAX)
+                        ->rules([new PlainName]),
                     TextInput::make('guide_url')
                         ->label(__('Own guide to setting up a server'))
                         ->helperText(__('Optional https:// address. The landing page links it under “Host it yourself”, next to the handbook.'))

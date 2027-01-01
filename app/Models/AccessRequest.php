@@ -17,6 +17,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $phone
  * @property string $message
  * @property string $locale
+ * @property Carbon|null $confirmed_at
+ * @property string|null $confirmation_hash
+ * @property Carbon|null $confirmation_expires_at
  * @property Carbon|null $decided_at
  * @property Carbon|null $declined_at
  * @property string|null $token_hash
@@ -27,6 +30,8 @@ use Illuminate\Support\Carbon;
 class AccessRequest extends Model
 {
     use HasUuids;
+
+    public const STATUS_UNCONFIRMED = 'unconfirmed';
 
     public const STATUS_NEW = 'new';
 
@@ -40,11 +45,13 @@ class AccessRequest extends Model
 
     protected $fillable = [];
 
-    protected $hidden = ['token_hash'];
+    protected $hidden = ['token_hash', 'confirmation_hash'];
 
     protected function casts(): array
     {
         return [
+            'confirmed_at' => 'datetime',
+            'confirmation_expires_at' => 'datetime',
             'decided_at' => 'datetime',
             'declined_at' => 'datetime',
             'invitation_expires_at' => 'datetime',
@@ -61,6 +68,7 @@ class AccessRequest extends Model
     {
         return match (true) {
             $this->accepted_at !== null => self::STATUS_JOINED,
+            $this->confirmed_at === null => self::STATUS_UNCONFIRMED,
             $this->declined_at !== null => self::STATUS_DECLINED,
             $this->invitation_expires_at === null => self::STATUS_NEW,
             $this->invitation_expires_at->isFuture() => self::STATUS_INVITED,

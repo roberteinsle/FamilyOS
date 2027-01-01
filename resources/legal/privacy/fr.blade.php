@@ -51,7 +51,7 @@ L'application n'utilise que des cookies techniquement nécessaires : un cookie d
 @if ($accessRequests)
 ## Demande d'invitation
 
-Si vous demandez une invitation, nous enregistrons votre prénom, votre nom, votre adresse e-mail, votre réponse à la question de savoir d'où vous nous connaissez, la langue et, si vous l'indiquez, votre numéro de téléphone. Le numéro de téléphone est facultatif. Nous utilisons ces données uniquement pour décider de la demande et vous envoyer l'invitation (art. 6, par. 1, point b) RGPD). Seules les personnes qui gèrent cette instance peuvent les voir.
+Si vous demandez une invitation, nous enregistrons votre prénom, votre nom, votre adresse e-mail, votre réponse à la question de savoir d'où vous nous connaissez, la langue et, si vous l'indiquez, votre numéro de téléphone. Le numéro de téléphone est facultatif. Vous confirmez ensuite votre adresse e-mail par un lien ; ce n'est qu'alors que nous prenons connaissance de la demande et vous envoyons un accusé de réception. Nous utilisons ces données uniquement pour décider de la demande et vous envoyer l'invitation (art. 6, par. 1, point b) RGPD). Seules les personnes qui gèrent cette instance peuvent les voir.
 
 @endif
 ## Compte et connexion
@@ -100,7 +100,7 @@ Les parents peuvent, en option, configurer leur propre compte e-mail pour leur f
 - Données du compte et de la famille : jusqu'à leur suppression dans l'application. Une famille supprimée est effacée définitivement au bout de {{ $graceDays }} jours, photos comprises.
 - Liens de connexion : valables 15 minutes, puis supprimés automatiquement avec l'adresse e-mail.
 @if ($accessRequests)
-- Demandes d'invitation : jusqu'à la décision, puis encore {{ $requestDays }} jours. Si vous supprimez votre compte avant, la demande est également supprimée.
+- Demandes d'invitation : {{ $confirmDays }} jours si l'adresse e-mail n'est pas confirmée, sinon jusqu'à la décision, puis encore {{ $requestDays }} jours. Si vous supprimez votre compte avant, la demande est également supprimée.
 @endif
 - Invitations non acceptées : supprimées automatiquement après {{ $invitationDays }} jours.
 - Journaux du serveur : {{ $v['log_retention_days'] }} jours.

@@ -12,6 +12,12 @@
     <div class="card mx-auto w-full max-w-md">
         @if (session('status') === 'request-sent')
             <div role="status">
+                <h1 class="text-2xl font-semibold">{{ __('Almost done: please confirm your email address') }}</h1>
+                <p class="mt-2 text-muted">{{ __('We have sent you an email. Tap the button in it, only then your request is passed on. Please also check your spam folder.') }}</p>
+            </div>
+            <a href="{{ route('home') }}" class="btn-secondary mt-6">{{ __('Back to the home page') }}</a>
+        @elseif (session('status') === 'request-confirmed')
+            <div role="status">
                 <h1 class="text-2xl font-semibold">{{ __('Thank you. Your request has been sent.') }}</h1>
                 <p class="mt-2 text-muted">{{ __('When it is approved, you get an email with your invitation. Please also check your spam folder.') }}</p>
             </div>

@@ -241,6 +241,7 @@ class LegalSettings
             'webPush' => WebPushSender::configured(),
             'graceDays' => Family::DELETION_GRACE_DAYS,
             'accessRequests' => Registration::acceptsRequests(),
+            'confirmDays' => AccessRequestService::CONFIRM_DAYS,
             'requestDays' => AccessRequestService::KEEP_DAYS,
             'invitationDays' => (int) config('familyos.invitation_ttl_days'),
             'aiProviders' => implode(', ', array_map(fn (AiProvider $provider) => $provider->name(), $aiProviders)),
