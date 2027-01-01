@@ -4,7 +4,7 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/instance` | Public, no sign-in: `name`, `version`, `api_version` (raised only when a change breaks released apps), `url`, `operator`, `contact_email`, `registration_open`, `registration` (`open`, `invite` or `closed`), `locales`, active `modules` (`key`, `label`), `legal` (URLs of `imprint`, `privacy`, `terms` that exist), `notice`, `limits` (`members`, `open_tasks`, `recipes`; `null` = no limit), `push` (`web_push`, `vapid_public_key`) |
+| GET | `/api/instance` | Public, no sign-in: `name`, `version`, `api_version` (raised only when a change breaks released apps), `url`, `operator`, `contact_email`, `registration_open`, `registration` (`open`, `invite` or `closed`), `locales`, active `modules` (`key`, `label`), `legal` (URLs of `imprint`, `privacy`, `terms` that exist), `notice`, `limits` (`members`, `open_tasks`, `recipes`; `null` = no limit), `push` (`app_push`: the server can push to the iPhone app, `web_push`, `vapid_public_key`) |
 | POST | `/api/auth/magic-link` | Public: ask for a sign-in link for an app (`email`, `code_challenge`). Always 202, whether the address exists or not |
 | POST | `/api/access-requests` | Public, only with `registration` = `invite` (else 404): ask for an invitation to the instance (`first_name`, `last_name`, `email`, optional `phone`, `message` up to 1000 characters). Always 202, whether the address is known or not. The person then confirms the address with the link from the email |
 | POST | `/api/access-requests/{token}/confirmation` | Public: confirm the address with the token from that email; only then admins hear about the request. 410 if the link is no longer valid |
@@ -69,6 +69,8 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | POST | `/api/family/ai/test` | Check the saved key (parents) |
 | POST | `/api/push-subscriptions` | Save the browser's push subscription (`endpoint`, `keys.p256dh`, `keys.auth`, optional `content_encoding`). Only endpoints of known push services. |
 | DELETE | `/api/push-subscriptions` | Remove it (`endpoint`) |
+| PUT | `/api/push-device` | Only for apps (403 with a session cookie): turn on push for this app with the `device_token` from Apple (hex). Send it on every start, Apple may change it. It ends with the app's token. |
+| DELETE | `/api/push-device` | Turn push off for this app, it stays signed in |
 
 ## Offline sync
 

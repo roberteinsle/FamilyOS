@@ -5,6 +5,7 @@ namespace App\Services\Instance;
 use App\Models\LegalPage;
 use App\Modules\Contracts\Module;
 use App\Modules\ModuleRegistry;
+use App\Services\Push\ApnsSender;
 use App\Services\Push\WebPushSender;
 use App\Support\Registration;
 use Illuminate\Support\HtmlString;
@@ -121,6 +122,7 @@ class InstanceService
                 'recipes' => (int) config('familyos.limits.recipes') ?: null,
             ],
             'push' => [
+                'app_push' => ApnsSender::configured(),
                 'web_push' => WebPushSender::configured(),
                 'vapid_public_key' => WebPushSender::configured() ? config('familyos.push.public_key') : null,
             ],

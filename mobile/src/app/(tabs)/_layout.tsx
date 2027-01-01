@@ -1,9 +1,12 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { t } from '@/i18n';
+import { useNotificationTaps } from '@/lib/push';
 import { colors } from '@/ui/theme';
 
 export default function TabsLayout() {
+  useNotificationTaps();
+
   return (
     <NativeTabs tintColor={colors.tint}>
       <NativeTabs.Trigger name="recipes">

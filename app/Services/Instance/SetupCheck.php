@@ -2,6 +2,7 @@
 
 namespace App\Services\Instance;
 
+use App\Services\Push\ApnsSender;
 use App\Services\Push\WebPushSender;
 use App\Support\Registration;
 
@@ -68,6 +69,14 @@ class SetupCheck
                 'required' => false,
                 'hint' => __('Optional. Generate keys with php artisan push:vapid-keys and set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY.'),
             ],
+            // Only for operators who run their own build of the iPhone app.
+            ...(filled(config('familyos.apps.ios_app_id')) ? [[
+                'key' => 'app_push',
+                'label' => __('Push notifications of the iPhone app are set up'),
+                'ok' => ApnsSender::configured(),
+                'required' => false,
+                'hint' => __('Optional. Set APNS_KEY and APNS_KEY_ID to the key from your Apple developer account.'),
+            ]] : []),
             [
                 'key' => 'legal',
                 'label' => __('Imprint and privacy policy exist'),

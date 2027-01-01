@@ -36,6 +36,8 @@ Only the title is required. A photo of a handwritten recipe is a fine start; ing
 - The AI writes the recipe in your app language and keeps the original amounts. It can misread handwriting: compare amounts with the original.
 - The photo used for reading is not kept. Add it to the recipe if you want it there.
 
+- Shared from the iPhone app? It tells you when the recipe is ready to check, or that it could not be read, if you turned notifications on there (account tab). Tapping the notification opens the draft.
+
 How a family sets up its key: [AI key](AI).
 
 ## Finding a recipe

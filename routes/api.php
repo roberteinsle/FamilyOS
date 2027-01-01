@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AccessRequestController;
+use App\Http\Controllers\Api\AppPushDeviceController;
 use App\Http\Controllers\Api\Auth\MagicLinkController;
 use App\Http\Controllers\Api\Auth\TokenController;
 use App\Http\Controllers\Api\DataController;
@@ -140,5 +141,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::middleware('throttle:push-subscription')->group(function () {
         Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])->name('api.push.store');
         Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy'])->name('api.push.destroy');
+        Route::put('/push-device', [AppPushDeviceController::class, 'update'])->name('api.push-device.update');
+        Route::delete('/push-device', [AppPushDeviceController::class, 'destroy'])->name('api.push-device.destroy');
     });
 });

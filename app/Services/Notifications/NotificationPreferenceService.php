@@ -6,6 +6,7 @@ use App\Models\NotificationPreference;
 use App\Models\User;
 use App\Modules\Contracts\HasNotificationTypes;
 use App\Modules\ModuleRegistry;
+use App\Notifications\Channels\AppPushChannel;
 use App\Notifications\Channels\FamilyMailChannel;
 use App\Notifications\Channels\HasFamilyMail;
 use App\Notifications\Channels\WebPushChannel;
@@ -81,11 +82,13 @@ class NotificationPreferenceService
         $family = $user->member()->with('family')->first()?->family;
         $mailReady = $family !== null && $this->familyMail->activeFor($family) !== null;
 
+        $push = [WebPushChannel::class, AppPushChannel::class];
+
         return match ($channel) {
             'none' => [],
-            'both' => $mailReady ? [WebPushChannel::class, FamilyMailChannel::class] : [WebPushChannel::class],
-            'mail' => $mailReady ? [FamilyMailChannel::class] : [WebPushChannel::class],
-            default => [WebPushChannel::class],
+            'both' => $mailReady ? [...$push, FamilyMailChannel::class] : $push,
+            'mail' => $mailReady ? [FamilyMailChannel::class] : $push,
+            default => $push,
         };
     }
 }

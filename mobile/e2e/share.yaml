@@ -33,6 +33,10 @@ appId: ${APP_ID}
 - tapOn: 'Rezepte'
 - extendedWaitUntil: { visible: '.*Bereit zum Prüfen.*', timeout: 90000 }
 - takeScreenshot: 8-entwurf
+- tapOn: 'Bescheid sagen, wenn ein Rezept fertig ist'
+- extendedWaitUntil: { visible: 'Erlauben', timeout: 20000 }
+- tapOn: 'Erlauben'
+- extendedWaitUntil: { notVisible: 'Bescheid sagen.*', timeout: 20000 }
 - tapOn: '.*Bereit zum Prüfen.*'
 - extendedWaitUntil: { visible: '300 g Tellerlinsen', timeout: 60000 }
 - takeScreenshot: 9-pruefen

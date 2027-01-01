@@ -75,11 +75,17 @@ When you import a recipe from a link, our server opens that page; its operator s
 ## Children
 
 Parents add their children to the family and are responsible for their data. Children under 16 only get an account of their own with their parents' consent: a parent invites them and confirms the consent, and we store when that happened. Everyone else confirms when creating the account that they are at least {{ $minimumAge }} years old.
-@if ($webPush)
+@if ($webPush || $appPush)
 
 ## Push notifications
+@if ($webPush)
 
 If you turn on push notifications, we store the address your browser assigns for them and the related keys. Notifications go through the push service of your browser's maker (e.g. Apple, Google, Mozilla or Microsoft). The content is encrypted; the service only sees that a message is delivered. The legal basis is your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time in the app or in your browser.
+@endif
+@if ($appPush)
+
+If you allow notifications in the iPhone app, we store the identifier Apple gives the app on your iPhone for them. Notifications go through Apple's push service. They are encrypted in transit, but Apple can technically read their content, for example the title of a task or recipe. We delete the identifier when you sign out of the app. The legal basis is your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time in the settings of your iPhone.
+@endif
 @endif
 
 ## Emails

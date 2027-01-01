@@ -1,4 +1,4 @@
-import { normalizeEmail, normalizeServerUrl, routeForLink } from '../links';
+import { importFromNotification, normalizeEmail, normalizeServerUrl, routeForLink, webPageFromNotification } from '../links';
 
 const token = 'a1'.repeat(32);
 
@@ -11,6 +11,19 @@ test('opens sign-in and invitation links in the right screen', () => {
 test('ignores everything else', () => {
   for (const link of ['familyos://', 'familyos://login/short', `familyos://login/${token.toUpperCase()}`, 'https://familyos.example.com/recipes', `/login/${token}/../../x`, '']) {
     expect(routeForLink(link)).toBe('/');
+  }
+});
+
+test('opens only drafts and own pages from notifications', () => {
+  const id = '0b5e6f0e-1111-4222-8333-444455556666';
+  const server = 'https://familyos.example.com';
+  expect(importFromNotification(`/recipes/import/${id}`)).toBe(id);
+  expect(webPageFromNotification(server, '/tasks')).toBe(`${server}/tasks`);
+  for (const bad of [undefined, null, 5, '', `/recipes/import/${id}/..`, `https://evil.example.com/recipes/import/${id}`, '/tasks']) {
+    expect(importFromNotification(bad)).toBeNull();
+  }
+  for (const bad of [undefined, { url: '/tasks' }, 'tasks', '//evil.example.com', 'https://evil.example.com', '@evil.example.com', '.evil.example.com', 'javascript:alert(1)']) {
+    expect(webPageFromNotification(server, bad)).toBeNull();
   }
 });
 

@@ -111,7 +111,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
 
-      - name: Sign in, look at a recipe, share a link
+      - name: Sign in, look at a recipe, share a link, tap a notification
         run: |
           for _ in $(seq 60); do pgrep -f boot.sh > /dev/null || break; sleep 5; done
           tail -3 "$RUNNER_TEMP/boot.log"
@@ -123,6 +123,13 @@ jobs:
           # The first start of Safari can take longer than simctl waits.
           for _ in 1 2 3; do xcrun simctl openurl "$DEVICE" "$APP_SERVER_URL/video" && break; sleep 10; done
           maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/share.yaml || { failed=1; echo SHARED=failed >> "$GITHUB_ENV"; }
+          grep push-device server.log || echo 'This simulator got no address from Apple.'
+          # A banner disappears after a few seconds, so it comes again until the test is done.
+          echo '{"aps":{"alert":{"title":"Dein Rezept ist bereit zum Prüfen","body":"Linsensuppe"}},"body":{"url":"/recipes/import/00000000-0000-4000-8000-000000000101"}}' > push.json
+          while sleep 8; do xcrun simctl push "$DEVICE" "$APP_BUNDLE_ID" push.json > /dev/null; done &
+          pusher=$!
+          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/push.yaml || failed=1
+          kill "$pusher"
           exit "${failed:-0}"
 
       - name: What was on the screen and in the logs

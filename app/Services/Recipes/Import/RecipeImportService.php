@@ -7,6 +7,7 @@ use App\Models\Recipe;
 use App\Models\RecipeImport;
 use App\Models\RecipeIngredient;
 use App\Models\User;
+use App\Notifications\RecipeImportFinishedNotification;
 use App\Services\Ai\AiException;
 use App\Services\Ai\FamilyAiService;
 use App\Services\Family\FamilyService;
@@ -69,11 +70,12 @@ class RecipeImportService
 
     /**
      * A url (with the text shared next to it, if any), a text or a photo. The same client UUID again
-     * returns the same import (repeated request).
+     * returns the same import (repeated request). With $notify the member hears when it is done:
+     * for apps, where a link is shared and the phone put away, not for browsers, which wait on the page.
      *
      * @param  array{id?: string|null, url?: string|null, text?: string|null}  $data
      */
-    public function start(User $actor, array $data, ?UploadedFile $photo = null): RecipeImport
+    public function start(User $actor, array $data, ?UploadedFile $photo = null, bool $notify = false): RecipeImport
     {
         $me = $this->families->memberOf($actor);
 
@@ -103,7 +105,11 @@ class RecipeImportService
         ])->save();
 
         $locale = app()->getLocale();
-        defer(fn () => $this->read($import, $text, $image, $locale));
+        defer(function () use ($actor, $import, $text, $image, $locale, $notify) {
+            if ($this->read($import, $text, $image, $locale) && $notify) {
+                $actor->notify(new RecipeImportFinishedNotification($import, $locale));
+            }
+        });
 
         return $import;
     }
@@ -188,7 +194,8 @@ class RecipeImportService
         return (int) RecipeImport::query()->where('created_at', '<', now()->subDays(self::KEEP_DAYS))->delete();
     }
 
-    private function read(RecipeImport $import, ?string $text, ?string $image, string $locale): void
+    /** False when the import was discarded in the meantime. */
+    private function read(RecipeImport $import, ?string $text, ?string $image, string $locale): bool
     {
         // Slow page plus slow AI answer; PHP's own limit would leave the import hanging.
         set_time_limit(240);
@@ -221,10 +228,11 @@ class RecipeImportService
             $result = ['status' => RecipeImport::FAILED, 'error' => 'failed'];
         }
 
-        // Discarded in the meantime: nothing to update.
-        if (RecipeImport::query()->whereKey($import->id)->exists()) {
-            $import->forceFill($result)->save();
+        if (! RecipeImport::query()->whereKey($import->id)->exists()) {
+            return false;
         }
+
+        return $import->forceFill($result)->save();
     }
 
     /**

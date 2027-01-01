@@ -27,6 +27,8 @@ Running your own instance outside Coolify: see [Self-hosting](Self-hosting).
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Web Push key pair. Generate once with `php artisan push:vapid-keys` and never change it (every browser would have to turn notifications on again). Without keys the app works without push. |
 | `VAPID_SUBJECT` | Contact for the push services, `mailto:` address or `https://` URL. Defaults to `APP_URL`. |
 | `IOS_APP_ID` | iPhone app that opens sign-in and invitation links by itself: `<Apple team ID>.<bundle ID>`. Empty: the links open a page with a button for the app. |
+| `APNS_KEY`, `APNS_KEY_ID` | Push notifications for that iPhone app: the key for the Apple Push Notification service from your Apple developer account (`.p8` file, base64 encoded in one line) and its ID. One key works for all apps of a team. Team and bundle ID come from `IOS_APP_ID`. Without them the app works without push. |
+| `APNS_PRODUCTION` | `true` (default) for TestFlight and the App Store, `false` only for development builds from Xcode. |
 
 The admin area (`/verwaltung`, or `ADMIN_PATH`) should additionally sit behind Cloudflare Access. Protect `/admin` too, since it only redirects.
 
@@ -52,7 +54,7 @@ The form has three parts:
 
 **Save** stores the details. **Regenerate imprint**, **Regenerate privacy policy** and **Regenerate terms of use** save as well and then replace that page in every language. Regenerate after you change details. Empty optional fields leave their section out.
 
-The privacy template describes what FamilyOS actually processes: server logs, session and CSRF cookies, the offline cache, magic links (hash only, 15 minutes), passkeys (public key only), signed-in apps (device name, last use, checksum of the key), family data, task photos and profile pictures (re-encoded without metadata), web push (only mentioned when VAPID keys are set), requests for an invitation (only with `REGISTRATION_MODE=invite`), system mail, optional family SMTP, recipe import with the family's AI key, retention, export and deletion, and the data subject rights. If you add other services, describe them in the own text at the end.
+The privacy template describes what FamilyOS actually processes: server logs, session and CSRF cookies, the offline cache, magic links (hash only, 15 minutes), passkeys (public key only), signed-in apps (device name, last use, checksum of the key), family data, task photos and profile pictures (re-encoded without metadata), web push (only mentioned when VAPID keys are set), push to the iPhone app (only when `APNS_KEY` is set), requests for an invitation (only with `REGISTRATION_MODE=invite`), system mail, optional family SMTP, recipe import with the family's AI key, retention, export and deletion, and the data subject rights. If you add other services, describe them in the own text at the end.
 
 - Pages are Markdown; HTML is escaped, and the details you enter are shown as plain text.
 - Visitors get their language, else English, else any language that exists.

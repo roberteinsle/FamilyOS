@@ -11,7 +11,7 @@ export type Credentials = { serverUrl: string; token: string };
 
 export type LegalType = 'imprint' | 'privacy' | 'terms';
 
-export type Instance = { name: string; api_version?: number; legal: Partial<Record<LegalType, string>> };
+export type Instance = { name: string; api_version?: number; legal: Partial<Record<LegalType, string>>; push?: { app_push?: boolean } };
 
 export type Me = { email: string; member: { id: string; name: string } | null; family: { id: string; name: string } | null };
 
@@ -110,6 +110,9 @@ export const exchangeLink = async (serverUrl: string, token: string, verifier: s
   ).token;
 
 export const signOut = ({ serverUrl, token }: Credentials) => request<void>(serverUrl, 'DELETE', '/auth/token', { token });
+
+export const registerPushDevice = ({ serverUrl, token }: Credentials, deviceToken: string) =>
+  request<void>(serverUrl, 'PUT', '/push-device', { token, body: { device_token: deviceToken } });
 
 export const deleteAccount = ({ serverUrl, token }: Credentials, confirmation: string) =>
   request<void>(serverUrl, 'DELETE', '/me', { token, body: { confirmation } });

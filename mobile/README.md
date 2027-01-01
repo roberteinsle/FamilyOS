@@ -18,6 +18,10 @@ Without a Mac: the workflow `Mobile app` builds the app in the iPhone simulator 
 
 `share-extension/` is the small native part that opens from the share sheet. `plugins/with-share-extension.js` adds it to the generated Xcode project. It sends the link to `POST /api/recipe-imports` with the sign-in of the app (shared Keychain group) and stays in the app the person came from. Its texts are the `share.*` keys in `src/i18n/`.
 
+## Notifications
+
+The server pushes to Apple directly, without Expo's push service. The app asks for permission only after a tap, sends its device token to `PUT /api/push-device` on every start and opens the draft of a recipe, or the website for everything else (`src/lib/push.tsx`). A server without an Apple key (`push.app_push` in `GET /api/instance`) hides the switch.
+
 ## Build your own app
 
 Everything that belongs to one operator comes from environment variables:
@@ -30,4 +34,4 @@ Everything that belongs to one operator comes from environment variables:
 | `APPLE_TEAM_ID` | Team ID of the Apple Developer account |
 | `EXPO_OWNER`, `EAS_PROJECT_ID` | Only for builds with EAS. Set all of these in the EAS environment `production` (plain text), and in your shell when you run `eas` |
 
-Set `IOS_APP_ID=<team ID>.<bundle ID>` on the server. Then sign-in and invitation links open the app; otherwise they open a page with a button for it.
+Set `IOS_APP_ID=<team ID>.<bundle ID>` on the server. Then sign-in and invitation links open the app; otherwise they open a page with a button for it. For notifications also set `APNS_KEY` and `APNS_KEY_ID`, see [Operations](../handbuch/Operations.md). When `eas build` asks about setting up push notifications, answer no: that is for Expo's service.

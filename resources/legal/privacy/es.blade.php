@@ -75,11 +75,17 @@ Cuando importas una receta desde un enlace, nuestro servidor abre esa página; s
 ## Menores
 
 Los padres añaden a sus hijos a la familia y son responsables de sus datos. Los menores de 16 años solo obtienen una cuenta propia con el consentimiento de sus padres: uno de ellos los invita y confirma el consentimiento, cuya fecha guardamos. Las demás personas confirman al crear la cuenta que tienen al menos {{ $minimumAge }} años.
-@if ($webPush)
+@if ($webPush || $appPush)
 
 ## Notificaciones push
+@if ($webPush)
 
 Si activas las notificaciones push, guardamos la dirección que tu navegador asigna para ello y las claves correspondientes. Las notificaciones pasan por el servicio push del fabricante de tu navegador (p. ej., Apple, Google, Mozilla o Microsoft). El contenido está cifrado; el servicio solo ve que se entrega un mensaje. La base jurídica es tu consentimiento (art. 6, apdo. 1, letra a) RGPD), que puedes retirar en cualquier momento en la aplicación o en tu navegador.
+@endif
+@if ($appPush)
+
+Si permites las notificaciones en la aplicación para iPhone, guardamos el identificador que Apple asigna para ello a la aplicación en tu iPhone. Las notificaciones pasan por el servicio push de Apple. Se transmiten cifradas, pero Apple puede leer técnicamente su contenido, por ejemplo el título de una tarea o de una receta. Borramos el identificador cuando cierras sesión en la aplicación. La base jurídica es tu consentimiento (art. 6, apdo. 1, letra a) RGPD), que puedes retirar en cualquier momento en los ajustes de tu iPhone.
+@endif
 @endif
 
 ## Correos electrónicos

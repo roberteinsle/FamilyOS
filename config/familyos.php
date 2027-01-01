@@ -199,6 +199,14 @@ return [
             'push.apple.com',                // Safari, iOS home screen apps
             'notify.windows.com',            // Windows
         ],
+        // iPhone app: key from Apple (.p8, base64 encoded) and its ID. Team and
+        // bundle ID come from IOS_APP_ID. "production" is right for TestFlight
+        // and the App Store, false only for development builds.
+        'apns' => [
+            'key' => env('APNS_KEY'),
+            'key_id' => env('APNS_KEY_ID'),
+            'production' => (bool) env('APNS_PRODUCTION', true),
+        ],
     ],
 
 ];

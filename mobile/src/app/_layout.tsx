@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { t } from '@/i18n';
+import { PushProvider } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
 import { colors } from '@/ui/theme';
 
@@ -12,8 +13,10 @@ void SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   return (
     <SessionProvider>
-      <StatusBar style="auto" />
-      <Screens />
+      <PushProvider>
+        <StatusBar style="auto" />
+        <Screens />
+      </PushProvider>
     </SessionProvider>
   );
 }

@@ -24,6 +24,10 @@ services:
       - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY:-}
       - VAPID_SUBJECT=${VAPID_SUBJECT:-}
       - IOS_APP_ID=${IOS_APP_ID:-}
+      # Push to the iPhone app: .p8 key from Apple, base64 in one line, and its ID
+      - APNS_KEY=${APNS_KEY:-}
+      - APNS_KEY_ID=${APNS_KEY_ID:-}
+      - APNS_PRODUCTION=${APNS_PRODUCTION:-true}
       - LOG_CHANNEL=stderr
       - DB_CONNECTION=pgsql
       - DB_HOST=${DB_HOST}
