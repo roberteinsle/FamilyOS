@@ -53,6 +53,12 @@ class Task extends Model
         ];
     }
 
+    /** Whether the member has to do it: assigned to them or to nobody, which means everyone. Expects assignees loaded. */
+    public function isFor(Member $member): bool
+    {
+        return $this->assignees->isEmpty() || $this->assignees->contains($member);
+    }
+
     public function isDone(): bool
     {
         return $this->completed_at !== null;

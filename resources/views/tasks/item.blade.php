@@ -4,7 +4,7 @@
     $mayChange = $me->isParent() || $task->created_by_id === $me->id;
     $subtasksDone = $task->subtasks->filter->isDone()->count();
 @endphp
-<li class="task flex items-start gap-3 py-3" data-task-id="{{ $task->id }}" data-done="{{ $done ? '1' : '0' }}">
+<li class="task flex items-start gap-3 py-3" data-task-id="{{ $task->id }}" data-done="{{ $done ? '1' : '0' }}" @unless ($task->isFor($me)) data-others @endunless>
     @include('tasks.check', ['task' => $task])
     <div class="min-w-0 flex-1">
         <p class="task-title break-words font-medium">

@@ -16,7 +16,11 @@ final class TaskFilter
     /** Pinned first, then by due date (none last), then oldest first. The task page's default. */
     public const SORT_SMART = 'smart';
 
+    /** Longest overdue first, tasks without a date last. */
     public const SORT_DUE = 'due';
+
+    /** The other way round, tasks without a date still last. */
+    public const SORT_DUE_LATEST = 'due_latest';
 
     public const SORT_NEWEST = 'newest';
 
@@ -24,7 +28,7 @@ final class TaskFilter
 
     public const SORT_TITLE = 'title';
 
-    public const SORTS = [self::SORT_SMART, self::SORT_DUE, self::SORT_NEWEST, self::SORT_OLDEST, self::SORT_TITLE];
+    public const SORTS = [self::SORT_SMART, self::SORT_DUE, self::SORT_DUE_LATEST, self::SORT_NEWEST, self::SORT_OLDEST, self::SORT_TITLE];
 
     /** Filter value for tasks that are meant for everyone (no assignees). */
     public const EVERYONE = 'everyone';
@@ -118,6 +122,7 @@ final class TaskFilter
     {
         return match ($this->sort) {
             self::SORT_DUE => $query->orderByRaw('due_on is null')->orderBy('due_on')->orderBy('created_at'),
+            self::SORT_DUE_LATEST => $query->orderByRaw('due_on is null')->orderByDesc('due_on')->orderBy('created_at'),
             self::SORT_NEWEST => $query->orderByDesc('created_at'),
             self::SORT_OLDEST => $query->orderBy('created_at'),
             self::SORT_TITLE => $query->orderByRaw('lower(title)')->orderBy('created_at'),

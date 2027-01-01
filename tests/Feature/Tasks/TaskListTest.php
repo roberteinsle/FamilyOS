@@ -85,6 +85,7 @@ describe('API', function () {
             ->and($titles('newest'))->toBe(['date', 'cherry', 'Apple', 'banana'])
             ->and($titles('title'))->toBe(['Apple', 'banana', 'cherry', 'date'])
             ->and($titles('due'))->toBe(['cherry', 'banana', 'Apple', 'date'])
+            ->and($titles('due_latest'))->toBe(['banana', 'cherry', 'Apple', 'date'])
             ->and($titles('smart'))->toBe(['date', 'cherry', 'banana', 'Apple']);
     });
 
@@ -178,6 +179,35 @@ describe('task page', function () {
 
         $this->actingAs($erika)->get('/tasks?sort=title')
             ->assertSeeInOrder(['Feed the cat', 'Feed the dog', 'Walk the dog']);
+    });
+
+    it('lists my tasks before the tasks of the others', function () {
+        $erika = parentUser();
+        $max = memberOf($erika, 'Max');
+        $family = $erika->member->family_id;
+        Task::factory()->create(['family_id' => $family, 'title' => 'A for Max', 'pinned_at' => now()])->assignees()->attach($max->id);
+        Task::factory()->create(['family_id' => $family, 'title' => 'C for everyone']);
+        Task::factory()->create(['family_id' => $family, 'title' => 'B for both'])->assignees()->attach([$erika->member->id, $max->id]);
+
+        $this->actingAs($erika)->get('/tasks')
+            ->assertSeeInOrder(['My tasks', 'C for everyone', 'B for both', 'Tasks of the others', 'A for Max']);
+        $this->actingAs($erika)->get('/tasks?sort=title')
+            ->assertSeeInOrder(['B for both', 'C for everyone', 'Tasks of the others', 'A for Max']);
+
+        // One person chosen: a single list.
+        $this->actingAs($erika)->get("/tasks?assignee={$max->id}")
+            ->assertSee('A for Max')->assertDontSee('Tasks of the others');
+    });
+
+    it('offers every person with one tap and keeps search and order', function () {
+        $erika = parentUser();
+        $max = memberOf($erika, 'Max');
+
+        $this->actingAs($erika)->get("/tasks?q=dog&sort=title&assignee={$max->id}")
+            ->assertSeeInOrder(['data-person-bar', 'All', 'Me', 'Max', 'Only tasks for everyone'], false)
+            ->assertSee(e(route('tasks.index', ['assignee' => $erika->member->id, 'q' => 'dog', 'sort' => 'title'])), false)
+            ->assertSee(e(route('tasks.index', ['assignee' => $max->id, 'q' => 'dog', 'sort' => 'title'])).'" class="filter-chip gap-2 whitespace-nowrap"  aria-current="true"', false)
+            ->assertSee('<input type="hidden" name="assignee" value="'.$max->id.'">', false);
     });
 
     it('says when nothing matches', function () {
