@@ -96,7 +96,7 @@ export function useLoad<T>(load: (credentials: Credentials) => Promise<T>) {
     setRefreshing(false);
   }, [run]);
 
-  return { data, error, run, refresh, refreshing };
+  return { data, setData, error, run, refresh, refreshing };
 }
 
 /** Loads when the screen appears and when the app comes back, e.g. after sharing a link in another app. */

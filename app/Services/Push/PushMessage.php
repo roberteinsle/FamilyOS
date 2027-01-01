@@ -10,6 +10,8 @@ final readonly class PushMessage
         public string $body,
         public string $url = '/',
         public ?string $tag = null,
+        /** Screen of the iPhone app, when it shows more than the page of the website. */
+        public ?string $appPath = null,
     ) {}
 
     /**

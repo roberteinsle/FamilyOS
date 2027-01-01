@@ -6,7 +6,7 @@ import { ActivityIndicator, Alert } from 'react-native';
 import { t } from '@/i18n';
 import { ApiError, type Credentials, discardImport, fetchImport, imageSource, type RecipeDraft, saveImport } from '@/lib/api';
 import { useCredentials, useLoad, useLoadOnReturn, useRepeatWhile } from '@/lib/session';
-import { Button, ErrorText, errorText, LoadError, Message, Page, styles as kit, Txt } from '@/ui/kit';
+import { Button, ErrorText, errorText, LoadError, Message, Page, refusalText, styles as kit, Txt } from '@/ui/kit';
 import { RecipeBody } from '@/ui/recipe-body';
 import { RecipePhoto } from '@/ui/recipe-photo';
 
@@ -29,7 +29,7 @@ export default function ImportScreen() {
       const recipe = await saveImport(credentials, id, draft);
       router.replace({ pathname: '/recipes/[id]', params: { id: recipe.id } });
     } catch (caught) {
-      setProblem(caught instanceof ApiError && caught.status === 422 && caught.message !== '' ? caught.message : errorText(caught));
+      setProblem(refusalText(caught));
       setSaving(false);
     }
   };

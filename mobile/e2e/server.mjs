@@ -22,6 +22,36 @@ const recipes = [
   recipe(4, 'Pfannkuchen', { prep_minutes: 20 }),
 ];
 
+const day = (offset) => new Date(Date.now() + offset * 86_400_000).toLocaleDateString('sv');
+const members = [
+  { id: '00000000-0000-4000-8000-000000000201', name: 'Erika', role: 'parent', is_me: true },
+  { id: '00000000-0000-4000-8000-000000000202', name: 'Max', role: 'child', is_me: false },
+];
+const task = (id, title, more) => ({
+  id: `00000000-0000-4000-8000-00000000030${id}`, title, notes: null, due_on: null, assignee_ids: [], pinned_at: null, subtasks: [], images: [],
+  created_by_id: members[0].id, completed_at: null, completed_by_id: null, ...more,
+});
+const tasks = [
+  task(1, 'Schwimmtasche packen', {
+    pinned_at: new Date().toISOString(), due_on: day(1), assignee_ids: [members[1].id], notes: 'Öffnungszeiten: https://example.com/hallenbad',
+    subtasks: [{ id: '00000000-0000-4000-8000-000000000401', title: 'Handtuch', completed_at: new Date().toISOString() }, { id: '00000000-0000-4000-8000-000000000402', title: 'Badehose', completed_at: null }],
+  }),
+  task(2, 'Bücher zurückbringen', { due_on: day(-2), assignee_ids: [members[0].id] }),
+  task(3, 'Blumen gießen', { created_by_id: members[1].id }),
+  task(4, 'Müll rausbringen', { completed_at: new Date().toISOString(), completed_by_id: members[1].id }),
+];
+
+// PUT and DELETE /api/tasks/{id}/done, POST /api/tasks
+const changeTask = (method, path, body) => {
+  if (method === 'POST' && path === '/api/tasks') {
+    const { pinned, ...input } = JSON.parse(body);
+    tasks.splice(1, 0, { ...task(0, ''), ...input, pinned_at: pinned ? new Date().toISOString() : null, subtasks: input.subtasks.map((step) => ({ ...step, completed_at: null })) });
+    return tasks[1];
+  }
+  const entry = tasks.find(({ id }) => path === `/api/tasks/${id}/done`);
+  return entry && Object.assign(entry, method === 'PUT' ? { completed_at: new Date().toISOString(), completed_by_id: members[0].id } : { completed_at: null, completed_by_id: null });
+};
+
 // Whatever is shared turns into this draft at once.
 const imports = [];
 const startImport = (body) => {
@@ -46,8 +76,10 @@ const routes = {
   'PUT /api/push-device': () => null,
   'POST /api/auth/magic-link': () => ({ expires_in_minutes: 15 }),
   'POST /api/auth/token': () => ({ token: '1|sample' }),
-  'GET /api/me': () => ({ email: 'erika@example.com', locale: 'de', member: { id: '1', name: 'Erika' }, family: { id: '1', name: 'Familie Mustermann' } }),
+  'GET /api/me': () => ({ email: 'erika@example.com', locale: 'de', member: members[0], family: { id: '1', name: 'Familie Mustermann' } }),
   'GET /api/recipes': () => recipes,
+  'GET /api/members': () => members,
+  'GET /api/tasks': () => tasks,
 };
 
 createServer(async (request, response) => {
@@ -62,7 +94,8 @@ createServer(async (request, response) => {
   }
 
   const single = recipes.find((entry) => path === `/api/recipes/${entry.id}`) ?? imports.find((entry) => path === `/api/recipe-imports/${entry.id}`);
-  const data = single ?? routes[`${request.method} ${path}`]?.(body);
+  const route = routes[`${request.method} ${path}`] ?? ((sent) => changeTask(request.method, path, sent));
+  const data = single ?? route(body);
   console.log(request.method, path, data === undefined ? 404 : 200);
   response.writeHead(data === undefined ? 404 : 200, { 'Content-Type': 'application/json' });
   response.end(JSON.stringify({ data }));

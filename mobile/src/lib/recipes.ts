@@ -1,4 +1,5 @@
 import type { Ingredient, Recipe, RecipeImport } from './api';
+import { fold } from './text';
 
 /** Every word must appear in the title, a tag or an ingredient, as in the search of the website. */
 export function searchRecipes(recipes: Recipe[], query: string): Recipe[] {
@@ -10,9 +11,6 @@ export function searchRecipes(recipes: Recipe[], query: string): Recipe[] {
     return words.every((word) => text.includes(word));
   });
 }
-
-/** "Käse" also finds "kase". */
-const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 export function ingredientText({ amount, amount_max: max, unit, name, note }: Ingredient, format: (value: number) => string): string {
   const range = [amount, max].filter((value) => value !== null && value !== undefined).map(format).join('–');

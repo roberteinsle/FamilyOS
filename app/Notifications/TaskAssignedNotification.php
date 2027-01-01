@@ -50,6 +50,7 @@ class TaskAssignedNotification extends Notification implements HasFamilyMail, Ha
             body: $this->task->title,
             url: '/tasks',
             tag: 'task-assigned-'.$this->task->id,
+            appPath: '/tasks/'.$this->task->id,
         );
     }
 }

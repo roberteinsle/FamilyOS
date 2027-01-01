@@ -14,10 +14,15 @@ export function routeForLink(link: string): string {
   return login ? `/login/${login[1]}` : invite ? `/invite/${invite[1]}` : '/';
 }
 
+const UUID = '([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})';
+
+const idIn = (path: unknown, start: string) => (typeof path === 'string' && path.match(new RegExp(`^${start}${UUID}$`))?.[1]) || null;
+
 /** The draft a notification is about; its data comes from outside, so only the exact form counts. */
-export function importFromNotification(url: unknown): string | null {
-  return (typeof url === 'string' && url.match(/^\/recipes\/import\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/)?.[1]) || null;
-}
+export const importFromNotification = (url: unknown) => idIn(url, '/recipes/import/');
+
+/** The task a notification is about. Older servers only name the page with all tasks. */
+export const taskFromNotification = (appPath: unknown) => idIn(appPath, '/tasks/');
 
 /** A page of the own server, for what the app does not show itself. */
 export function webPageFromNotification(serverUrl: string, url: unknown): string | null {

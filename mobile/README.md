@@ -1,6 +1,6 @@
 # FamilyOS for iPhone
 
-Native app (Expo, React Native) for a FamilyOS server. It signs in with a link by email, shows the family's recipes and appears in the share sheet of other apps: a link shared from TikTok, Instagram or Safari becomes a recipe draft. It uses the same JSON API as the website, see [API](../handbuch/API.md).
+Native app (Expo, React Native) for a FamilyOS server. It signs in with a link by email, shows the family's tasks and recipes and appears in the share sheet of other apps: a link shared from TikTok, Instagram or Safari becomes a recipe draft. It uses the same JSON API as the website, see [API](../handbuch/API.md).
 
 ## Develop
 
@@ -20,7 +20,7 @@ Without a Mac: the workflow `Mobile app` builds the app in the iPhone simulator 
 
 ## Notifications
 
-The server pushes to Apple directly, without Expo's push service. The app asks for permission only after a tap, sends its device token to `PUT /api/push-device` on every start and opens the draft of a recipe, or the website for everything else (`src/lib/push.tsx`). A server without an Apple key (`push.app_push` in `GET /api/instance`) hides the switch.
+The server pushes to Apple directly, without Expo's push service. The app asks for permission only after a tap, sends its device token to `PUT /api/push-device` on every start and opens the task (`app_path` in the message) or the draft of a recipe, and the website for everything else (`src/lib/push.tsx`). A server without an Apple key (`push.app_push` in `GET /api/instance`) hides the switch.
 
 ## Build your own app
 

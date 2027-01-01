@@ -72,7 +72,7 @@ class ApnsSender
             ->post("https://{$host}/3/device/{$device->device_token}", [
                 'aps' => ['alert' => ['title' => $message->title, 'body' => $message->body], 'sound' => 'default'],
                 // expo-notifications hands "body" to the app as the data of the notification.
-                'body' => ['url' => $message->url],
+                'body' => array_filter(['url' => $message->url, 'app_path' => $message->appPath]),
             ]);
     }
 
