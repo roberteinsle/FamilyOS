@@ -114,7 +114,8 @@ export function Message({ symbol, title, text, children }: { symbol: SymbolViewP
 
 export function ErrorText({ children }: { children: string }) {
   return (
-    <View style={styles.error} accessible accessibilityRole="alert">
+    // Without an own label VoiceOver would read the name of the symbol first.
+    <View style={styles.error} accessible accessibilityRole="alert" accessibilityLabel={children}>
       <SymbolView name="exclamationmark.circle.fill" size={18} tintColor={colors.destructive} />
       <Txt variant="subheadline" tone="destructive" style={styles.grow}>
         {children}

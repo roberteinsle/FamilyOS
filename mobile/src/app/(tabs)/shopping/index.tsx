@@ -227,7 +227,7 @@ function Finished() {
 
   return (
     <Section>
-      <View style={kit.row} accessible accessibilityRole="alert">
+      <View style={kit.row} accessible accessibilityRole="alert" accessibilityLabel={t('shopping.finished')}>
         <SymbolView name="checkmark.circle.fill" size={24} tintColor={colors.tint} />
         <Txt style={kit.grow}>{t('shopping.finished')}</Txt>
       </View>
@@ -257,7 +257,7 @@ function Connection({ state: { connection, pending } }: { state: ShoppingState }
   const text = connection === 'waiting' ? t('shopping.serverWaiting') : t(pending > 0 ? 'shopping.offlineWaiting' : 'shopping.offline');
 
   return (
-    <View style={styles.connection} accessible accessibilityRole="alert">
+    <View style={styles.connection} accessible accessibilityRole="alert" accessibilityLabel={text}>
       <SymbolView name="wifi.exclamationmark" size={20} tintColor={colors.secondary} />
       <Txt variant="subheadline" tone="secondary" style={kit.grow}>
         {text}

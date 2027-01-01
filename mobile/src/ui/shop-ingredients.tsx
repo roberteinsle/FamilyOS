@@ -39,6 +39,8 @@ export function ShopIngredients({ recipe, preselected }: { recipe: Recipe; prese
     setBusy(false);
   };
 
+  const result = added === 1 ? t('recipe.shoppedOne') : t('recipe.shopped', { count: added ?? 0 });
+
   return (
     <View style={{ gap: 12 }}>
       <Section header={t('recipe.ingredients')} footer={<Txt tone="secondary">{t('recipe.shopHint')}</Txt>}>
@@ -59,9 +61,9 @@ export function ShopIngredients({ recipe, preselected }: { recipe: Recipe; prese
         <Button title={t('recipe.shop')} busy={busy} disabled={chosen.length === 0} onPress={() => void add()} />
       ) : (
         <Section>
-          <View style={kit.row} accessible accessibilityRole="alert">
+          <View style={kit.row} accessible accessibilityRole="alert" accessibilityLabel={result}>
             <SymbolView name="checkmark.circle.fill" size={24} tintColor={colors.tint} />
-            <Txt style={kit.grow}>{added === 1 ? t('recipe.shoppedOne') : t('recipe.shopped', { count: added })}</Txt>
+            <Txt style={kit.grow}>{result}</Txt>
           </View>
           <Pressable
             accessibilityRole="button"
