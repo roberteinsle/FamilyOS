@@ -23,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  * creator and the parents. All writes are idempotent, so an offline client
  * can safely replay its queue.
  *
- * @phpstan-type TaskInput array{title?: string, notes?: string|null, due_on?: string|null, assignee_ids?: list<string>|null, pinned?: bool, subtasks?: list<array{id?: string|null, title: string}>, id?: string|null}
+ * @phpstan-type TaskInput array{title?: string, notes?: string|null, due_on?: string|null, repeat_days?: int|null, assignee_ids?: list<string>|null, pinned?: bool, subtasks?: list<array{id?: string|null, title: string}>, id?: string|null}
  */
 class TaskService
 {
@@ -91,6 +91,7 @@ class TaskService
             'title' => $data['title'] ?? '',
             'notes' => $data['notes'] ?? null,
             'due_on' => $data['due_on'] ?? null,
+            'repeat_days' => $data['repeat_days'] ?? null,
         ]);
         $task->forceFill([
             'family_id' => $me->family_id,
@@ -125,7 +126,7 @@ class TaskService
     {
         $me = $this->mayChange($actor, $task);
 
-        $task->fill(array_intersect_key($data, array_flip(['title', 'notes', 'due_on'])));
+        $task->fill(array_intersect_key($data, array_flip(['title', 'notes', 'due_on', 'repeat_days'])));
 
         if (array_key_exists('pinned', $data) && $data['pinned'] !== $task->isPinned()) {
             $task->forceFill(['pinned_at' => $data['pinned'] ? now() : null]);
@@ -173,6 +174,9 @@ class TaskService
         });
     }
 
+    /**
+     * Ticks a task off. A repeating task leaves the next one behind in the same step.
+     */
     public function complete(User $actor, Task $task): Task
     {
         $me = $this->sameFamily($actor, $task);
@@ -184,7 +188,13 @@ class TaskService
                 ->whereNull('completed_at')
                 ->update(['completed_at' => now(), 'completed_by_id' => $me->id, 'updated_at' => now()]);
 
-            return $affected === 1;
+            if ($affected !== 1) {
+                return false;
+            }
+
+            $this->createNext($task->refresh());
+
+            return true;
         });
 
         $task->refresh();
@@ -196,12 +206,26 @@ class TaskService
         return $task;
     }
 
+    /**
+     * Takes the tick back, and with it the next task of a repeating one, unless
+     * somebody has already worked with that one.
+     */
     public function reopen(User $actor, Task $task): Task
     {
         $this->sameFamily($actor, $task);
 
         if ($task->isDone()) {
-            $task->forceFill(['completed_at' => null, 'completed_by_id' => null])->save();
+            DB::transaction(function () use ($task) {
+                $task->forceFill(['completed_at' => null, 'completed_by_id' => null])->save();
+
+                $next = Task::query()->where('repeated_from_id', $task->id)->whereNull('completed_at')
+                    ->whereColumn('updated_at', 'created_at')->first();
+
+                if ($next !== null) {
+                    $next->delete();
+                    app(TaskImageService::class)->deleteAllOf($next);
+                }
+            });
         }
 
         return $task;
@@ -272,6 +296,44 @@ class TaskService
         $task->touch();
 
         return $subtask;
+    }
+
+    /**
+     * The next task of a repeating one: same text, people, photos and steps (all open again)
+     * on the next date. It replaces an open task, so the family's limit does not change,
+     * and nobody gets a push for it. Called inside the transaction that ticks the task off.
+     */
+    private function createNext(Task $task): void
+    {
+        // After a reopen the next task may still be there (see reopen()): never a second one.
+        if ($task->repeat_days === null || Task::query()->where('repeated_from_id', $task->id)->exists()) {
+            return;
+        }
+
+        $next = new Task([
+            'title' => $task->title,
+            'notes' => $task->notes,
+            'due_on' => $task->nextDueOn(today()),
+            'repeat_days' => $task->repeat_days,
+        ]);
+        $next->forceFill([
+            'family_id' => $task->family_id,
+            'created_by_id' => $task->created_by_id,
+            'pinned_at' => $task->pinned_at,
+            'repeated_from_id' => $task->id,
+        ])->save();
+
+        // Members who left the family do not get new tasks.
+        $next->assignees()->sync($task->assignees->reject(fn (Member $member) => $member->trashed())->modelKeys());
+
+        foreach ($task->subtasks as $subtask) {
+            $this->addSubtask($next, ['title' => $subtask->title]);
+        }
+
+        app(TaskImageService::class)->copyAll($task, $next);
+
+        // Equal times mean "nobody has changed it yet" for reopen().
+        Task::query()->whereKey($next->id)->update(['updated_at' => $next->created_at]);
     }
 
     /**

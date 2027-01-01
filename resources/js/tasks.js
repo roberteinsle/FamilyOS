@@ -1,6 +1,7 @@
 import { forgetRecipeList } from './recipes';
 import { api, upload } from './api';
 import { queue } from './offline-queue';
+import { showToast } from './toast';
 import { clearReport, fill, report, sync as status } from './sync-status';
 
 // Progressive enhancement of the task page and the home page card: forms are sent
@@ -31,6 +32,7 @@ let retryDelay = RETRY_FIRST;
 let photosSent = 0; // including refused ones
 let photosRefused = 0;
 let created = 0;
+let repeated = false;
 
 /** New tasks whose form is still open: id => function that gets the server's answer. */
 const openForms = new Map();
@@ -131,6 +133,14 @@ function accepted(entry, entries) {
         needsReload = true;
     } else if (entry.kind === 'image-delete') {
         needsReload = true;
+    } else if (entry.repeats && ['complete', 'reopen'].includes(entry.kind)) {
+        // The server created the next task or took it back.
+        repeated = entry.kind === 'complete';
+        if (list.open()) {
+            needsReload = true;
+        } else if (repeated) {
+            showToast(status.text('taskRepeats'));
+        }
     }
 }
 
@@ -199,7 +209,7 @@ function reloadPage() {
         return;
     }
     needsReload = false;
-    status.keepForNextPage(photosSent > 0 && photosRefused === 0 ? 'photosDone' : created > 0 ? 'taskAdded' : null);
+    status.keepForNextPage(photosSent > 0 && photosRefused === 0 ? 'photosDone' : created > 0 ? 'taskAdded' : repeated ? 'taskRepeats' : null);
     window.location.reload();
 }
 
@@ -231,6 +241,7 @@ function restoreDraft() {
     }
     form.elements.title.value = body.title;
     form.elements.due_on.value = body.due_on || '';
+    setRepeat(form, body.repeat_days);
     form.elements.notes.value = body.notes || '';
     form.elements.pinned.checked = body.pinned;
     form.elements.subtasks_text.value = body.subtasks.map((subtask) => subtask.title).join('\n');
@@ -244,7 +255,8 @@ function restoreDraft() {
 function changeCardCounts(item, step) {
     const card = homeCard();
     const counts = {
-        open: Math.max(0, Number(card.dataset.open) + step),
+        // A ticked repeating task is followed by the next one right away.
+        open: Math.max(0, Number(card.dataset.open) + ('repeats' in item.dataset ? 0 : step)),
         overdue: Math.max(0, Number(card.dataset.overdue) + (item.dataset.taskOverdue === '1' ? step : 0)),
     };
     for (const [key, count] of Object.entries(counts)) {
@@ -378,6 +390,7 @@ function onSubmit(event) {
             title: String(data.get('title') || '').trim(),
             assignee_ids: data.getAll('assignee_ids[]').map(String),
             due_on: data.get('due_on') || null,
+            repeat_days: repeatDays(data),
             notes: String(data.get('notes') || '').trim() || null,
             pinned: data.get('pinned') === '1',
             subtasks: String(data.get('subtasks_text') || '')
@@ -394,7 +407,7 @@ function onSubmit(event) {
     } else if (action === 'toggle') {
         const done = item.dataset.done !== '1';
         applyToggle(item, done);
-        enqueue({ kind: done ? 'complete' : 'reopen', taskId: item.dataset.taskId, method: done ? 'PUT' : 'DELETE', url: `/api/tasks/${item.dataset.taskId}/done` });
+        enqueue({ kind: done ? 'complete' : 'reopen', taskId: item.dataset.taskId, method: done ? 'PUT' : 'DELETE', url: `/api/tasks/${item.dataset.taskId}/done`, repeats: 'repeats' in item.dataset });
     } else if (action === 'delete') {
         applyDelete(item);
         enqueue({ kind: 'delete', taskId: item.dataset.taskId, method: 'DELETE', url: `/api/tasks/${item.dataset.taskId}` });
@@ -412,11 +425,45 @@ function onSubmit(event) {
             method: done ? 'PUT' : 'DELETE',
             url: `/api/tasks/${item.dataset.taskId}/subtasks/${subtask.dataset.subtaskId}/done`,
         });
+    } else if (action === 'repeat') {
+        needsReload = true;
+        enqueue({ kind: 'repeat', taskId: item.dataset.taskId, method: 'PATCH', url: `/api/tasks/${item.dataset.taskId}`, body: { repeat_days: repeatDays(new FormData(form)) } });
     } else if (action === 'pin') {
         // Pinning changes the order: reload once the server has it.
         const pinned = form.querySelector('input[name="_method"]').value === 'PUT';
         needsReload = true;
         enqueue({ kind: 'pin', taskId: item.dataset.taskId, method: 'PATCH', url: `/api/tasks/${item.dataset.taskId}`, body: { pinned } });
+    }
+}
+
+/** The chosen number of days between two dates, null for a task that does not repeat. */
+function repeatDays(data) {
+    const choice = data.get('repeat');
+    return Number(choice === 'custom' ? data.get('repeat_custom') : choice) || null;
+}
+
+function setRepeat(form, days) {
+    const choices = [...form.querySelectorAll('input[name="repeat"]')];
+    const match = choices.find((choice) => choice.value === String(days || ''));
+    (match || choices.find((choice) => choice.value === 'custom')).checked = true;
+    form.elements.repeat_custom.value = match ? '' : days;
+    updateRepeatField(form.querySelector('[data-repeat-field]'));
+}
+
+/** The own number of days is required when it is chosen, and never blocks the form when it is not. */
+function updateRepeatField(field) {
+    const input = field.querySelector('input[name="repeat_custom"]');
+    const custom = field.querySelector('input[value="custom"]').checked;
+    input.required = custom;
+    input.disabled = !custom;
+}
+
+function initRepeatFields() {
+    for (const field of document.querySelectorAll('[data-repeat-field]')) {
+        updateRepeatField(field);
+        field.addEventListener('change', () => updateRepeatField(field));
+        // The values are back to their defaults only after the event.
+        field.closest('form').addEventListener('reset', () => setTimeout(() => updateRepeatField(field)));
     }
 }
 
@@ -604,6 +651,7 @@ export async function initTasks() {
         return; // Neither the task page nor the home page card.
     }
     initFormHelpers();
+    initRepeatFields();
     initNewTaskDialog();
     initFilter();
     initPersonBar();

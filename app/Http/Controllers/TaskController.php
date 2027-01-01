@@ -106,6 +106,16 @@ class TaskController extends Controller
         return redirect()->route('tasks.index');
     }
 
+    /** Changes or ends the repetition of a task (radio buttons of tasks/repeat.blade.php). */
+    public function repeat(TaskRequest $request, Task $task): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $this->tasks->update($user, $task, ['repeat_days' => $request->taskData()['repeat_days'] ?? null]);
+
+        return redirect()->route('tasks.index');
+    }
+
     public function completeSubtask(Request $request, Task $task, Subtask $subtask): RedirectResponse
     {
         /** @var User $user */

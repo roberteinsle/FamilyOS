@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Task;
 use App\Services\Tasks\TaskService;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -27,6 +28,11 @@ class TaskRequest extends FormRequest
         if ($this->has('assignee_id') && ! $this->has('assignee_ids')) {
             $id = $this->input('assignee_id');
             $this->merge(['assignee_ids' => is_string($id) && $id !== '' ? [$id] : []]);
+        }
+
+        // Plain form without JavaScript: a quick pick or an own number of days.
+        if ($this->has('repeat') && ! $this->has('repeat_days')) {
+            $this->merge(['repeat_days' => $this->input('repeat') === 'custom' ? $this->input('repeat_custom') : $this->input('repeat')]);
         }
 
         // Plain form without JavaScript: one subtask per line.
@@ -58,6 +64,7 @@ class TaskRequest extends FormRequest
             'title' => [$creating ? 'required' : 'sometimes', 'string', 'max:200'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'due_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'repeat_days' => ['sometimes', 'nullable', 'required_if:repeat,custom', 'integer', 'between:1,'.Task::MAX_REPEAT_DAYS],
             'assignee_ids' => ['sometimes', 'nullable', 'array', 'max:50'],
             'assignee_ids.*' => ['uuid', 'distinct'],
             'pinned' => ['sometimes', 'boolean'],
@@ -82,6 +89,14 @@ class TaskRequest extends FormRequest
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['repeat_days.*' => __('Enter a number of days from 1 to :max.', ['max' => Task::MAX_REPEAT_DAYS])];
+    }
+
+    /**
      * Only the fields the services know; the web form's helper fields are dropped.
      *
      * @return TaskInput
@@ -89,7 +104,11 @@ class TaskRequest extends FormRequest
     public function taskData(): array
     {
         /** @var TaskInput $data */
-        $data = $this->safe()->only(['id', 'title', 'notes', 'due_on', 'assignee_ids', 'pinned', 'subtasks']);
+        $data = $this->safe()->only(['id', 'title', 'notes', 'due_on', 'repeat_days', 'assignee_ids', 'pinned', 'subtasks']);
+
+        if (isset($data['repeat_days'])) {
+            $data['repeat_days'] = (int) $data['repeat_days'];
+        }
 
         if (array_key_exists('pinned', $data)) {
             $data['pinned'] = $this->boolean('pinned');

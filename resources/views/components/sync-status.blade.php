@@ -3,6 +3,7 @@
      data-uploading="{{ __('Uploading photo :current of :total') }}"
      data-photos-done="{{ __('Task and photos saved.') }}"
      data-task-added="{{ __('Task added.') }}"
+     data-task-repeats="{{ __('Done. The task comes back with its next date.') }}"
      data-create-rejected="{{ __('The task ":title" was not saved: :reason Your text is still in the form for a new task.') }}"
      data-photos-again="{{ __('Please choose its photos again.') }}"
      data-photo-rejected="{{ __('The photo ":name" was not saved: :reason') }}"

@@ -19,6 +19,7 @@ const API_COUNTERPARTS = [
     'tasks.reopen' => 'api.tasks.reopen',
     'tasks.destroy' => 'api.tasks.destroy',
     'tasks.pin' => 'api.tasks.update', // PATCH with "pinned"
+    'tasks.repeat' => 'api.tasks.update', // PATCH with "repeat_days"
     'tasks.subtasks.complete' => 'api.subtasks.complete',
     'tasks.subtasks.reopen' => 'api.subtasks.reopen',
     'tasks.images.show' => 'api.task-images.show',

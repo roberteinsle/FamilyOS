@@ -38,7 +38,8 @@ The app asks before it deletes a task or a photo. Without JavaScript the button 
 | Field | What it does |
 |---|---|
 | Title | Required, up to 200 characters. |
-| Due | Optional date. "Today" and "Tomorrow" fill in the date with one tap (device date). Overdue tasks say "overdue since" with the date in red. |
+| Due | Optional date. "Today" and "Tomorrow" fill in the date with one tap (device date). The list shows it with the weekday and, behind a comma, how often the task repeats: "due Fri, Jan 1, 2027, every 2 weeks". Overdue tasks say "overdue since" with the date in red. |
+| Repeat | "Never" (default), every day, every 2 days, every week, every 2 weeks, every 30 days, or an own number of days up to 365. See [Repeating tasks](#repeating-tasks). |
 | For | Tap the members the task is for; "All" selects everyone (tap again to clear). Nobody chosen means "for everyone". |
 | Note | Optional, up to 2000 characters. Web addresses (`https://…`) become links that open in a new tab without a referrer; everything else is shown as plain text. |
 | Photos | Optional, from the gallery or the camera; up to 10 photos of 10 MB each. The server removes location and camera data (EXIF), turns the photo upright, scales it to at most 2048 px and saves it as WebP. Only members of the family can open them. |
@@ -46,6 +47,18 @@ The app asks before it deletes a task or a photo. Without JavaScript the button 
 | Pin to the top | Pinned open tasks stay at the top of the task list and the home card, in the order they were pinned. The pin button next to a task pins or unpins it later. |
 
 Example: Family Mustermann adds "Pack the swimming bags" for tomorrow, for Max and Moritz, with the pool's timetable link as a note, a photo of what goes into the bag and the steps "Towel", "Swimsuit", "Goggles", pinned to the top.
+
+## Repeating tasks
+
+Ticking off a repeating task creates the next one right away, with the same title, note, members, photos, subtasks (all open again) and pin.
+
+- **Next date:** the next date in the rhythm that is still ahead. A weekly task that starts on a Friday stays on Fridays, even if it was ticked off on Sunday. Dates that were missed completely are skipped, so nothing piles up. Without a due date, the days count from the day it was ticked off.
+- **Ticked off by mistake:** reopening the task removes the next one again, unless someone has already changed it.
+- **Change or stop:** tap the interval behind the date of the open task (for example "every 2 weeks"), choose something else or "Never" and save (creator or parent). Deleting the open task ends the repetition too.
+- Nobody gets a notification for the next task; it just appears in the list.
+- Offline, the next task appears once the device is online again.
+
+Example: Family Mustermann changes the sheets every 14 days. Erika ticks the task off, and the next one appears with the date two weeks later.
 
 ## Notifications
 

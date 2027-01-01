@@ -137,6 +137,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/tasks/{task}/done', [TaskController::class, 'reopen'])->name('tasks.reopen');
         Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
         Route::match(['put', 'delete'], '/tasks/{task}/pin', [TaskController::class, 'pin'])->name('tasks.pin');
+        Route::put('/tasks/{task}/repeat', [TaskController::class, 'repeat'])->name('tasks.repeat');
         Route::put('/tasks/{task}/subtasks/{subtask}/done', [TaskController::class, 'completeSubtask'])->name('tasks.subtasks.complete');
         Route::delete('/tasks/{task}/subtasks/{subtask}/done', [TaskController::class, 'reopenSubtask'])->name('tasks.subtasks.reopen');
     });

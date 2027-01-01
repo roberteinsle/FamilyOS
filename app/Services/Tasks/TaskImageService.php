@@ -109,6 +109,26 @@ class TaskImageService
     }
 
     /**
+     * Gives the next task of a repeating one its own copies of the photos (TaskService).
+     * A file that cannot be copied is left out; it must not stop anyone from ticking off.
+     */
+    public function copyAll(Task $from, Task $to): void
+    {
+        foreach ($from->images as $image) {
+            $copy = $image->replicate();
+            $copy->id = $copy->newUniqueId();
+            $copy->task_id = $to->id;
+            $copy->path = "{$to->family_id}/{$to->id}/{$copy->id}.webp";
+
+            if (! rescue(fn () => $this->disk()->copy($image->path, $copy->path), false)) {
+                continue;
+            }
+
+            $copy->save();
+        }
+    }
+
+    /**
      * Removes every photo file of a family, used when the family is purged (rows go with the DB cascade).
      */
     public function deleteAllOfFamily(Family $family): void

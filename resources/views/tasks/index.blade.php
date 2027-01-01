@@ -45,6 +45,8 @@
                 @error('due_on')<p class="error">{{ $message }}</p>@enderror
             </div>
 
+            @include('tasks.repeat', ['days' => null, 'key' => 'new', 'old' => true])
+
             <fieldset>
                 <legend class="field-label">{{ __('For') }}</legend>
                 <div class="flex flex-wrap items-center gap-2">
