@@ -3,13 +3,14 @@ import { randomUUID } from 'expo-crypto';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, TextInput, type TextInputProps, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, StyleSheet, Switch, TextInput, type TextInputProps, View } from 'react-native';
 
 import { language, t } from '@/i18n';
 import { addSubtask, ApiError, createTask, type Credentials, deleteSubtask, fetchMembers, fetchTask, type Member, renameSubtask, type Task, updateTask } from '@/lib/api';
 import { useCredentials, useLoad } from '@/lib/session';
-import { fromDay, type Step, stepChanges, toDay } from '@/lib/tasks';
+import { fromDay, REPEAT_PRESETS, repeatDays, type Step, stepChanges, toDay } from '@/lib/tasks';
 import { ErrorText, LoadError, Message, Page, refusalText, Section, styles as kit, Txt } from '@/ui/kit';
+import { repeatText } from '@/ui/task-parts';
 import { colors, type } from '@/ui/theme';
 
 /** Sheet for a new task, or with ?id= for an existing one. */
@@ -62,6 +63,7 @@ function Form({ task, members }: { task: Task | null; members: Member[] }) {
   const [title, setTitle] = useState(task?.title ?? '');
   const [notes, setNotes] = useState(task?.notes ?? '');
   const [dueOn, setDueOn] = useState(task?.due_on ?? null);
+  const [repeat, setRepeat] = useState(task?.repeat_days ?? null);
   const [assignees, setAssignees] = useState(task?.assignee_ids ?? []);
   const [pinned, setPinned] = useState(task !== null && task.pinned_at !== null);
   const [steps, setSteps] = useState<Step[]>(() => task?.subtasks.map((subtask) => ({ id: subtask.id, title: subtask.title })) ?? []);
@@ -84,7 +86,7 @@ function Form({ task, members }: { task: Task | null; members: Member[] }) {
     }
     setSaving(true);
     setProblem(null);
-    const input = { title: title.trim(), notes: notes.trim() === '' ? null : notes.trim(), due_on: dueOn, assignee_ids: assignees, pinned };
+    const input = { title: title.trim(), notes: notes.trim() === '' ? null : notes.trim(), due_on: dueOn, repeat_days: repeat, assignee_ids: assignees, pinned };
     try {
       if (task === null) {
         await createTask(credentials, { ...input, id: newId, subtasks: stepChanges([], steps).added });
@@ -116,6 +118,42 @@ function Form({ task, members }: { task: Task | null; members: Member[] }) {
           { text: t('task.discard'), style: 'destructive', onPress: () => router.back() },
         ])
       : router.back();
+
+  const askDays = () =>
+    Alert.prompt(
+      t('task.repeatDays'),
+      t('task.repeatDaysHint'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.done'),
+          onPress: (text?: string) => {
+            const days = repeatDays(text ?? '');
+            if (days === null) {
+              Alert.alert(t('task.repeatDays'), t('task.repeatDaysHint'));
+            } else {
+              edit(setRepeat)(days);
+            }
+          },
+        },
+      ],
+      'plain-text',
+      repeat === null ? '' : String(repeat),
+      'number-pad',
+    );
+
+  const chooseRepeat = () => {
+    const options = [t('task.repeatNever'), ...REPEAT_PRESETS.map(repeatText), t('task.repeatOwn'), t('common.cancel')];
+    ActionSheetIOS.showActionSheetWithOptions({ title: t('task.repeat'), options, cancelButtonIndex: options.length - 1 }, (index) => {
+      if (index === 0) {
+        edit(setRepeat)(null);
+      } else if (index <= REPEAT_PRESETS.length) {
+        edit(setRepeat)(REPEAT_PRESETS[index - 1]);
+      } else if (index === REPEAT_PRESETS.length + 1) {
+        askDays();
+      }
+    });
+  };
 
   const toggleAssignee = (id: string) => edit(setAssignees)(assignees.includes(id) ? assignees.filter((entry) => entry !== id) : [...assignees, id]);
 
@@ -161,6 +199,15 @@ function Form({ task, members }: { task: Task | null; members: Member[] }) {
               />
             </View>
           )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t('task.repeat')}, ${repeat === null ? t('task.repeatNever') : repeatText(repeat)}`}
+            onPress={chooseRepeat}
+            style={kit.row}>
+            <Txt style={kit.grow}>{t('task.repeat')}</Txt>
+            <Txt tone="secondary">{repeat === null ? t('task.repeatNever') : repeatText(repeat)}</Txt>
+            <SymbolView name="chevron.up.chevron.down" size={14} tintColor={colors.secondary} />
+          </Pressable>
           <Toggle label={t('task.pin')} value={pinned} onChange={edit(setPinned)} />
         </Section>
 

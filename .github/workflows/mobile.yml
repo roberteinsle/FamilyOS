@@ -106,7 +106,7 @@ jobs:
 
       - name: Install Maestro
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
+          curl -fsSL --retry 6 --retry-delay 10 --retry-all-errors -o "$RUNNER_TEMP/maestro.zip" https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
           echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
@@ -119,14 +119,15 @@ jobs:
           node e2e/server.mjs > server.log 2>&1 &
           xcrun simctl status_bar "$DEVICE" override --time 9:41 --batteryState charged --batteryLevel 100
           xcrun simctl install "$DEVICE" FamilyOS.app
-          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/flow.yaml || {
+          stopped() {
             failed=1
-            echo '--- where the first flow stopped'
+            echo '--- where the flow stopped'
             maestro --device "$DEVICE" hierarchy 2> /dev/null | grep -E '"(text|accessibilityText|value)" : "[^"]+"' | sort -u | cut -c1-200 | head -80 || true
           }
+          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/flow.yaml || stopped
           # The first start of Safari can take longer than simctl waits.
           for _ in 1 2 3; do xcrun simctl openurl "$DEVICE" "$APP_SERVER_URL/video" && break; sleep 10; done
-          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/share.yaml || { failed=1; echo SHARED=failed >> "$GITHUB_ENV"; }
+          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/share.yaml || { stopped; echo SHARED=failed >> "$GITHUB_ENV"; }
           grep push-device server.log || echo 'This simulator got no address from Apple.'
           # A banner disappears after a few seconds, so it comes again until the test is done.
           echo '{"aps":{"alert":{"title":"Dein Rezept ist bereit zum Prüfen","body":"Linsensuppe"}},"body":{"url":"/recipes/import/00000000-0000-4000-8000-000000000101"}}' > push.json

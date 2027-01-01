@@ -1,5 +1,5 @@
 import type { Member, Task } from '../api';
-import { daysUntil, mayChange, noteParts, stepChanges, taskLists, toDay } from '../tasks';
+import { daysUntil, mayChange, mineFirst, noteParts, repeatDays, repeatUnit, stepChanges, taskLists, toDay } from '../tasks';
 
 const task = (id: string, more: Partial<Task> = {}): Task => ({
   id, title: id, notes: null, due_on: null, assignee_ids: [], pinned_at: null, subtasks: [], images: [], created_by_id: 'erika', completed_at: null, completed_by_id: null, ...more,
@@ -11,6 +11,12 @@ test('shows what a member has to do, including tasks for everyone', () => {
   const tasks = [task('all'), task('max', { assignee_ids: ['max'] }), task('both', { assignee_ids: ['erika', 'max'] }), task('erika', { assignee_ids: ['erika'] })];
   expect(taskLists(tasks, { memberId: 'max', now }).open.map(({ id }) => id)).toEqual(['all', 'max', 'both']);
   expect(taskLists(tasks, { now }).open).toHaveLength(4);
+});
+
+test('shows my tasks before those of the others', () => {
+  const tasks = [task('max', { assignee_ids: ['max'] }), task('all'), task('both', { assignee_ids: ['erika', 'max'] })];
+  const { mine, others } = mineFirst(tasks, 'erika');
+  expect([mine.map(({ id }) => id), others.map(({ id }) => id)]).toEqual([['all', 'both'], ['max']]);
 });
 
 test('searches title, note and steps', () => {
@@ -34,6 +40,13 @@ test('counts days on the calendar of the phone', () => {
   expect(toDay(evening)).toBe('2027-03-27');
   // The night when the clocks change has 23 hours.
   expect([daysUntil('2027-03-26', evening), daysUntil('2027-03-27', evening), daysUntil('2027-03-29', evening)]).toEqual([-1, 0, 2]);
+});
+
+test('names full weeks as weeks and takes 1 to 365 days', () => {
+  expect([1, 2, 7, 14, 30].map(repeatUnit)).toEqual([
+    { unit: 'day', count: 1 }, { unit: 'day', count: 2 }, { unit: 'week', count: 1 }, { unit: 'week', count: 2 }, { unit: 'day', count: 30 },
+  ]);
+  expect(['10', ' 365 ', '0', '366', '-3', '1.5', ''].map(repeatDays)).toEqual([10, 365, null, null, null, null, null]);
 });
 
 test('finds only web links in notes', () => {

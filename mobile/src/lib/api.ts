@@ -25,6 +25,8 @@ export type Task = {
   notes: string | null;
   /** A day such as "2027-01-05". */
   due_on: string | null;
+  /** Days between two dates of a repeating task; older servers leave it out. */
+  repeat_days?: number | null;
   /** Empty: for everyone. */
   assignee_ids: string[];
   pinned_at: string | null;
@@ -36,7 +38,7 @@ export type Task = {
 };
 
 /** The fields a person fills in; steps are only sent with a new task. */
-export type TaskInput = Pick<Task, 'title' | 'notes' | 'due_on' | 'assignee_ids'> & { pinned: boolean };
+export type TaskInput = Pick<Task, 'title' | 'notes' | 'due_on' | 'repeat_days' | 'assignee_ids'> & { pinned: boolean };
 
 export type Me = { email: string; member: Member | null; family: { id: string; name: string } | null };
 

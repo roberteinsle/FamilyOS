@@ -29,7 +29,7 @@ const members = [
   { id: '00000000-0000-4000-8000-000000000202', name: 'Max', role: 'child', is_me: false },
 ];
 const task = (id, title, more) => ({
-  id: `00000000-0000-4000-8000-00000000030${id}`, title, notes: null, due_on: null, assignee_ids: [], pinned_at: null, subtasks: [], images: [],
+  id: `00000000-0000-4000-8000-00000000030${id}`, title, notes: null, due_on: null, repeat_days: null, assignee_ids: [], pinned_at: null, subtasks: [], images: [],
   created_by_id: members[0].id, completed_at: null, completed_by_id: null, ...more,
 });
 const tasks = [

@@ -1,14 +1,16 @@
 import { Link, Stack, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, RefreshControl, SectionList, StyleSheet, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 
 import { t } from '@/i18n';
 import { ApiError, type Credentials, fetchMe, fetchMembers, fetchTasks, type Member, setTaskDone, type Task } from '@/lib/api';
 import { usePush } from '@/lib/push';
 import { useCredentials, useLoad, useLoadOnReturn } from '@/lib/session';
-import { taskLists } from '@/lib/tasks';
+import { mineFirst, taskLists } from '@/lib/tasks';
 import { LoadError, Message, NoFamily, refusalText, Row, Section, Txt } from '@/ui/kit';
+import { Choices, Swiped, useSwipe } from '@/ui/swipe';
 import { assigneeNames, Check, dueText, isOverdue } from '@/ui/task-parts';
 import { colors } from '@/ui/theme';
 
@@ -31,17 +33,40 @@ export default function Tasks() {
   const [query, setQuery] = useState('');
   const [memberId, setMemberId] = useState<string | null>(null);
 
+  const list = useRef<SectionList<Task>>(null);
+  const top = useRef<number | null>(null);
+  const place = useRef(0);
+
   useLoadOnReturn(run);
 
-  const members = data?.members ?? [];
+  // The whole family first, then me and the others by name, as on the website: the order for swiping.
+  const members = [...(data?.members ?? [])].sort((a, b) => Number(b.is_me) - Number(a.is_me) || a.name.localeCompare(b.name));
+  const me = members.find((member) => member.is_me);
   const chosen = members.find((member) => member.id === memberId);
   const { open, done } = taskLists(data?.tasks ?? [], { query, memberId: chosen?.id ?? null });
   const narrowed = query !== '' || chosen !== undefined;
-  const openTitle = chosen === undefined ? t('tasks.todo') : chosen.is_me ? t('tasks.todoMe') : t('tasks.todoFor', { name: chosen.name });
+  const parts = chosen === undefined && me !== undefined && members.length > 1 ? mineFirst(open, me.id) : null;
+  const openSections =
+    parts === null
+      ? [{ title: chosen === undefined ? t('tasks.todo') : chosen.is_me ? t('tasks.todoMe') : t('tasks.todoFor', { name: chosen.name }), data: open }]
+      : [
+          { title: t('tasks.mine'), data: parts.mine },
+          { title: t('tasks.others'), data: parts.others },
+        ];
   const sections = [
-    { title: openTitle, data: open },
+    ...openSections,
     { title: t('tasks.done'), data: done },
   ].filter((section) => section.data.length > 0);
+
+  const choices = [{ key: 'all', label: t('tasks.everybody') }, ...members.map((member) => ({ key: member.id, label: member.is_me ? t('task.me') : member.name }))];
+  const selected = chosen === undefined ? 0 : members.indexOf(chosen) + 1;
+  const select = (index: number) => {
+    setMemberId(index === 0 ? null : (members[index - 1]?.id ?? null));
+    if (top.current !== null && place.current > top.current) {
+      list.current?.getScrollResponder()?.scrollTo({ y: top.current, animated: false });
+    }
+  };
+  const { gesture, x } = useSwipe(selected, choices.length, select);
 
   const replace = (task: Task) => setData((current) => current && { ...current, tasks: current.tasks?.map((entry) => (entry.id === task.id ? task : entry)) ?? null });
 
@@ -51,6 +76,10 @@ export default function Tasks() {
     replace({ ...task, completed_at: finish ? new Date().toISOString() : null, completed_by_id: finish ? (members.find((member) => member.is_me)?.id ?? null) : null });
     try {
       replace(await setTaskDone(credentials, task.id, finish));
+      // The server adds the next task of a repeating one, or takes it back.
+      if (task.repeat_days) {
+        void run();
+      }
     } catch (caught) {
       replace(task);
       Alert.alert(task.title, caught instanceof ApiError && caught.status === 404 ? t('task.goneTitle') : refusalText(caught));
@@ -63,61 +92,69 @@ export default function Tasks() {
       <Stack.SearchBar placeholder={t('tasks.search')} onChangeText={(event) => setQuery(event.nativeEvent.text)} onCancelButtonPress={() => setQuery('')} />
       {data !== null && data.tasks !== null && (
         <Stack.Toolbar placement="right">
-          <Stack.Toolbar.Menu
-            icon={chosen === undefined ? 'line.3.horizontal.decrease' : 'line.3.horizontal.decrease.circle.fill'}
-            accessibilityLabel={t('tasks.show')}
-            title={t('tasks.show')}>
-            <Stack.Toolbar.MenuAction isOn={chosen === undefined} onPress={() => setMemberId(null)}>
-              {t('tasks.all')}
-            </Stack.Toolbar.MenuAction>
-            {members.map((member) => (
-              <Stack.Toolbar.MenuAction key={member.id} isOn={member.id === chosen?.id} onPress={() => setMemberId(member.id)}>
-                {member.is_me ? t('task.me') : member.name}
-              </Stack.Toolbar.MenuAction>
-            ))}
-          </Stack.Toolbar.Menu>
           <Stack.Toolbar.Button icon="plus" accessibilityLabel={t('task.new')} onPress={() => router.push('/tasks/edit')} />
         </Stack.Toolbar>
       )}
-      <SectionList
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardDismissMode="on-drag"
-        stickySectionHeadersEnabled={false}
-        contentContainerStyle={styles.list}
-        sections={sections}
-        keyExtractor={(task) => task.id}
-        renderItem={({ item }) => <TaskRow task={item} members={members} onToggle={() => void toggle(item)} />}
-        renderSectionHeader={({ section }) => (
-          <Txt variant="headline" accessibilityRole="header" style={styles.header}>
-            {section.title}
-          </Txt>
-        )}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
-        ListFooterComponent={
-          push.state === 'ask' && data !== null && data.tasks !== null && !narrowed ? (
-            <View style={styles.footer}>
-              <Section>
-                <Row label={t('push.askTasks')} tone="tint" onPress={() => void push.turnOn()} />
-              </Section>
-            </View>
-          ) : undefined
-        }
-        ListEmptyComponent={
-          data === null ? (
-            error === null ? (
-              <ActivityIndicator size="large" style={styles.loading} />
-            ) : (
-              <LoadError error={error} onRetry={() => void run()} />
-            )
-          ) : data.tasks === null ? (
-            <NoFamily credentials={credentials} />
-          ) : narrowed ? (
-            <Message symbol="magnifyingglass" title={t('tasks.noMatchTitle')} text={t('tasks.noMatchText')} />
-          ) : (
-            <Message symbol="checkmark.circle" title={t('tasks.emptyTitle')} text={t('tasks.emptyText')} />
-          )
-        }
-      />
+      <GestureDetector gesture={gesture}>
+        {/* The list alone as the child got no swipes on iOS. As its first child it still collapses the large title. */}
+        <View collapsable={false} style={styles.fill}>
+          <SectionList
+            ref={list}
+            // The first report is the place where the list rests below the large title.
+            onScroll={({ nativeEvent }) => {
+              place.current = nativeEvent.contentOffset.y;
+              top.current ??= place.current;
+            }}
+            scrollEventThrottle={16}
+            // That place is negative; without this a jump there ends at 0, below the title bar.
+            scrollToOverflowEnabled
+            contentInsetAdjustmentBehavior="automatic"
+            keyboardDismissMode="on-drag"
+            stickySectionHeadersEnabled={false}
+            contentContainerStyle={styles.list}
+            sections={sections}
+            keyExtractor={(task) => task.id}
+            ListHeaderComponent={members.length > 1 ? <Choices choices={choices} selected={selected} onSelect={select} label={t('tasks.show')} /> : undefined}
+            renderItem={({ item }) => (
+              <Swiped x={x}>
+                <TaskRow task={item} members={members} onToggle={() => void toggle(item)} />
+              </Swiped>
+            )}
+            renderSectionHeader={({ section }) => (
+              <Swiped x={x}>
+                <Txt variant="headline" accessibilityRole="header" style={styles.header}>
+                  {section.title}
+                </Txt>
+              </Swiped>
+            )}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
+            ListFooterComponent={
+              push.state === 'ask' && data !== null && data.tasks !== null && !narrowed ? (
+                <View style={styles.footer}>
+                  <Section>
+                    <Row label={t('push.askTasks')} tone="tint" onPress={() => void push.turnOn()} />
+                  </Section>
+                </View>
+              ) : undefined
+            }
+            ListEmptyComponent={
+              data === null ? (
+                error === null ? (
+                  <ActivityIndicator size="large" style={styles.loading} />
+                ) : (
+                  <LoadError error={error} onRetry={() => void run()} />
+                )
+              ) : data.tasks === null ? (
+                <NoFamily credentials={credentials} />
+              ) : query !== '' ? (
+                <Message symbol="magnifyingglass" title={t('tasks.noMatchTitle')} text={t('tasks.noMatchText')} />
+              ) : (
+                <Message symbol="checkmark.circle" title={t('tasks.emptyTitle')} text={t('tasks.emptyText')} />
+              )
+            }
+          />
+        </View>
+      </GestureDetector>
     </>
   );
 }
@@ -159,6 +196,7 @@ function TaskRow({ task, members, onToggle }: { task: Task; members: Member[]; o
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   list: { padding: 16, flexGrow: 1 },
   loading: { paddingVertical: 64 },
   header: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 },

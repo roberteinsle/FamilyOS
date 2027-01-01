@@ -11,7 +11,14 @@ appId: ${APP_ID}
     commands:
       - tapOn: { text: 'Einblendmenü schließen', optional: true }
       - waitForAnimationToEnd
-- extendedWaitUntil: { visible: 'Video teilen', timeout: 60000 }
+# On a slow machine the page can be gone together with the menu, so it is opened again.
+- repeat:
+    times: 3
+    while: { notVisible: 'Video teilen' }
+    commands:
+      - openLink: http://localhost:8088/video
+      - extendedWaitUntil: { visible: 'Video teilen', timeout: 30000, optional: true }
+- assertVisible: 'Video teilen'
 # Safari ignores a tap while it is still busy, so the page is tapped again until the share sheet is there.
 - repeat:
     times: 3
@@ -35,7 +42,7 @@ appId: ${APP_ID}
 - launchApp: { stopApp: false }
 # The tab still shows the recipe from flow.yaml, the second tap goes back to the list.
 - tapOn: 'Rezepte'
-- extendedWaitUntil: { visible: 'Liste öffnen|500 g Mehl|Zubereitung', timeout: 60000 }
+- extendedWaitUntil: { visible: 'Liste öffnen|500 g Mehl|Zubereitung|.*Käsespätzle.*', timeout: 60000 }
 - tapOn: 'Rezepte'
 - extendedWaitUntil: { visible: '.*Bereit zum Prüfen.*', timeout: 90000 }
 - takeScreenshot: 8-entwurf
