@@ -1,5 +1,7 @@
 <?php
 
+use App\Mail\AccessInvitationMail;
+use App\Mail\AccessRequestedMail;
 use App\Mail\FamilyNotificationMail;
 use App\Mail\InvitationMail;
 use App\Mail\MagicLinkMail;
@@ -13,6 +15,8 @@ dataset('mails', [
     'sign-in link' => [fn (): Mailable => new MagicLinkMail('https://example.com/login/token', false)],
     'registration' => [fn (): Mailable => new MagicLinkMail('https://example.com/login/token', true)],
     'invitation' => [fn (): Mailable => new InvitationMail('https://example.com/invite/token', 'Erika Mustermann', 'Family Mustermann')],
+    'request for an invitation' => [fn (): Mailable => new AccessRequestedMail('Erika Mustermann')],
+    'invitation to the instance' => [fn (): Mailable => new AccessInvitationMail('https://example.com/invite/token', 'Erika')],
     'family notification' => [fn (): Mailable => new FamilyNotificationMail('Subject', 'Body', 'https://example.com/tasks', 'family@example.com', null, 'en')],
 ]);
 

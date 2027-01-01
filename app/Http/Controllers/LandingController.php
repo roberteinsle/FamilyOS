@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Modules\ModuleRegistry;
 use App\Modules\PlannedModules;
 use App\Support\LandingPage;
+use App\Support\Registration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -26,8 +27,9 @@ class LandingController extends Controller
         return response()->view('landing', [
             'activeModules' => $modules->active(),
             'upcoming' => PlannedModules::upcoming($modules),
-            'registrationOpen' => (bool) config('familyos.registration_open'),
+            'registration' => Registration::mode(),
             'sourceUrl' => LandingPage::sourceUrl(),
+            'guideUrl' => LandingPage::guideUrl(),
         ])->header(HomeController::SIGNED_OUT_HEADER, '1');
     }
 }

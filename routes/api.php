@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AccessRequestController;
 use App\Http\Controllers\Api\Auth\MagicLinkController;
 use App\Http\Controllers\Api\Auth\TokenController;
 use App\Http\Controllers\Api\DataController;
@@ -24,6 +25,8 @@ use Illuminate\Support\Facades\Route;
 
 // Public: what a client needs to know about this instance before sign-in.
 Route::get('/instance', InstanceController::class)->middleware('throttle:api')->name('api.instance');
+
+Route::post('/access-requests', [AccessRequestController::class, 'store'])->middleware('throttle:access-request')->name('api.access-requests.store');
 
 // Sign-in of native apps: ask for a link, then exchange it for a token. Same rules and limits as the web.
 Route::middleware('throttle:magic-link-request')->group(function () {

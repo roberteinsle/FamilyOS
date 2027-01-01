@@ -3,6 +3,7 @@
 namespace App\Services\Instance;
 
 use App\Services\Push\WebPushSender;
+use App\Support\Registration;
 
 /**
  * First-run checklist for operators: what is missing in the configuration.
@@ -71,7 +72,7 @@ class SetupCheck
                 'key' => 'legal',
                 'label' => __('Imprint and privacy policy exist'),
                 'ok' => isset($legal['imprint'], $legal['privacy']),
-                'required' => (bool) config('familyos.registration_open'),
+                'required' => Registration::mode() !== Registration::CLOSED,
                 'hint' => __('Needed before other families sign up. Fill in your details under Legal and generate the pages.'),
             ],
         ];

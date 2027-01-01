@@ -37,7 +37,7 @@ it('is happy with a complete configuration', function () {
         'mail.mailers.smtp.host' => 'smtp.example.com',
         'mail.from.address' => 'familyos@example.com',
         'app.debug' => false,
-        'familyos.registration_open' => true,
+        'familyos.registration_mode' => 'open',
     ]);
     LegalPage::create(['type' => 'imprint', 'locale' => 'en', 'content' => 'x']);
     LegalPage::create(['type' => 'privacy', 'locale' => 'en', 'content' => 'x']);
@@ -46,10 +46,10 @@ it('is happy with a complete configuration', function () {
 });
 
 it('requires legal pages only once registration is open', function () {
-    config(['familyos.registration_open' => false]);
+    config(['familyos.registration_mode' => 'closed']);
     expect(checkItem('legal')['required'])->toBeFalse();
 
-    config(['familyos.registration_open' => true]);
+    config(['familyos.registration_mode' => 'open']);
     expect(checkItem('legal')['required'])->toBeTrue()->and(checkItem('legal')['ok'])->toBeFalse();
 });
 

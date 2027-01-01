@@ -48,6 +48,12 @@ Ce service protège l'application contre les attaques et la surcharge et voit po
 
 L'application n'utilise que des cookies techniquement nécessaires : un cookie de session qui vous garde connecté et un cookie qui protège contre les requêtes falsifiées (§ 25, al. 2, n° 2 TDDDG). Pour que l'application fonctionne aussi hors ligne, votre navigateur conserve sur votre appareil les dernières pages ouvertes et les modifications pas encore envoyées. La déconnexion vide ce stockage.@if ($webPush) Si vous activez ou désactivez les notifications push, votre navigateur mémorise aussi ce choix pour l'appareil ; il est conservé après la déconnexion afin que la question ne vous soit pas posée à nouveau.@endif
 
+@if ($accessRequests)
+## Demande d'invitation
+
+Si vous demandez une invitation, nous enregistrons votre prénom, votre nom, votre adresse e-mail, votre réponse à la question de savoir d'où vous nous connaissez, la langue et, si vous l'indiquez, votre numéro de téléphone. Le numéro de téléphone est facultatif. Nous utilisons ces données uniquement pour décider de la demande et vous envoyer l'invitation (art. 6, par. 1, point b) RGPD). Seules les personnes qui gèrent cette instance peuvent les voir.
+
+@endif
 ## Compte et connexion
 
 Pour votre compte, nous enregistrons votre adresse e-mail, votre langue, l'heure de votre dernière connexion et, si vous vous êtes inscrit vous-même, le moment où vous avez confirmé l'âge minimum. Nous ne demandons pas votre date de naissance. La connexion fonctionne sans mot de passe :
@@ -68,7 +74,7 @@ Lorsque vous importez une recette à partir d'un lien, notre serveur ouvre cette
 
 ## Enfants
 
-Les parents ajoutent leurs enfants à la famille et sont responsables de leurs données. Les enfants de moins de 16 ans n'obtiennent un compte personnel qu'avec le consentement de leurs parents : un parent les invite et confirme ce consentement, dont nous enregistrons la date. Toute personne qui s'inscrit sans invitation confirme avoir au moins {{ $minimumAge }} ans.
+Les parents ajoutent leurs enfants à la famille et sont responsables de leurs données. Les enfants de moins de 16 ans n'obtiennent un compte personnel qu'avec le consentement de leurs parents : un parent les invite et confirme ce consentement, dont nous enregistrons la date. Toute autre personne confirme, lors de la création du compte, avoir au moins {{ $minimumAge }} ans.
 @if ($webPush)
 
 ## Notifications push
@@ -93,6 +99,9 @@ Les parents peuvent, en option, configurer leur propre compte e-mail pour leur f
 
 - Données du compte et de la famille : jusqu'à leur suppression dans l'application. Une famille supprimée est effacée définitivement au bout de {{ $graceDays }} jours, photos comprises.
 - Liens de connexion : valables 15 minutes, puis supprimés automatiquement avec l'adresse e-mail.
+@if ($accessRequests)
+- Demandes d'invitation : jusqu'à la décision, puis encore {{ $requestDays }} jours. Si vous supprimez votre compte avant, la demande est également supprimée.
+@endif
 - Invitations non acceptées : supprimées automatiquement après {{ $invitationDays }} jours.
 - Journaux du serveur : {{ $v['log_retention_days'] }} jours.
 @if ($v['backup_retention_days'])

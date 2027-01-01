@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Mail;
 beforeEach(function () {
     $this->withoutDefer();
     Mail::fake();
-    config(['familyos.registration_open' => false, 'familyos.admin_email' => 'admin@example.com']);
+    config(['familyos.registration_mode' => 'closed', 'familyos.admin_email' => 'admin@example.com']);
 });
 
 it('sends a link to an existing account and signs in after confirming', function () {
@@ -53,7 +53,7 @@ it('does not register new accounts while registration is closed', function () {
 });
 
 it('registers new accounts when registration is open', function () {
-    config(['familyos.registration_open' => true]);
+    config(['familyos.registration_mode' => 'open']);
 
     $this->post('/login', ['email' => 'max@example.com']);
     $this->post('/login/'.tokenFromUrl(sentMagicLinkUrl()), ['age_confirmed' => '1']);
@@ -63,7 +63,7 @@ it('registers new accounts when registration is open', function () {
 });
 
 it('creates no account without the age confirmation and keeps the link usable', function () {
-    config(['familyos.registration_open' => true]);
+    config(['familyos.registration_mode' => 'open']);
 
     $this->post('/login', ['email' => 'max@example.com']);
     $url = '/login/'.tokenFromUrl(sentMagicLinkUrl());
@@ -86,7 +86,7 @@ it('never asks existing accounts for their age', function () {
 
 it('links the terms and the privacy policy where accounts are created', function () {
     config([
-        'familyos.registration_open' => true,
+        'familyos.registration_mode' => 'open',
         'familyos.instance.terms_url' => 'https://example.com/terms',
         'familyos.instance.privacy_url' => 'https://example.com/privacy',
     ]);
@@ -96,7 +96,7 @@ it('links the terms and the privacy policy where accounts are created', function
     $this->post('/login', ['email' => 'max@example.com']);
     $this->get('/login/'.tokenFromUrl(sentMagicLinkUrl()))->assertSeeInOrder($notice);
 
-    config(['familyos.registration_open' => false]);
+    config(['familyos.registration_mode' => 'closed']);
     $this->get('/login')->assertDontSee($notice[0]);
 });
 

@@ -48,6 +48,12 @@ El servicio protege la aplicación frente a ataques y sobrecargas y para ello ve
 
 La aplicación solo usa cookies técnicamente necesarias: una cookie de sesión que mantiene tu sesión iniciada y una cookie que protege frente a solicitudes falsificadas (§ 25, apdo. 2, n.º 2 TDDDG). Para que la aplicación funcione también sin conexión, tu navegador guarda en tu dispositivo las últimas páginas abiertas y los cambios aún no enviados. Al cerrar sesión se vacía este almacenamiento.@if ($webPush) Si activas o desactivas las notificaciones push, tu navegador también recuerda esta elección para el dispositivo; se conserva después de cerrar sesión para no volver a preguntarte.@endif
 
+@if ($accessRequests)
+## Solicitud de invitación
+
+Si solicitas una invitación, guardamos tu nombre, tus apellidos, tu dirección de correo electrónico, tu respuesta a la pregunta de qué nos conoces, el idioma y, si lo indicas, tu número de teléfono. El teléfono es opcional. Usamos estos datos solo para decidir sobre la solicitud y enviarte la invitación (art. 6, apdo. 1, letra b) RGPD). Solo pueden verlos las personas que gestionan esta instancia.
+
+@endif
 ## Cuenta e inicio de sesión
 
 Para tu cuenta guardamos tu dirección de correo electrónico, tu idioma, la hora de tu último inicio de sesión y, si te registraste por tu cuenta, cuándo confirmaste la edad mínima. No pedimos tu fecha de nacimiento. El inicio de sesión funciona sin contraseña:
@@ -68,7 +74,7 @@ Cuando importas una receta desde un enlace, nuestro servidor abre esa página; s
 
 ## Menores
 
-Los padres añaden a sus hijos a la familia y son responsables de sus datos. Los menores de 16 años solo obtienen una cuenta propia con el consentimiento de sus padres: uno de ellos los invita y confirma el consentimiento, cuya fecha guardamos. Quien se registra sin invitación confirma que tiene al menos {{ $minimumAge }} años.
+Los padres añaden a sus hijos a la familia y son responsables de sus datos. Los menores de 16 años solo obtienen una cuenta propia con el consentimiento de sus padres: uno de ellos los invita y confirma el consentimiento, cuya fecha guardamos. Las demás personas confirman al crear la cuenta que tienen al menos {{ $minimumAge }} años.
 @if ($webPush)
 
 ## Notificaciones push
@@ -93,6 +99,9 @@ Los padres pueden configurar opcionalmente una cuenta de correo propia para su f
 
 - Datos de la cuenta y de la familia: hasta que los eliminéis en la aplicación. Una familia eliminada se borra definitivamente a los {{ $graceDays }} días, incluidas todas las fotos.
 - Enlaces de acceso: válidos durante 15 minutos; después se eliminan automáticamente junto con la dirección de correo.
+@if ($accessRequests)
+- Solicitudes de invitación: hasta la decisión y después {{ $requestDays }} días más. Si eliminas tu cuenta antes, también se elimina la solicitud.
+@endif
 - Invitaciones no aceptadas: se eliminan automáticamente después de {{ $invitationDays }} días.
 - Registros del servidor: {{ $v['log_retention_days'] }} días.
 @if ($v['backup_retention_days'])

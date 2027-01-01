@@ -48,6 +48,12 @@ The service protects the app against attacks and overload and sees every request
 
 The app only sets technically necessary cookies: a session cookie that keeps you signed in and a cookie that protects against forged requests (§ 25(2) no. 2 TDDDG). So the app also works offline, your browser keeps the pages you opened last and changes not yet sent on your device. Signing out clears this storage.@if ($webPush) If you turn push notifications on or off, your browser also remembers this choice for the device; it stays after you sign out so that you are not asked again.@endif
 
+@if ($accessRequests)
+## Requesting an invitation
+
+If you request an invitation, we store your first name, last name, email address, your answer to the question how you know us, the language and, if you enter it, your phone number. The phone number is optional. We use these details only to decide on the request and to send you the invitation (Art. 6(1)(b) GDPR). Only the people who run this instance can see them.
+
+@endif
 ## Account and sign-in
 
 For your account we store your email address, your language, the time of your last sign-in and, if you registered yourself, when you confirmed the minimum age. We do not ask for your date of birth. Signing in works without a password:
@@ -68,7 +74,7 @@ When you import a recipe from a link, our server opens that page; its operator s
 
 ## Children
 
-Parents add their children to the family and are responsible for their data. Children under 16 only get an account of their own with their parents' consent: a parent invites them and confirms the consent, and we store when that happened. Anyone registering without an invitation confirms that they are at least {{ $minimumAge }} years old.
+Parents add their children to the family and are responsible for their data. Children under 16 only get an account of their own with their parents' consent: a parent invites them and confirms the consent, and we store when that happened. Everyone else confirms when creating the account that they are at least {{ $minimumAge }} years old.
 @if ($webPush)
 
 ## Push notifications
@@ -93,6 +99,9 @@ Parents can optionally set up their own email account for their family. Notifica
 
 - Account and family data: until you delete them in the app. A deleted family is removed for good after {{ $graceDays }} days, including all photos.
 - Sign-in links: valid for 15 minutes, then deleted automatically together with the email address.
+@if ($accessRequests)
+- Requests for an invitation: until the decision, then another {{ $requestDays }} days. If you delete your account before that, the request is deleted too.
+@endif
 - Invitations nobody accepts: deleted automatically after {{ $invitationDays }} days.
 - Server logs: {{ $v['log_retention_days'] }} days.
 @if ($v['backup_retention_days'])

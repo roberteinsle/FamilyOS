@@ -7,6 +7,7 @@ use App\Modules\PlannedModules;
 use App\Services\Instance\InstanceService;
 use App\Services\Seo\SeoSettings;
 use App\Support\LandingPage;
+use App\Support\Registration;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -48,7 +49,7 @@ class SeoController extends Controller
                 'urls' => $seo->indexedUrls(),
                 'legalLinks' => $instance->legalLinks(),
                 'sourceUrl' => LandingPage::sourceUrl(),
-                'registrationOpen' => (bool) config('familyos.registration_open'),
+                'registration' => Registration::mode(),
             ])
             ->header('Content-Type', 'text/plain; charset=UTF-8');
     }

@@ -57,6 +57,7 @@ const API_COUNTERPARTS = [
     'family.deletion.destroy' => 'api.family.deletion.destroy',
     'account.passkeys' => 'api.passkeys.index',
     'account.apps.destroy' => 'api.auth.tokens.destroy',
+    'access-request.store' => 'api.access-requests.store',
     'login.send' => 'api.auth.magic-link',
     'magic-link.consume' => 'api.auth.token.store',
     'invitation.send' => 'api.invitations.accept',
@@ -66,6 +67,7 @@ const API_COUNTERPARTS = [
 /** Pages that only show a form or a confirmation; their action has its own entry. */
 const PAGE_ONLY_ROUTES = [
     'login',
+    'access-request.create',
     'magic-link.show',
     'magic-link.open-app', // hands a link over to the app
     'apps.apple-association', // public file for iOS

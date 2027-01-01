@@ -14,7 +14,7 @@ const VERIFIER = 'app-secret-app-secret-app-secret-app-secret-1';
 beforeEach(function () {
     $this->withoutDefer();
     Mail::fake();
-    config(['familyos.registration_open' => false, 'familyos.admin_email' => null]);
+    config(['familyos.registration_mode' => 'closed', 'familyos.admin_email' => null]);
 });
 
 /** Asks for a link like the app does and returns the token from the mail. */
@@ -118,7 +118,7 @@ it('works only once, not after 15 minutes and not when manipulated', function ()
 });
 
 it('asks new people for their age and keeps the link usable', function () {
-    config(['familyos.registration_open' => true]);
+    config(['familyos.registration_mode' => 'open']);
     $token = appLinkToken('max@example.com');
 
     exchange($token)->assertUnprocessable()->assertJsonValidationErrors('age_confirmed');

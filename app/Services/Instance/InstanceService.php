@@ -6,6 +6,7 @@ use App\Models\LegalPage;
 use App\Modules\Contracts\Module;
 use App\Modules\ModuleRegistry;
 use App\Services\Push\WebPushSender;
+use App\Support\Registration;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
@@ -105,7 +106,8 @@ class InstanceService
             'url' => config('app.url'),
             'operator' => config('familyos.instance.operator') ?: null,
             'contact_email' => filter_var($contact, FILTER_VALIDATE_EMAIL) ? $contact : null,
-            'registration_open' => (bool) config('familyos.registration_open'),
+            'registration_open' => Registration::isOpen(),
+            'registration' => Registration::mode(),
             'locales' => array_keys((array) config('familyos.locales')),
             'modules' => array_map(fn (Module $module) => [
                 'key' => $module->key(),

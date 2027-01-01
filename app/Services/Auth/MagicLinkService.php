@@ -6,10 +6,12 @@ use App\Mail\MagicLinkMail;
 use App\Models\Invitation;
 use App\Models\MagicLink;
 use App\Models\User;
+use App\Services\Access\AccessRequestService;
 use App\Services\Family\InvitationAlreadyUsed;
 use App\Services\Family\InvitationService;
 use App\Services\Mail\SystemMailLimits;
 use App\Support\Email;
+use App\Support\Registration;
 use App\Support\SecureToken;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -24,7 +26,7 @@ class MagicLinkService
 
     private const PER_EMAIL_DECAY_SECONDS = 600;
 
-    public function __construct(private InvitationService $invitations, private SystemMailLimits $limits) {}
+    public function __construct(private InvitationService $invitations, private SystemMailLimits $limits, private AccessRequestService $accessRequests) {}
 
     /**
      * Sends a sign-in (or registration) link if the address may receive one.
@@ -51,7 +53,7 @@ class MagicLinkService
         }
 
         // New addresses only; invited people and the admin are always let in.
-        if ($user === null && $invitation === null && ! Email::isAdminEmail($email) && ! $this->limits->takeRegistration($email)) {
+        if ($user === null && $invitation === null && ! Email::isAdminEmail($email) && ! $this->accessRequests->isInvited($email) && ! $this->limits->takeRegistration($email)) {
             return;
         }
 
@@ -184,6 +186,9 @@ class MagicLinkService
             $this->invitations->accept($invitation, $user);
         }
 
+        // An invitation to this instance works once.
+        $this->accessRequests->markJoined($user->email);
+
         $user->forceFill([
             'email_verified_at' => $user->email_verified_at ?? now(),
             'last_login_at' => now(),
@@ -198,7 +203,7 @@ class MagicLinkService
 
     private function mayRegister(string $email, ?Invitation $invitation): bool
     {
-        if (Email::isAdminEmail($email) || config('familyos.registration_open')) {
+        if (Email::isAdminEmail($email) || Registration::isOpen() || $this->accessRequests->isInvited($email)) {
             return true;
         }
 

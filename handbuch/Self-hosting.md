@@ -38,14 +38,14 @@ All settings come from `.env`. Nothing instance-specific is in the code.
 | `APP_NAME` | | Name shown in the app and in mails (default `FamilyOS`) |
 | `ADMIN_EMAIL` | yes | First admin account |
 | `ADMIN_PATH` | | Path of the admin area (default `verwaltung`) |
-| `REGISTRATION_OPEN` | | `true`: every family can sign up. `false`: only the admin and invited people. |
+| `REGISTRATION_MODE` | | Who can create an account: `invite` (default, people ask for an invitation and you decide), `open` (everyone) or `closed` (no requests). `ADMIN_EMAIL` and people invited by their family always can. See [Sign-in](Sign-in#requesting-an-invitation). Replaces `REGISTRATION_OPEN`, which is no longer read. |
 | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | yes | Database of the `db` service |
 | `MAIL_*` | yes | SMTP for sign-in links and invitations |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | | Web Push; without them the app works without notifications |
 | `TRUST_CLOUDFLARE` | | `true` only when the server is reachable through Cloudflare alone |
 | `FAMILY_MAX_MEMBERS`, `FAMILY_MAX_OPEN_TASKS`, `FAMILY_MAX_RECIPES` | | Limits per family (default 12, 500 and 1000, `0` = no limit) |
 | `AI_PROVIDERS`, `AI_MODEL`, `AI_MODEL_OPENAI`, `AI_MODEL_GOOGLE`, `AI_MODEL_OPENROUTER`, `AI_IMAGE_MODEL_*`, `FAMILY_MAX_AI_REQUESTS_PER_DAY` | | AI providers families can choose from, the model of each for reading recipes and for creating pictures, and requests per family and day (default 30). The key comes from each family, see [AI key](AI). |
-| `MAIL_MAX_INVITATIONS_PER_DAY`, `MAIL_MAX_REGISTRATIONS_PER_DAY` | | Mails per day to people without an account, for the whole instance (default 200 each, `0` = no limit). Sign-in links of existing accounts never count. The log shows a warning when a limit is reached. |
+| `MAIL_MAX_INVITATIONS_PER_DAY`, `MAIL_MAX_REGISTRATIONS_PER_DAY`, `MAIL_MAX_ACCESS_REQUESTS_PER_DAY` | | Invitations and registration links per day to people without an account (default 200 each) and requests for an invitation per day (default 50), for the whole instance (`0` = no limit). Sign-in links of existing accounts never count. The log shows a warning when a limit is reached. |
 | `FAMILY_MAIL_ALLOW_PRIVATE_HOSTS` | | `true` lets families use a mail server in your private network for their notifications (off by default against SSRF) |
 | `INSTANCE_*` | | Operator, contact, external legal pages, notice banner (see [Operations](Operations)) |
 | `FAMILYOS_BIND`, `FAMILYOS_PORT` | | Where the app listens on the host (default `127.0.0.1:8080`) |
