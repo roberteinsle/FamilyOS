@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Mail;
 beforeEach(function () {
     $this->withoutDefer();
     Mail::fake();
-    config(['familyos.registration_open' => true, 'familyos.admin_email' => 'admin@example.com']);
+    config(['familyos.registration_mode' => 'open', 'familyos.admin_email' => 'admin@example.com']);
 });
 
 function openSlot(User $parent): Member

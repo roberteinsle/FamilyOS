@@ -96,7 +96,7 @@ it('describes the instance publicly through the API', function () {
     config([
         'familyos.instance.operator' => 'Erika Mustermann',
         'familyos.instance.contact_email' => 'hello@example.com',
-        'familyos.registration_open' => true,
+        'familyos.registration_mode' => 'open',
     ]);
     legalPage('privacy');
 

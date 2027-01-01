@@ -12,6 +12,7 @@ use App\Models\Member;
 use App\Models\NotificationPreference;
 use App\Models\User;
 use App\Modules\ModuleRegistry;
+use App\Services\Access\AccessRequestService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -97,6 +98,7 @@ class FamilyDataService
         DB::transaction(function () use ($user, $member) {
             $user->tokens()->delete();
             MagicLink::query()->where('email', $user->email)->delete();
+            app(AccessRequestService::class)->forget($user->email);
             // Passkeys and push subscriptions cascade; members.user_id is set to null.
             $user->delete();
 

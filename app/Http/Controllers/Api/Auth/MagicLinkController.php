@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AppChallengeRequest;
 use App\Http\Requests\AppMagicLinkRequest;
+use App\Services\Access\AccessRequestService;
 use App\Services\Auth\MagicLinkService;
 use App\Services\Family\InvitationService;
 use Illuminate\Http\JsonResponse;
@@ -26,17 +27,19 @@ class MagicLinkController extends Controller
         return $this->sent();
     }
 
-    public function invitation(AppChallengeRequest $request, string $token, InvitationService $invitations, MagicLinkService $magicLinks): JsonResponse
+    public function invitation(AppChallengeRequest $request, string $token, InvitationService $invitations, AccessRequestService $requests, MagicLinkService $magicLinks): JsonResponse
     {
+        // Into a family, or to this instance.
         $invitation = $invitations->findOpen($token);
+        $email = $invitation !== null ? $invitation->email : $requests->findInvited($token)?->email;
 
-        if ($invitation === null) {
+        if ($email === null) {
             return response()->json(['message' => __('This invitation is no longer valid')], 410);
         }
 
         $challenge = $request->challenge();
         $locale = app()->getLocale();
-        defer(fn () => $magicLinks->request($invitation->email, $locale, $invitation, $challenge));
+        defer(fn () => $magicLinks->request($email, $locale, $invitation, $challenge));
 
         return $this->sent();
     }

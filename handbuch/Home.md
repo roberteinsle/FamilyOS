@@ -2,7 +2,7 @@
 
 Every page in this folder becomes a wiki page.
 
-- [Sign-in](Sign-in) – magic links, passkeys, registration
+- [Sign-in](Sign-in) – magic links, passkeys, registration, requests for an invitation
 - [Family](Family) – members, roles and invitations
 - [Modules](Modules) – home page, navigation and how modules plug in
 - [Tasks](Tasks) – tasks, ticking off, offline use and installing the app

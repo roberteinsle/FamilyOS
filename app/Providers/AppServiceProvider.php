@@ -79,6 +79,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(30)->by('ml-req-h:'.$request->ip()),
         ]);
 
+        // Each request for an invitation mails the admin; the daily limit is in SystemMailLimits.
+        RateLimiter::for('access-request', fn (Request $request) => [
+            Limit::perMinute(3)->by('access-req:'.$request->ip()),
+            Limit::perHour(10)->by('access-req-h:'.$request->ip()),
+        ]);
+
         RateLimiter::for('magic-link-consume', fn (Request $request) => Limit::perMinute(10)->by('ml-use:'.$request->ip()));
 
         // Generous: an offline client replays its whole queue at once.

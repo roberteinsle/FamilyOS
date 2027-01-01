@@ -26,7 +26,7 @@
 - No ads, no tracking, no external fonts.
 - Languages: English, German, French, Spanish.
 - Open source under the AGPL-3.0 licence; can be self-hosted with Docker.
-- Registration: {{ $registrationOpen ? 'open to every family.' : 'by invitation only for now.' }}
+- Registration: {{ ['open' => 'open to every family.', 'invite' => 'by invitation; request one at '.route('access-request.create').' or host the app yourself.'][$registration] ?? 'by invitation only for now.' }}
 
 ## Frequently asked questions
 
@@ -41,7 +41,7 @@
 @foreach ($urls as $code => $url)
 - [Landing page ({{ $code }})]({{ $url }})
 @endforeach
-- [Sign in or register]({{ route('login') }})
+- [Sign in]({{ route('login') }})
 @foreach ($legalLinks as $link)
 - [{{ $link['label'] }}]({{ $link['url'] }})
 @endforeach

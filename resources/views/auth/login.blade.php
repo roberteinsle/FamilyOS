@@ -2,7 +2,7 @@
     <div class="card mx-auto w-full max-w-md">
         <h1 class="text-2xl font-semibold">{{ __('Sign in') }}</h1>
         <p class="mt-2 text-muted">
-            {{ $registrationOpen
+            {{ $registration === 'open'
                 ? __('Enter your email. We will send you a link to sign in or to create your account.')
                 : __('Enter your email. We will send you a link to sign in.') }}
         </p>
@@ -28,7 +28,7 @@
             <button type="submit" class="btn-primary">{{ __('Send link') }}</button>
         </form>
 
-        @if ($registrationOpen)
+        @if ($registration === 'open')
             @include('auth.partials.legal-notice')
         @endif
 
@@ -40,8 +40,10 @@
             @include('account.partials.passkey-error')
         </div>
 
-        @unless ($registrationOpen)
+        @if ($registration === 'invite')
+            <p class="mt-6 text-sm text-muted">{{ __('No account yet?') }} <a href="{{ route('access-request.create') }}" class="text-link">{{ __('Request an invitation') }}</a></p>
+        @elseif ($registration === 'closed')
             <p class="mt-6 text-sm text-muted">{{ __('Registration is by invitation only for now.') }}</p>
-        @endunless
+        @endif
     </div>
 </x-layouts.app>

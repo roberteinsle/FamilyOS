@@ -48,6 +48,12 @@ Der Dienst schützt die App vor Angriffen und Überlastung und sieht dafür jede
 
 Die App setzt nur technisch notwendige Cookies: ein Sitzungs-Cookie, das dich angemeldet hält, und ein Cookie zum Schutz vor gefälschten Anfragen (§ 25 Abs. 2 Nr. 2 TDDDG). Damit die App auch offline funktioniert, speichert dein Browser die zuletzt geöffneten Seiten und noch nicht gesendete Änderungen auf deinem Gerät. Beim Abmelden wird dieser Speicher geleert.@if ($webPush) Schaltest du Push-Benachrichtigungen ein oder aus, merkt sich dein Browser außerdem diese Auswahl für das Gerät; sie bleibt nach dem Abmelden erhalten, damit du nicht erneut gefragt wirst.@endif
 
+@if ($accessRequests)
+## Anfrage nach einer Einladung
+
+Wenn du eine Einladung anfragst, speichern wir Vorname, Nachname, E-Mail-Adresse, deine Antwort auf die Frage, woher du uns kennst, die Sprache und, wenn du sie angibst, deine Telefonnummer. Die Telefonnummer ist freiwillig. Wir nutzen diese Angaben nur, um über die Anfrage zu entscheiden und dir die Einladung zu schicken (Art. 6 Abs. 1 lit. b DSGVO). Sehen kann sie nur, wer diese Instanz verwaltet.
+
+@endif
 ## Konto und Anmeldung
 
 Für dein Konto speichern wir deine E-Mail-Adresse, deine Sprache, den Zeitpunkt deiner letzten Anmeldung und, wenn du dich selbst registriert hast, wann du das Mindestalter bestätigt hast. Nach deinem Geburtsdatum fragen wir nicht. Die Anmeldung funktioniert ohne Passwort:
@@ -68,7 +74,7 @@ Wenn du ein Rezept aus einem Link einliest, ruft unser Server diese Seite auf; d
 
 ## Kinder
 
-Eltern legen ihre Kinder in der Familie an und sind für deren Daten verantwortlich. Kinder unter 16 Jahren bekommen ein eigenes Konto nur mit Einwilligung der Eltern: Ein Elternteil lädt sie ein und bestätigt dabei die Einwilligung, den Zeitpunkt speichern wir. Wer sich ohne Einladung registriert, bestätigt, mindestens {{ $minimumAge }} Jahre alt zu sein.
+Eltern legen ihre Kinder in der Familie an und sind für deren Daten verantwortlich. Kinder unter 16 Jahren bekommen ein eigenes Konto nur mit Einwilligung der Eltern: Ein Elternteil lädt sie ein und bestätigt dabei die Einwilligung, den Zeitpunkt speichern wir. Alle anderen bestätigen beim Anlegen des Kontos, mindestens {{ $minimumAge }} Jahre alt zu sein.
 @if ($webPush)
 
 ## Push-Benachrichtigungen
@@ -93,6 +99,9 @@ Eltern können für ihre Familie optional ein eigenes E-Mail-Konto hinterlegen. 
 
 - Konto- und Familiendaten: bis ihr sie in der App löscht. Eine gelöschte Familie wird nach {{ $graceDays }} Tagen endgültig entfernt, einschließlich aller Fotos.
 - Anmeldelinks: 15 Minuten gültig, danach automatisch samt E-Mail-Adresse gelöscht.
+@if ($accessRequests)
+- Anfragen nach einer Einladung: bis zur Entscheidung, danach noch {{ $requestDays }} Tage. Löschst du dein Konto vorher, wird auch die Anfrage gelöscht.
+@endif
 - Nicht angenommene Einladungen: nach {{ $invitationDays }} Tagen automatisch gelöscht.
 - Server-Logs: {{ $v['log_retention_days'] }} Tage.
 @if ($v['backup_retention_days'])

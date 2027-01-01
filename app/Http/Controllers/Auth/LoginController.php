@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EmailRequest;
 use App\Services\Auth\MagicLinkService;
+use App\Support\Registration;
 use App\Support\SafeRedirect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class LoginController extends Controller
         }
 
         return view('auth.login', [
-            'registrationOpen' => (bool) config('familyos.registration_open'),
+            'registration' => Registration::mode(),
         ]);
     }
 

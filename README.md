@@ -71,7 +71,7 @@ Ideas, wishes and bug reports are welcome as an [issue](https://github.com/rober
 **For developers:** PHP 8.5, Laravel 13, Filament 5, Blade and Tailwind CSS 4, PostgreSQL 18, Sanctum, tests with Pest. The repository opens ready to use in a dev container or GitHub Codespaces:
 
 ```sh
-cp .env.example .env              # set ADMIN_EMAIL or REGISTRATION_OPEN=true
+cp .env.example .env              # set ADMIN_EMAIL or REGISTRATION_MODE=open
 php artisan key:generate
 php artisan migrate
 php artisan serve                 # and in a second terminal: npm run dev

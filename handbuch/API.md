@@ -4,9 +4,10 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/instance` | Public, no sign-in: `name`, `version`, `api_version` (raised only when a change breaks released apps), `url`, `operator`, `contact_email`, `registration_open`, `locales`, active `modules` (`key`, `label`), `legal` (URLs of `imprint`, `privacy`, `terms` that exist), `notice`, `limits` (`members`, `open_tasks`, `recipes`; `null` = no limit), `push` (`web_push`, `vapid_public_key`) |
+| GET | `/api/instance` | Public, no sign-in: `name`, `version`, `api_version` (raised only when a change breaks released apps), `url`, `operator`, `contact_email`, `registration_open`, `registration` (`open`, `invite` or `closed`), `locales`, active `modules` (`key`, `label`), `legal` (URLs of `imprint`, `privacy`, `terms` that exist), `notice`, `limits` (`members`, `open_tasks`, `recipes`; `null` = no limit), `push` (`web_push`, `vapid_public_key`) |
 | POST | `/api/auth/magic-link` | Public: ask for a sign-in link for an app (`email`, `code_challenge`). Always 202, whether the address exists or not |
-| POST | `/api/invitations/{token}` | Public: accept an invitation from an app (`code_challenge`); mails a sign-in link to the invited address. 202, or 410 when the invitation is no longer valid |
+| POST | `/api/access-requests` | Public, only with `registration` = `invite` (else 404): ask for an invitation to the instance (`first_name`, `last_name`, `email`, optional `phone`, `message` up to 1000 characters). Always 202, whether the address is known or not |
+| POST | `/api/invitations/{token}` | Public: accept an invitation (into a family or to the instance) from an app (`code_challenge`); mails a sign-in link to the invited address. 202, or 410 when the invitation is no longer valid |
 | POST | `/api/auth/token` | Public: exchange the link for an API token (`token` from the link, `code_verifier`, `device_name`, `age_confirmed` for new accounts). 201 with `token`, 410 when the link cannot be used, 422 with `age_confirmed` when a new person has to confirm their age (the link stays usable) |
 | DELETE | `/api/auth/token` | Sign out this app (or the browser session) |
 | GET | `/api/auth/tokens` | Signed-in apps of the account: `id`, `name`, `current`, `created_at`, `last_used_at`, `expires_at`; never the token |

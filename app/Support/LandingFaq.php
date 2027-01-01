@@ -14,6 +14,12 @@ class LandingFaq
     {
         $app = config('app.name');
 
+        // Only while people can ask for an invitation (App\Support\Registration).
+        $invitation = Registration::acceptsRequests() ? [[
+            'question' => __('How do I get an invitation?'),
+            'answer' => __('Fill in the form “Request an invitation”. Once it is approved, you get a link by email that is valid for :days days. Then you create your family and invite the others yourself.', ['days' => (int) config('familyos.invitation_ttl_days')]),
+        ]] : [];
+
         return [
             [
                 'question' => __('What is mental load?'),
@@ -27,6 +33,7 @@ class LandingFaq
                 'question' => __('What does :app cost?', ['app' => $app]),
                 'answer' => __('Nothing. :app is free of charge, without ads and without a subscription.', ['app' => $app]),
             ],
+            ...$invitation,
             [
                 'question' => __('Which devices does :app run on?', ['app' => $app]),
                 'answer' => __('On iPhone, iPad, Android phones and computers, right in the browser. You can add it to the home screen like an app, without an app store. On iPhone and iPad, notifications need the app on the home screen and iOS 16.4 or later.'),

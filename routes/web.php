@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccessRequestController;
 use App\Http\Controllers\Account\AppController;
 use App\Http\Controllers\Account\ConfirmIdentityController;
 use App\Http\Controllers\Account\DataController;
@@ -34,6 +35,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'send'])
         ->middleware('throttle:magic-link-request')
         ->name('login.send');
+
+    // "Request an invitation" (REGISTRATION_MODE=invite).
+    Route::get('/request-invitation', [AccessRequestController::class, 'create'])->name('access-request.create');
+    Route::post('/request-invitation', [AccessRequestController::class, 'store'])
+        ->middleware('throttle:access-request')
+        ->name('access-request.store');
 
     // Token format is checked by the route constraint before any query runs: anything else is a 404.
     Route::middleware([NoReferrer::class, 'throttle:magic-link-consume'])->group(function () {

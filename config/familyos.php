@@ -51,10 +51,11 @@ return [
     'admin_path' => trim((string) env('ADMIN_PATH', 'verwaltung'), '/') ?: 'verwaltung',
 
     /*
-    | Public registration. When off, only the admin and invited people can
-    | create an account.
+    | Who can create an account (App\Support\Registration): "open" everyone,
+    | "invite" people ask for an invitation and an admin decides, "closed" no
+    | requests. The admin and people invited by their family always can.
     */
-    'registration_open' => (bool) env('REGISTRATION_OPEN', false),
+    'registration_mode' => env('REGISTRATION_MODE', 'invite'),
 
     /*
     | Public link to the source code (AGPL-3.0), shown on the landing page.
@@ -95,6 +96,8 @@ return [
     'mail_limits' => [
         'invitations' => (int) env('MAIL_MAX_INVITATIONS_PER_DAY', 200),
         'registrations' => (int) env('MAIL_MAX_REGISTRATIONS_PER_DAY', 200),
+        // Requests for an invitation, each one a mail to the admin.
+        'access_requests' => (int) env('MAIL_MAX_ACCESS_REQUESTS_PER_DAY', 50),
         'invitations_per_address' => 3,
         'registrations_per_address' => 5,
     ],
@@ -167,7 +170,7 @@ return [
     'minimum_age' => 16,
 
     /*
-    | Invitation links into a family: lifetime in days.
+    | Invitation links, into a family or to this instance: lifetime in days.
     */
     'invitation_ttl_days' => 7,
 

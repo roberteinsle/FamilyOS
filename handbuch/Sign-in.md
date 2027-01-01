@@ -5,8 +5,23 @@ FamilyOS has no passwords.
 - **Magic link:** enter your email on `/login`. If the address may sign in, a link arrives that is valid for 15 minutes and works once. Opening it shows a button; only pressing it signs you in (mail scanners open links in advance). The answer on the page is always the same, whether the address exists or not.
 - **Passkey:** after the first sign-in by link, the app offers to set up a passkey (fingerprint, face or device PIN). Next time, "Sign in with passkey" or the email field's autofill signs you in directly. **Profile menu → Passkeys** lists your passkeys (name, added, last used) and adds one for another device.
 - **Phone app:** the app asks for a link in the same way; the link opens the app instead of the browser. **Profile menu → Passkeys** lists the phones that are signed in to the app. Lost a phone? Sign it out there. An app that is not used for 90 days has to sign in again.
-- **Registration:** with `REGISTRATION_OPEN=true` every address can create an account. With `false` only the `ADMIN_EMAIL` address and people with an invitation can. Before the account is created, new people confirm that they are at least 16 years old; the app stores when, never a date of birth. Existing accounts and children invited by a parent are not asked. The terms of use and the privacy policy are linked next to the button. If someone never finishes, nothing stays: expired links are deleted with their address, at most about an hour later while the app is in use.
+- **Registration:** `REGISTRATION_MODE` decides who can create an account: `open` (every address), `invite` (people ask for an invitation, see below) or `closed` (no requests). The `ADMIN_EMAIL` address and people invited by their family always can. This holds for the website, sign-in links and the phone app alike. Before the account is created, new people confirm that they are at least 16 years old; the app stores when, never a date of birth. Existing accounts and children invited by a parent are not asked. The terms of use and the privacy policy are linked next to the button. If someone never finishes, nothing stays: expired links are deleted with their address, at most about an hour later while the app is in use.
 - **Admin:** the account with the `ADMIN_EMAIL` address becomes admin on its first sign-in. Admins see an "Admin area" link in the header.
+
+## Requesting an invitation
+
+With `REGISTRATION_MODE=invite` the landing page and the sign-in page link the form **Request an invitation** (`/request-invitation`): first name, last name, email, phone (optional) and a short answer to "How do you know us?".
+
+1. Every admin gets an email with the name of the person. All other details stay in the admin area.
+2. In the admin area under **Requests**, choose **Send invitation** or **Decline**. Waiting requests come first; the menu shows how many there are.
+3. The invitation goes to the address from the form, works once and is valid for 7 days. Opening it and pressing "Accept invitation" sends a sign-in link to the same address; signing in creates the account. The person can also simply enter the invited address on the sign-in page or in the phone app. **Send again** creates a new link and ends the old one.
+4. Declined people get no email, and an invitation already sent stops working. Another request from the same address is ignored until the old one is deleted.
+
+Invited people create their family and invite its members themselves (see [Family](Family)); those invitations need no approval.
+
+**Form and guide** (button at the top of the page) sets whose name the question uses ("How do you know Erika?") and, if you have one, the address of your own guide to setting up a server, with its language. The landing page links that guide under "Host it yourself", next to this handbook. Both are stored in the database of this instance only.
+
+Requests are deleted 30 days after the decision, or together with the account. Waiting requests stay until you decide. The form always gives the same answer, so it does not reveal whether an address is known; people who already have an account get a sign-in link instead. Limits: 3 requests per minute and 10 per hour per IP address, and a daily limit for the instance (`MAIL_MAX_ACCESS_REQUESTS_PER_DAY`, default 50).
 
 ## Admin area
 

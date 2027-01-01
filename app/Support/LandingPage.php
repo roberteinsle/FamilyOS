@@ -67,6 +67,14 @@ class LandingPage
         };
     }
 
+    /** Self-hosting guide in the wiki next to the source code (GitHub only). */
+    public static function guideUrl(): ?string
+    {
+        $url = self::sourceUrl();
+
+        return $url !== null && parse_url($url, PHP_URL_HOST) === 'github.com' ? rtrim($url, '/').'/wiki/Self-hosting' : null;
+    }
+
     /** Link to the source code, only when it is an https URL. */
     public static function sourceUrl(): ?string
     {

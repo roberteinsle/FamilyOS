@@ -5,10 +5,12 @@ namespace App\Services\Instance;
 use App\Models\Family;
 use App\Models\LegalPage;
 use App\Models\Setting;
+use App\Services\Access\AccessRequestService;
 use App\Services\Ai\AiProvider;
 use App\Services\Ai\AiProviders;
 use App\Services\Push\WebPushSender;
 use App\Services\Recipes\Import\RecipeImportService;
+use App\Support\Registration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -238,6 +240,8 @@ class LegalSettings
             'url' => self::escape((string) config('app.url')),
             'webPush' => WebPushSender::configured(),
             'graceDays' => Family::DELETION_GRACE_DAYS,
+            'accessRequests' => Registration::acceptsRequests(),
+            'requestDays' => AccessRequestService::KEEP_DAYS,
             'invitationDays' => (int) config('familyos.invitation_ttl_days'),
             'aiProviders' => implode(', ', array_map(fn (AiProvider $provider) => $provider->name(), $aiProviders)),
             'openRouter' => isset($aiProviders['openrouter']),

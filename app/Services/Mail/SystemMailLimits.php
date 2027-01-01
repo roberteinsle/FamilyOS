@@ -47,6 +47,16 @@ class SystemMailLimits
         return true;
     }
 
+    /** Counts one request for an invitation (a mail to the admin); independent of the address, so it reveals nothing. */
+    public function takeAccessRequest(): void
+    {
+        if (! $this->take('access-requests', 'access_requests')) {
+            Log::warning('Daily limit for requests for an invitation reached.');
+
+            throw ValidationException::withMessages(['email' => __('No more requests can be sent today. Please try again tomorrow.')]);
+        }
+    }
+
     private function take(string $key, string $limit): bool
     {
         $max = (int) config("familyos.mail_limits.{$limit}");

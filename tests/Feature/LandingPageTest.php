@@ -70,17 +70,34 @@ it('drops a planned module from "coming soon" once it is active', function () {
 });
 
 it('invites to register when registration is open', function () {
-    config(['familyos.registration_open' => true]);
+    config(['familyos.registration_mode' => 'open']);
 
     $this->get('/en')->assertOk()->assertSee('Get started')->assertSee('Create your family')
         ->assertDontSee('Registration is by invitation only for now.');
 });
 
 it('says registration is by invitation when it is closed', function () {
-    config(['familyos.registration_open' => false]);
+    config(['familyos.registration_mode' => 'closed']);
 
     $this->get('/en')->assertOk()->assertSee('Registration is by invitation only for now.')->assertDontSee('Get started');
 });
+
+it('offers two ways when people can ask for an invitation', function (string $locale, string $title, string $action) {
+    config(['familyos.registration_mode' => 'invite', 'familyos.source_url' => 'https://github.com/example/familyos']);
+
+    $this->get('/'.$locale)->assertOk()
+        ->assertSee($title)
+        ->assertSee($action)
+        ->assertSee('href="'.route('access-request.create').'"', false)
+        ->assertSee('href="https://github.com/example/familyos/wiki/Self-hosting"', false)
+        ->assertSee('data-way="hosted"', false)
+        ->assertSee('data-way="self-host"', false);
+})->with([
+    ['en', 'Two ways to', 'Request an invitation'],
+    ['de', 'Zwei Wege zu', 'Einladung anfragen'],
+    ['fr', 'Deux façons d’utiliser', 'Demander une invitation'],
+    ['es', 'Dos formas de usar', 'Solicitar una invitación'],
+]);
 
 it('is translated into every UI language', function (string $locale, string $headline) {
     $this->get('/'.$locale)->assertOk()->assertSee('<html lang="'.$locale.'"', false)->assertSee($headline);

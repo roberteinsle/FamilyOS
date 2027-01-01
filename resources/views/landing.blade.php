@@ -48,6 +48,13 @@
         ['thought' => __('“Have you done it yet?”'), 'answer' => __('No more asking. When someone ticks off a task you created, :app can let you know straight away.', ['app' => $app])],
     ];
 
+    // The main action depends on who can create an account (App\Support\Registration).
+    $start = match ($registration) {
+        'open' => ['url' => route('login'), 'hero' => __('Get started'), 'label' => __('Create your family'), 'text' => __('Enter your email and create your family in a minute.')],
+        'invite' => ['url' => route('access-request.create'), 'hero' => __('Request an invitation'), 'label' => __('Request an invitation'), 'text' => __('Request an invitation or run :app on your own server.', ['app' => $app])],
+        default => ['url' => route('login'), 'hero' => __('Sign in'), 'label' => __('Sign in'), 'text' => __('Got an invitation? Sign in with the email address it was sent to.')],
+    };
+
     $faq = LandingFaq::items();
 
     // Structured data: only facts that are visible on this page, no ratings or invented details.
@@ -144,13 +151,13 @@
                 {{ __('Swimming bags, a call to the doctor, a present for Grandma: your family’s mental load often ends up with you. With :app it moves out of your head into a shared list, and everyone does their part.', ['app' => $app]) }}
             </p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href="{{ route('login') }}" class="btn-on-brand">{{ $registrationOpen ? __('Get started') : __('Sign in') }}</a>
+                <a href="{{ $start['url'] }}" class="btn-on-brand">{{ $start['hero'] }}</a>
                 <a href="#mental-load" class="btn-on-brand-quiet">{{ __('Learn more') }}</a>
             </div>
             <p class="mt-4 text-sm font-semibold">{{ __('Free of charge, without ads or a subscription.') }}</p>
-            @unless ($registrationOpen)
+            @if ($registration === 'closed')
                 <p class="mt-2 text-sm text-canvas/80">{{ __('Registration is by invitation only for now.') }}</p>
-            @endunless
+            @endif
         </div>
         <div class="hero-stage">
             @include('landing-preview')
@@ -215,19 +222,43 @@
         </section>
     @endif
 
-    {{-- Open source and self-hosting --}}
-    <section class="card mt-6 text-center" aria-labelledby="oss-title">
-        <h2 id="oss-title" class="text-2xl font-semibold">{{ __('Open source, your choice') }}</h2>
-        <p class="mx-auto mt-3 max-w-2xl text-muted">
-            {{ __(':app is open source under the AGPL-3.0 licence. Use it right here, or run it on your own server with Docker.', ['app' => $app]) }}
-        </p>
-        @if ($sourceUrl)
-            <p class="mt-4"><a href="{{ $sourceUrl }}" class="text-link text-sm" rel="noopener">{{ __('View the source code') }}</a></p>
-        @endif
+    {{-- How to get the app: host it yourself, or use this instance (depends on the registration mode) --}}
+    <section id="get-started" class="mt-10 scroll-mt-6 sm:mt-16" aria-labelledby="get-started-title">
+        <h2 id="get-started-title" class="text-center text-2xl font-semibold text-balance">{{ $registration === 'closed' ? __('Open source, your choice') : __('Two ways to :app', ['app' => $app]) }}</h2>
+        <div @class(['mt-6 grid gap-4', 'sm:grid-cols-2' => $registration !== 'closed'])>
+            @if ($registration !== 'closed')
+                <div class="card flex flex-col" data-way="hosted">
+                    <h3 class="text-lg font-semibold">{{ $start['label'] }}</h3>
+                    <p class="mt-2 text-pretty text-muted">
+                        {{ $registration === 'invite'
+                            ? __('Use :app right here, without any setup. Fill in a short form; the invitation comes by email. Then you create your family and invite the others yourself.', ['app' => $app])
+                            : __('Use :app right here, without any setup: enter your email, create your family and invite the others.', ['app' => $app]) }}
+                    </p>
+                    <p class="mt-auto pt-5"><a href="{{ $start['url'] }}" class="btn-primary">{{ $start['label'] }}</a></p>
+                </div>
+            @endif
+            <div class="card flex flex-col" data-way="self-host">
+                <h3 class="text-lg font-semibold">{{ __('Host it yourself') }}</h3>
+                <p class="mt-2 text-pretty text-muted">{{ __('Run :app with Docker on your own server, a NAS or a Raspberry Pi. It is open source under the AGPL-3.0 licence and free of charge, and your data stays with you.', ['app' => $app]) }}</p>
+                {{-- An own server guide (admin area) comes first; the handbook then has the details of this app. --}}
+                @php($mainGuide = $serverGuideUrl ?? $guideUrl)
+                <div class="mt-auto flex flex-col items-center gap-3 pt-5">
+                    @if ($mainGuide)
+                        <a href="{{ $mainGuide }}" class="btn-secondary" rel="noopener">{{ __('Open the guide') }}</a>
+                    @endif
+                    @if ($serverGuideUrl && $guideUrl)
+                        <a href="{{ $guideUrl }}" class="text-link text-sm" rel="noopener">{{ __('Settings for :app', ['app' => $app]) }}</a>
+                    @endif
+                    @if ($sourceUrl)
+                        <a href="{{ $sourceUrl }}" class="text-link text-sm" rel="noopener">{{ __('View the source code') }}</a>
+                    @endif
+                </div>
+            </div>
+        </div>
     </section>
 
     {{-- Frequently asked questions (App\Support\LandingFaq), always open: also for search engines and AI assistants --}}
-    <section id="faq" class="mt-6 scroll-mt-6" aria-labelledby="faq-title">
+    <section id="faq" class="mt-10 sm:mt-16 scroll-mt-6" aria-labelledby="faq-title">
         <h2 id="faq-title" class="text-center text-2xl font-semibold">{{ __('Frequently asked questions') }}</h2>
         <div class="card mx-auto mt-6 max-w-3xl divide-y divide-line">
             @foreach ($faq as $item)
@@ -243,12 +274,10 @@
     <section class="py-10 text-center sm:py-14">
         <h2 class="text-2xl font-semibold">{{ __('Ready to share the mental load?') }}</h2>
         <p class="mt-2 text-muted">
-            {{ $registrationOpen
-                ? __('Enter your email and create your family in a minute.')
-                : __('Got an invitation? Sign in with the email address it was sent to.') }}
+            {{ $start['text'] }}
         </p>
         <div class="mx-auto mt-6 max-w-xs">
-            <a href="{{ route('login') }}" class="btn-primary">{{ $registrationOpen ? __('Create your family') : __('Sign in') }}</a>
+            <a href="{{ $start['url'] }}" class="btn-primary">{{ $start['label'] }}</a>
         </div>
     </section>
 

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Mail;
 beforeEach(function () {
     $this->withoutDefer();
     Mail::fake();
-    config(['familyos.registration_open' => true]);
+    config(['familyos.registration_mode' => 'open']);
     User::factory()->create(['email' => 'admin@example.com', 'is_admin' => true]);
 });
 

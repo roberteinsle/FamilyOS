@@ -45,7 +45,7 @@ Allowed are comments (`#`) and the directives `User-agent`, `Allow`, `Disallow`,
 
 ## Questions and structured data
 
-The landing page answers frequently asked questions (mental load, who the app is for, price, devices, offline use, children, data, sign-in, self-hosting) in every language. The structured data (JSON-LD) describes the website (`WebSite`), the app (`SoftwareApplication`) and these questions (`FAQPage`). It only repeats what the page shows; there are no ratings or other claims. The texts come from the code (`App\Support\LandingFaq`) and are the same on the page, in the structured data and in `llms.txt`.
+The landing page answers frequently asked questions (mental load, who the app is for, price, devices, offline use, children, data, sign-in, self-hosting, and how to get an invitation while people can request one) in every language. The structured data (JSON-LD) describes the website (`WebSite`), the app (`SoftwareApplication`) and these questions (`FAQPage`). It only repeats what the page shows; there are no ratings or other claims. The texts come from the code (`App\Support\LandingFaq`) and are the same on the page, in the structured data and in `llms.txt`.
 
 ## Site verification
 
