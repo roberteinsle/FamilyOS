@@ -45,6 +45,35 @@ appId: ${APP_ID}
 - tapOn: '.*Käsespätzle.*'
 - extendedWaitUntil: { visible: '500 g Mehl', timeout: 20000 }
 - takeScreenshot: 4-rezept
+- scrollUntilVisible: { element: 'Auf die Einkaufsliste', centerElement: true }
+- tapOn: 'Auf die Einkaufsliste'
+# Salt is in every kitchen, so it stays unticked.
+- extendedWaitUntil: { visible: '4 Zutaten stehen auf der Einkaufsliste.', timeout: 20000 }
+- takeScreenshot: 4b-auf-die-liste
+- tapOn: 'Liste öffnen'
+- extendedWaitUntil: { visible: 'Nudeln', timeout: 20000 }
+- takeScreenshot: 4c-einkaufsliste
+- tapOn: 'Auswählen'
+- extendedWaitUntil: { visible: 'Wohl wieder dran', timeout: 20000 }
+- tapOn: 'Alle 2 nehmen'
+- extendedWaitUntil: { visible: 'Milch, 1 auf der Liste. Eins mehr', timeout: 20000 }
+- takeScreenshot: 4d-auswaehlen
+- tapOn: 'Milch, 1 auf der Liste. Eins mehr'
+- tapOn: 'Laden oder Marke für Milch'
+- extendedWaitUntil: { visible: 'Laden, auch fürs nächste Mal', timeout: 20000 }
+- assertVisible: 'Anzahl: 2'
+- tapOn: 'Edeka'
+- takeScreenshot: 4e-laden
+- tapOn: 'Fertig'
+- extendedWaitUntil: { notVisible: 'Laden, auch fürs nächste Mal', timeout: 20000 }
+- tapOn: 'Liste \(.*'
+- extendedWaitUntil: { visible: 'Nudeln', timeout: 20000 }
+- tapOn: 'Nudeln'
+- scrollUntilVisible: { element: 'Einkauf abschließen', centerElement: true }
+- takeScreenshot: 4f-im-wagen
+- tapOn: 'Einkauf abschließen'
+- extendedWaitUntil: { visible: 'Einkauf abgeschlossen.*', timeout: 20000 }
+- takeScreenshot: 4g-abgeschlossen
 - tapOn: 'Konto'
 - extendedWaitUntil: { visible: '.*Familie Mustermann.*', timeout: 20000 }
 - takeScreenshot: 5-konto

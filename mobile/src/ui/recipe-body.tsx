@@ -1,4 +1,5 @@
 import { openBrowserAsync } from 'expo-web-browser';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { formatNumber, t } from '@/i18n';
@@ -7,8 +8,8 @@ import { ingredientText } from '@/lib/recipes';
 
 import { Button, Section, styles as kit, Txt } from './kit';
 
-/** Everything below the photo, for a saved recipe and for a draft. */
-export function RecipeBody({ recipe, stars = null }: { recipe: Omit<RecipeDraft, 'category'>; stars?: number | null }) {
+/** Everything below the photo, for a saved recipe and for a draft. `ingredients` replaces the plain list. */
+export function RecipeBody({ recipe, stars = null, ingredients }: { recipe: Omit<RecipeDraft, 'category'>; stars?: number | null; ingredients?: ReactNode }) {
   const facts = [
     recipe.portions === 1 ? t('recipe.portion') : t('recipe.portions', { count: recipe.portions }),
     recipe.prep_minutes === null ? null : t('recipe.minutes', { count: recipe.prep_minutes }),
@@ -26,7 +27,8 @@ export function RecipeBody({ recipe, stars = null }: { recipe: Omit<RecipeDraft,
         {recipe.description !== null && <Txt selectable>{recipe.description}</Txt>}
       </View>
 
-      {recipe.ingredients.length > 0 && (
+      {ingredients}
+      {ingredients === undefined && recipe.ingredients.length > 0 && (
         <Section header={t('recipe.ingredients')}>
           {recipe.ingredients.map((ingredient, index) => (
             <View key={index} style={kit.row}>

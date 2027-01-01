@@ -28,17 +28,17 @@ export function Page({ contentContainerStyle, ...props }: ScrollViewProps) {
   );
 }
 
-export function Button({ title, onPress, kind = 'filled', busy = false }: { title: string; onPress: () => void; kind?: 'filled' | 'plain' | 'destructive'; busy?: boolean }) {
+export function Button({ title, onPress, kind = 'filled', busy = false, disabled = false }: { title: string; onPress: () => void; kind?: 'filled' | 'plain' | 'destructive'; busy?: boolean; disabled?: boolean }) {
   const filled = kind === 'filled';
   const color = filled ? colors.onTint : kind === 'destructive' ? colors.destructive : colors.tint;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ busy, disabled: busy }}
-      disabled={busy}
+      accessibilityState={{ busy, disabled: busy || disabled }}
+      disabled={busy || disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, filled && { backgroundColor: colors.tint }, (pressed || busy) && styles.dimmed]}>
+      style={({ pressed }) => [styles.button, filled && { backgroundColor: colors.tint }, (pressed || busy || disabled) && styles.dimmed]}>
       {busy && <ActivityIndicator color={color} />}
       <Text style={[type.headline, styles.centered, { color }]}>{title}</Text>
     </Pressable>
@@ -157,6 +157,7 @@ export function errorText(error: unknown): string {
 export const styles = StyleSheet.create({
   page: { padding: 16, gap: 24 },
   grow: { flex: 1 },
+  shrink: { flexShrink: 1 },
   centered: { textAlign: 'center' },
   dimmed: { opacity: 0.6 },
   button: { minHeight: 50, borderRadius: 25, borderCurve: 'continuous', paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center' },

@@ -11,6 +11,24 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin Recipe */
 class RecipeResource extends JsonResource
 {
+    /** @var list<string>|null */
+    private ?array $preselected = null;
+
+    private bool $withShopping = false;
+
+    /**
+     * For a single recipe: the ingredients a client ticks at first when they go on the shopping list.
+     *
+     * @param  list<string>|null  $preselected  null without a shopping list
+     */
+    public function withShopping(?array $preselected): static
+    {
+        $this->preselected = $preselected;
+        $this->withShopping = true;
+
+        return $this;
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -25,12 +43,14 @@ class RecipeResource extends JsonResource
             'portions' => $this->portions,
             'prep_minutes' => $this->prep_minutes,
             'ingredients' => $this->ingredients->map(fn (RecipeIngredient $ingredient) => [
+                'id' => $ingredient->id,
                 'amount' => $ingredient->amount === null ? null : (float) $ingredient->amount,
                 'amount_max' => $ingredient->amount_max === null ? null : (float) $ingredient->amount_max,
                 'unit' => $ingredient->unit,
                 'name' => $ingredient->name,
                 'note' => $ingredient->note,
             ])->values(),
+            'shopping_preselected' => $this->when($this->withShopping, $this->preselected),
             'steps' => $this->steps,
             'tags' => $this->tags,
             'stars' => $this->averageStars(),

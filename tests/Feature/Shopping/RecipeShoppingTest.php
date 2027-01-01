@@ -34,7 +34,11 @@ it('has the same over the API and ignores ingredients of other recipes', functio
     $erika = parentUser();
     $recipe = soup($erika);
     $other = soup($erika);
+    $ids = $recipe->ingredients->pluck('id', 'name');
 
+    $this->actingAs($erika)->getJson("/api/recipes/{$recipe->id}")->assertOk()
+        ->assertJsonPath('data.ingredients.0.id', $ids['potatoes'])
+        ->assertJsonPath('data.shopping_preselected', [$ids['potatoes'], $ids['onions']]);
     $this->actingAs($erika)->postJson("/api/recipes/{$recipe->id}/shopping", ['ingredient_ids' => [$recipe->ingredients[0]->id, $other->ingredients[1]->id]])
         ->assertOk()->assertJsonPath('data.added', 1);
     $this->actingAs($erika)->postJson("/api/recipes/{$recipe->id}/shopping", ['ingredient_ids' => []])->assertUnprocessable();
@@ -56,5 +60,6 @@ it('offers nothing without the shopping module', function () {
     $recipe = soup($erika);
 
     $this->actingAs($erika)->get("/recipes/{$recipe->id}")->assertOk()->assertDontSee('Add to shopping list');
+    $this->actingAs($erika)->getJson("/api/recipes/{$recipe->id}")->assertOk()->assertJsonPath('data.shopping_preselected', null);
     $this->actingAs($erika)->postJson("/api/recipes/{$recipe->id}/shopping", ['ingredient_ids' => $recipe->ingredients->modelKeys()])->assertNotFound();
 });

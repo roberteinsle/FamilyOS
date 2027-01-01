@@ -43,11 +43,11 @@ class RecipeController extends Controller
             ->additional(['meta' => ['server_time' => now()->toIso8601String()]]);
     }
 
-    public function show(Request $request, Recipe $recipe): RecipeResource
+    public function show(Request $request, Recipe $recipe, RecipeShoppingService $shopping): RecipeResource
     {
         $this->recipes->sameFamily($this->user($request), $recipe);
 
-        return new RecipeResource($recipe);
+        return (new RecipeResource($recipe))->withShopping($shopping->preselected($recipe));
     }
 
     public function store(RecipeRequest $request, RecipeImportService $imports): JsonResponse

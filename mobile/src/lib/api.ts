@@ -2,6 +2,8 @@
 
 import { language } from '@/i18n';
 
+import type { Entry, Overview } from './shopping';
+
 /** Must match InstanceService::API_VERSION on the server. */
 export const API_VERSION = 1;
 
@@ -39,7 +41,7 @@ export type TaskInput = Pick<Task, 'title' | 'notes' | 'due_on' | 'assignee_ids'
 export type Me = { email: string; member: Member | null; family: { id: string; name: string } | null };
 
 /** `amount_max` is the upper end of a range such as "1–2 slices"; older servers leave it out. */
-export type Ingredient = { amount: number | null; amount_max?: number | null; unit: string | null; name: string; note: string | null };
+export type Ingredient = { id?: string; amount: number | null; amount_max?: number | null; unit: string | null; name: string; note: string | null };
 
 export type Recipe = {
   id: string;
@@ -49,6 +51,8 @@ export type Recipe = {
   portions: number;
   prep_minutes: number | null;
   ingredients: Ingredient[];
+  /** IDs of the ingredients ticked at first for the shopping list; null without one. Only for a single recipe, missing on older servers. */
+  shopping_preselected?: string[] | null;
   steps: string[];
   tags: string[];
   stars: number | null;
@@ -187,6 +191,20 @@ export const fetchRecipes = ({ serverUrl, token }: Credentials) => request<Recip
 
 export const fetchRecipe = ({ serverUrl, token }: Credentials, id: string) =>
   request<Recipe>(serverUrl, 'GET', `/recipes/${encodeURIComponent(id)}`, { token });
+
+/** Returns how many ingredients are on the shopping list now. */
+export const shopIngredients = async ({ serverUrl, token }: Credentials, id: string, ingredientIds: string[]) =>
+  (await request<{ added: number }>(serverUrl, 'POST', `/recipes/${encodeURIComponent(id)}/shopping`, { token, body: { ingredient_ids: ingredientIds } })).added;
+
+export const fetchShopping = ({ serverUrl, token }: Credentials) => request<Overview>(serverUrl, 'GET', '/shopping', { token });
+
+/** Sends one waiting change; all of them may be repeated. */
+export const sendShopping = ({ serverUrl, token }: Credentials, entry: Entry): Promise<unknown> =>
+  entry.kind === 'change'
+    ? request(serverUrl, 'PUT', '/shopping/items', { token, body: entry.change })
+    : entry.kind === 'finish'
+      ? request(serverUrl, 'POST', '/shopping/trips', { token, body: { id: entry.id } })
+      : request(serverUrl, 'DELETE', `/shopping/trips/${encodeURIComponent(entry.id)}`, { token });
 
 export const fetchImports = ({ serverUrl, token }: Credentials) => request<RecipeImport[]>(serverUrl, 'GET', '/recipe-imports', { token });
 

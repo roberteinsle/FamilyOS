@@ -2,7 +2,8 @@
 import { createServer } from 'node:http';
 
 const port = 8088;
-const ingredient = (amount, unit, name, note = null) => ({ amount, unit, name, note });
+let ingredients = 0;
+const ingredient = (amount, unit, name, note = null) => ({ id: `00000000-0000-4000-8000-${String(900 + ingredients++).padStart(12, '0')}`, amount, unit, name, note });
 const recipe = (id, title, more) => ({
   id: `00000000-0000-4000-8000-00000000000${id}`, title, description: null, source_url: null, category: 'main', portions: 4, prep_minutes: null,
   ingredients: [], steps: [], tags: [], stars: null, ratings: [], image_url: null, thumb_url: null, ...more,
@@ -52,6 +53,43 @@ const changeTask = (method, path, body) => {
   return entry && Object.assign(entry, method === 'PUT' ? { completed_at: new Date().toISOString(), completed_by_id: members[0].id } : { completed_at: null, completed_by_id: null });
 };
 
+// The shopping list, GET /api/shopping and its changes.
+const product = (name, category, more) => ({
+  name, category, shop: null, brand: null, quantity: null, note: null, got: false, times_bought: 0, days_since: null, due: false, starter: false, ...more,
+});
+const shopping = {
+  shops: ['Aldi', 'Edeka', 'dm'],
+  products: [
+    product('Milch', 'dairy', { shop: 'Aldi', brand: 'Bio', times_bought: 9, days_since: 8, due: true }),
+    product('Bananen', 'produce', { shop: 'Aldi', times_bought: 7, days_since: 6, due: true }),
+    product('Brot', 'bakery', { shop: 'Edeka', times_bought: 6, days_since: 1 }),
+    product('Zahnpasta', 'drugstore', { shop: 'dm', times_bought: 2, days_since: 20, quantity: 2 }),
+    product('Nudeln', 'pantry', { shop: 'Aldi', times_bought: 4, days_since: 3, quantity: 3 }),
+    product('Äpfel', 'produce', { shop: 'Edeka', times_bought: 3, days_since: 4, quantity: 1 }),
+    product('Butter', 'dairy', { starter: true }),
+    product('Joghurt', 'dairy', { starter: true }),
+  ],
+};
+let bought = [];
+const changeShopping = ({ name, ...change }) => {
+  let entry = shopping.products.find((other) => other.name.toLowerCase() === name.toLowerCase());
+  if (!entry) {
+    shopping.products.push((entry = product(name, 'other')));
+  }
+  return Object.assign(entry, change, change.quantity === 0 ? { quantity: null, got: false, note: null } : {});
+};
+const finishShopping = () => {
+  bought = shopping.products.filter(({ got }) => got).map((entry) => [entry, { ...entry }]);
+  bought.forEach(([entry]) => Object.assign(entry, { quantity: null, got: false, note: null, times_bought: entry.times_bought + 1, days_since: 0, due: false }));
+  return { bought: bought.length };
+};
+const shopRecipe = (path, body) => {
+  const entry = recipes.find(({ id }) => path === `/api/recipes/${id}/shopping`);
+  const chosen = entry?.ingredients.filter(({ id }) => JSON.parse(body).ingredient_ids.includes(id));
+  chosen?.forEach(({ name, amount, unit }) => changeShopping({ name, quantity: unit === null ? (amount ?? 1) : 1, note: unit === null ? null : `${amount} ${unit}` }));
+  return chosen && { added: chosen.length };
+};
+
 // Whatever is shared turns into this draft at once.
 const imports = [];
 const startImport = (body) => {
@@ -80,7 +118,12 @@ const routes = {
   'GET /api/recipes': () => recipes,
   'GET /api/members': () => members,
   'GET /api/tasks': () => tasks,
+  'GET /api/shopping': () => shopping,
+  'PUT /api/shopping/items': (body) => changeShopping(JSON.parse(body)),
+  'POST /api/shopping/trips': finishShopping,
 };
+
+recipes.forEach((entry) => (entry.shopping_preselected = entry.ingredients.filter(({ name }) => name !== 'Salz').map(({ id }) => id)));
 
 createServer(async (request, response) => {
   const path = new URL(request.url, `http://localhost:${port}`).pathname;
@@ -94,7 +137,7 @@ createServer(async (request, response) => {
   }
 
   const single = recipes.find((entry) => path === `/api/recipes/${entry.id}`) ?? imports.find((entry) => path === `/api/recipe-imports/${entry.id}`);
-  const route = routes[`${request.method} ${path}`] ?? ((sent) => changeTask(request.method, path, sent));
+  const route = routes[`${request.method} ${path}`] ?? ((sent) => (path.startsWith('/api/shopping/trips/') ? (bought.forEach(([entry, before]) => Object.assign(entry, before)), null) : request.method === 'POST' && path.endsWith('/shopping') ? shopRecipe(path, sent) : changeTask(request.method, path, sent)));
   const data = single ?? route(body);
   console.log(request.method, path, data === undefined ? 404 : 200);
   response.writeHead(data === undefined ? 404 : 200, { 'Content-Type': 'application/json' });

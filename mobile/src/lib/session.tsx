@@ -3,7 +3,7 @@ import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, us
 import { AppState } from 'react-native';
 
 import { ApiError, type Credentials, signOut as revoke } from './api';
-import { credentialsSlot } from './storage';
+import { credentialsSlot, shoppingDisk } from './storage';
 
 type Session = {
   /** undefined while the Keychain is read, null when signed out. */
@@ -25,6 +25,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const forget = useCallback(async () => {
     await credentialsSlot.clear();
+    shoppingDisk.clear();
     setCredentials(null);
   }, []);
 

@@ -34,9 +34,17 @@ Tap the shop label on a tile or the number on the list to change a product:
 - Changes by other members appear within half a minute while the page is open.
 - **Without signal** everything keeps working. Changes wait on the device and are sent as soon as it is online again. Open the page once while online so that it is stored on the device.
 
+## In the iPhone app
+
+The tab "Shopping" has the same two views and works the same way.
+
+- **Undo** is the arrow at the top right. It takes back your last changes one after the other, a finished shopping trip included.
+- The search field at the top also adds new products: type `2 oat milk Aldi` and press Search.
+- **Without signal** the list stays usable, also after the app was closed. Changes are kept on the iPhone and sent once it is online and the app is open. Signing out deletes them.
+
 ## From a recipe
 
-A [recipe](Recipes.md) shows a box at every ingredient. "Add to shopping list" adds all ticked ones with one tap. Salt, pepper and other things nearly every kitchen has start unticked. Amounts such as "500 g" appear as a note below the product, "2 onions" counts as 2. What is already on the list adds up.
+A [recipe](Recipes.md) shows a box at every ingredient, in the browser and in the iPhone app. "Add to shopping list" adds all ticked ones with one tap. Salt, pepper and other things nearly every kitchen has start unticked. Amounts such as "500 g" appear as a note below the product, "2 onions" counts as 2. What is already on the list adds up.
 
 ## Rights and data
 
