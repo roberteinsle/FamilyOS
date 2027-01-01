@@ -2,7 +2,7 @@ brotli==1.2.1
 certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
-curl_cffi==0.17.1
+curl_cffi==0.18.0
 idna==3.22
 mutagen==1.48.1
 pycparser==3.12
