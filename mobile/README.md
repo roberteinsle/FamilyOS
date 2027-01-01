@@ -1,6 +1,6 @@
 # FamilyOS for iPhone
 
-Native app (Expo, React Native) for a FamilyOS server. It signs in with a link by email, shows the family's tasks and recipes and appears in the share sheet of other apps: a link shared from TikTok, Instagram or Safari becomes a recipe draft. It uses the same JSON API as the website, see [API](../handbuch/API.md).
+Native app (Expo, React Native) for a FamilyOS server. It signs in with a link by email, shows the family's tasks, recipes and shopping list and appears in the share sheet of other apps: a link shared from TikTok, Instagram or Safari becomes a recipe draft. It uses the same JSON API as the website, see [API](../handbuch/API.md).
 
 ## Develop
 
@@ -17,6 +17,14 @@ Without a Mac: the workflow `Mobile app` builds the app in the iPhone simulator 
 ## Share extension
 
 `share-extension/` is the small native part that opens from the share sheet. `plugins/with-share-extension.js` adds it to the generated Xcode project. It sends the link to `POST /api/recipe-imports` with the sign-in of the app (shared Keychain group) and stays in the app the person came from. Its texts are the `share.*` keys in `src/i18n/`.
+
+## Shopping list without signal
+
+`src/lib/shopping-store.ts` shows the server's last state plus a queue of changes that still have to be sent. Both are kept in `shopping.json` in the app's documents, so the list also works in a shop without signal and after a restart. Signing out removes the file.
+
+## Light and dark
+
+The app follows the iPhone. The account tab can fix it to light or dark for this device (`src/lib/appearance.ts`).
 
 ## Notifications
 

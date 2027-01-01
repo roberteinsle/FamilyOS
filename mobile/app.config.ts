@@ -33,6 +33,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         ITSAppUsesNonExemptEncryption: false,
         CFBundleAllowMixedLocalizations: true,
         LSApplicationQueriesSchemes: ['message'],
+        // Without this, apps built with the iOS 27 SDK cannot color the status bar: the clock
+        // and battery would stay black on black in dark mode.
+        UIViewControllerBasedStatusBarAppearance: true,
       },
       privacyManifests: {
         NSPrivacyTracking: false,

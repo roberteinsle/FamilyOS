@@ -8,6 +8,7 @@ import { useCredentials, useLoad } from '@/lib/session';
 import { LoadError, Message, Page, styles as kit } from '@/ui/kit';
 import { RecipeBody } from '@/ui/recipe-body';
 import { RecipePhoto } from '@/ui/recipe-photo';
+import { ShopIngredients } from '@/ui/shop-ingredients';
 
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -34,12 +35,17 @@ export default function RecipeScreen() {
     );
   }
 
+  const preselected = recipe.shopping_preselected ?? null;
   const photo = recipe.image_url === null ? null : imageSource(credentials, recipe.image_url);
 
   return (
     <Page>
       <RecipePhoto source={photo} generated={recipe.image_generated} />
-      <RecipeBody recipe={recipe} stars={recipe.stars} />
+      <RecipeBody
+        recipe={recipe}
+        stars={recipe.stars}
+        ingredients={preselected !== null && recipe.ingredients.length > 0 ? <ShopIngredients recipe={recipe} preselected={preselected} /> : undefined}
+      />
     </Page>
   );
 }

@@ -97,7 +97,7 @@ it('creates through the API once per client id', function () {
     $body = ['id' => $id, 'title' => 'Apple pie', 'ingredients' => [['amount' => 1.5, 'unit' => 'Schuss', 'name' => 'milk']], 'steps' => ['Bake.'], 'tags' => ['Sweet']];
 
     $this->actingAs($erika)->postJson('/api/recipes', $body)->assertCreated()
-        ->assertJsonPath('data.ingredients.0', ['amount' => 1.5, 'amount_max' => null, 'unit' => 'Schuss', 'name' => 'milk', 'note' => null])
+        ->assertJsonPath('data.ingredients.0', ['id' => Recipe::sole()->ingredients[0]->id, 'amount' => 1.5, 'amount_max' => null, 'unit' => 'Schuss', 'name' => 'milk', 'note' => null])
         ->assertJsonPath('data.tags', ['sweet']);
     $this->actingAs($erika)->postJson('/api/recipes', $body)->assertOk();
     $this->actingAs(recipeStranger())->postJson('/api/recipes', $body)->assertJsonValidationErrors('id');

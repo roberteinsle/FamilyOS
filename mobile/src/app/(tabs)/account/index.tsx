@@ -1,13 +1,15 @@
 import Constants from 'expo-constants';
 import { openBrowserAsync } from 'expo-web-browser';
-import { useEffect } from 'react';
-import { ActivityIndicator, Alert } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, View } from 'react-native';
 
 import { t } from '@/i18n';
 import { ApiError, type Credentials, deleteAccount, fetchInstance, fetchMe } from '@/lib/api';
+import { APPEARANCES, loadAppearance, saveAppearance } from '@/lib/appearance';
 import { usePush } from '@/lib/push';
 import { useCredentials, useLoad, useSession } from '@/lib/session';
-import { errorText, LoadError, Page, Row, Section, Txt } from '@/ui/kit';
+import { errorText, LoadError, Page, Row, Section, styles as kit, Txt } from '@/ui/kit';
+import { Segments } from '@/ui/segments';
 
 const LEGAL = ['imprint', 'privacy', 'terms'] as const;
 
@@ -22,6 +24,7 @@ export default function Account() {
   const { signOut, forget } = useSession();
   const { data, error, run } = useLoad(loadAccount);
   const push = usePush();
+  const [appearance, setAppearance] = useState(loadAppearance);
 
   useEffect(() => {
      
@@ -86,6 +89,22 @@ export default function Account() {
           )}
         </Section>
       )}
+      <View>
+        <Txt variant="headline" accessibilityRole="header" style={kit.sectionText}>
+          {t('appearance.title')}
+        </Txt>
+        <Segments
+          values={APPEARANCES.map((choice) => t(`appearance.${choice}`))}
+          selected={APPEARANCES.indexOf(appearance)}
+          onSelect={(index) => {
+            setAppearance(APPEARANCES[index]);
+            saveAppearance(APPEARANCES[index]);
+          }}
+        />
+        <Txt variant="footnote" tone="secondary" style={kit.sectionText}>
+          {t('appearance.hint')}
+        </Txt>
+      </View>
       <Section header={t('account.about')}>
         <Row label={t('account.server')} value={credentials.serverUrl.replace('https://', '')} />
         <Row label="FamilyOS" value={Constants.expoConfig?.version} />
