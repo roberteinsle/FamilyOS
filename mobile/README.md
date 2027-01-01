@@ -22,6 +22,10 @@ Without a Mac: the workflow `Mobile app` builds the app in the iPhone simulator 
 
 `src/lib/shopping-store.ts` shows the server's last state plus a queue of changes that still have to be sent. Both are kept in `shopping.json` in the app's documents, so the list also works in a shop without signal and after a restart. Signing out removes the file.
 
+## Light and dark
+
+The app follows the iPhone. The account tab can fix it to light or dark for this device (`src/lib/appearance.ts`).
+
 ## Notifications
 
 The server pushes to Apple directly, without Expo's push service. The app asks for permission only after a tap, sends its device token to `PUT /api/push-device` on every start and opens the task (`app_path` in the message) or the draft of a recipe, and the website for everything else (`src/lib/push.tsx`). A server without an Apple key (`push.app_push` in `GET /api/instance`) hides the switch.

@@ -4,11 +4,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { t } from '@/i18n';
+import { applyAppearance } from '@/lib/appearance';
 import { PushProvider } from '@/lib/push';
 import { SessionProvider, useSession } from '@/lib/session';
 import { colors } from '@/ui/theme';
 
 void SplashScreen.preventAutoHideAsync();
+applyAppearance();
 
 export default function RootLayout() {
   return (

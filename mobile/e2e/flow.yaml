@@ -77,3 +77,9 @@ appId: ${APP_ID}
 - tapOn: 'Konto'
 - extendedWaitUntil: { visible: '.*Familie Mustermann.*', timeout: 20000 }
 - takeScreenshot: 5-konto
+- tapOn: 'Dunkel'
+- waitForAnimationToEnd
+- takeScreenshot: 5b-dunkel
+- tapOn: 'Hell'
+- waitForAnimationToEnd
+- takeScreenshot: 5c-hell
