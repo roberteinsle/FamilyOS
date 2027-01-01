@@ -267,7 +267,8 @@ class ShoppingService implements ShoppingListSink
             'times_bought' => count($days),
             'days_since' => $since,
             'due' => $since !== null && self::isDue($days, $since),
-            'starter' => false,
+            // Taken off the list before it was ever bought: it stays among the suggestions, with its shop.
+            'starter' => $days === [] && $this->catalog->isStarter($product->name),
         ];
     }
 

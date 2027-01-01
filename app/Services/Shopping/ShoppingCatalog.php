@@ -40,6 +40,12 @@ class ShoppingCatalog
         return array_map(fn (array $entry) => ['name' => $entry[$locale] ?? $entry['en'], 'category' => $entry[0], 'starter' => $entry[1]], array_values($entries));
     }
 
+    /** Whether the product is on the short list for families the app does not know yet. */
+    public function isStarter(string $name): bool
+    {
+        return $this->data()['products'][$this->find(self::key($name))][1] ?? false;
+    }
+
     /** Something nearly every kitchen has, like salt: not worth a place on the list for one recipe. */
     public function isStaple(string $name): bool
     {
