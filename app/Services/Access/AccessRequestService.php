@@ -40,9 +40,10 @@ class AccessRequestService
     /**
      * Stores a request and asks for a confirmation of the address. Callers run this after the response
      * (defer) and always show the same message, so nothing reveals whether the
-     * address is known: existing accounts get a sign-in link instead, and an
-     * address that is waiting, invited or declined stays as it is. Sending the
-     * form again before confirming replaces the details and the link.
+     * address is known. Only its owner learns more, by mail: an existing account
+     * and an invited person get a sign-in link, someone who is waiting reads that
+     * the request has arrived; a declined person gets nothing. Sending the form
+     * again before confirming replaces the details and the link.
      *
      * @param  array{first_name: string, last_name: string, email: string, phone?: ?string, message: string}  $data
      */
@@ -58,12 +59,25 @@ class AccessRequestService
 
         $request = AccessRequest::query()->where('email', $email)->first();
 
-        if ($request !== null && ! in_array($request->status(), [AccessRequest::STATUS_UNCONFIRMED, AccessRequest::STATUS_EXPIRED, AccessRequest::STATUS_JOINED], true)) {
+        if ($request?->status() === AccessRequest::STATUS_DECLINED) {
+            return;
+        }
+
+        if ($request?->status() === AccessRequest::STATUS_INVITED) {
+            app(MagicLinkService::class)->request($email, $locale);
+
             return;
         }
 
         // Nobody can fill a stranger's mailbox with this form.
         if (! $this->limits->takeAccessConfirmation($email)) {
+            return;
+        }
+
+        // Requests from before the confirmation existed have no hash: their address still has to be confirmed.
+        if ($request?->status() === AccessRequest::STATUS_NEW && $request->confirmation_hash !== null) {
+            $this->mail($request, new AccessReceivedMail($request->first_name, $this->settings->decider()));
+
             return;
         }
 
