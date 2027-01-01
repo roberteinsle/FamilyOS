@@ -27,10 +27,10 @@
   <g font-size="18" font-weight="600">
     <rect x="96" y="458" width="92" height="40" rx="20" fill="#4a2343"/>
     <text x="142" y="484" text-anchor="middle" fill="#fff">Tasks</text>
-    <rect x="200" y="458" width="196" height="40" rx="20" fill="none" stroke="#4a2343" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 5"/>
-    <text x="298" y="484" text-anchor="middle" fill="#4a2343">Shopping list · soon</text>
-    <rect x="408" y="458" width="160" height="40" rx="20" fill="none" stroke="#4a2343" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 5"/>
-    <text x="488" y="484" text-anchor="middle" fill="#4a2343">Recipes · soon</text>
+    <rect x="200" y="458" width="106" height="40" rx="20" fill="#4a2343"/>
+    <text x="253" y="484" text-anchor="middle" fill="#fff">Recipes</text>
+    <rect x="318" y="458" width="146" height="40" rx="20" fill="#4a2343"/>
+    <text x="391" y="484" text-anchor="middle" fill="#fff">Shopping list</text>
   </g>
 
   <text x="96" y="568" font-size="18" fill="#6e5468"><tspan font-weight="700" fill="#4a2343">Open source</tspan>  ·  AGPL-3.0  ·  Installable web app  ·  EN · DE · FR · ES</text>

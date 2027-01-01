@@ -12,6 +12,7 @@ use App\Services\Recipes\Import\RecipeImportService;
 use App\Services\Recipes\RecipeFilter;
 use App\Services\Recipes\RecipeImageService;
 use App\Services\Recipes\RecipeService;
+use App\Services\Recipes\RecipeShoppingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -78,6 +79,14 @@ class RecipeController extends Controller
     public function unrate(Request $request, Recipe $recipe): RecipeResource
     {
         return new RecipeResource($this->recipes->rate($this->user($request), $recipe, null));
+    }
+
+    /** Puts the given ingredients on the shopping list. */
+    public function shop(Request $request, Recipe $recipe, RecipeShoppingService $shopping): JsonResponse
+    {
+        $data = $request->validate(RecipeShoppingService::rules());
+
+        return response()->json(['data' => ['added' => $shopping->add($this->user($request), $recipe, $data['ingredient_ids'])]]);
     }
 
     public function image(Request $request, Recipe $recipe, string $size, RecipeImageService $images): BinaryFileResponse

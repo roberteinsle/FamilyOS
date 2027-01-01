@@ -22,6 +22,7 @@ use App\Http\Controllers\MemberAvatarController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\RecipeImportController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\ShoppingController;
 use App\Http\Controllers\TaskController;
 use App\Http\Middleware\NoReferrer;
 use App\Services\Instance\InstanceService;
@@ -155,6 +156,13 @@ Route::middleware('auth')->group(function () {
         Route::put('/recipes/{recipe}', [RecipeController::class, 'update'])->name('recipes.update');
         Route::delete('/recipes/{recipe}', [RecipeController::class, 'destroy'])->name('recipes.destroy');
         Route::put('/recipes/{recipe}/rating', [RecipeController::class, 'rate'])->name('recipes.rate');
+        Route::post('/recipes/{recipe}/shopping', [RecipeController::class, 'shop'])->name('recipes.shop');
+    });
+
+    Route::get('/shopping', [ShoppingController::class, 'index'])->name('shopping.index');
+    Route::middleware('throttle:shopping-write')->group(function () {
+        Route::put('/shopping/items', [ShoppingController::class, 'update'])->name('shopping.items.update');
+        Route::post('/shopping/trips', [ShoppingController::class, 'finish'])->name('shopping.trips.store');
     });
 
     Route::get('/family/new', [FamilyController::class, 'create'])->name('family.create');

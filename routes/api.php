@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\PasskeyController;
 use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\RecipeController;
 use App\Http\Controllers\Api\RecipeImportController;
+use App\Http\Controllers\Api\ShoppingController;
 use App\Http\Controllers\Api\SubtaskController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TaskImageController;
@@ -118,6 +119,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::delete('/tasks/{task}/images/{image}', [TaskImageController::class, 'destroy'])->name('api.task-images.destroy');
     });
 
+    Route::get('/shopping', [ShoppingController::class, 'index'])->name('api.shopping.index');
+    Route::middleware('throttle:shopping-write')->group(function () {
+        Route::put('/shopping/items', [ShoppingController::class, 'update'])->name('api.shopping.items.update');
+        Route::post('/shopping/trips', [ShoppingController::class, 'finish'])->name('api.shopping.trips.store');
+        Route::delete('/shopping/trips/{trip}', [ShoppingController::class, 'undo'])->whereUuid('trip')->name('api.shopping.trips.destroy');
+    });
+
     Route::get('/recipe-imports', [RecipeImportController::class, 'index'])->name('api.recipe-imports.index');
     Route::post('/recipe-imports', [RecipeImportController::class, 'store'])->middleware('throttle:recipe-import')->name('api.recipe-imports.store');
     Route::get('/recipe-imports/{import}', [RecipeImportController::class, 'show'])->name('api.recipe-imports.show');
@@ -132,6 +140,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::patch('/recipes/{recipe}', [RecipeController::class, 'update'])->name('api.recipes.update');
         Route::delete('/recipes/{recipe}', [RecipeController::class, 'destroy'])->name('api.recipes.destroy');
         Route::put('/recipes/{recipe}/rating', [RecipeController::class, 'rate'])->name('api.recipes.rate');
+        Route::post('/recipes/{recipe}/shopping', [RecipeController::class, 'shop'])->name('api.recipes.shop');
         Route::delete('/recipes/{recipe}/rating', [RecipeController::class, 'unrate'])->name('api.recipes.unrate');
         // POST: PHP only reads multipart bodies of POST requests.
         Route::post('/recipes/{recipe}/image', [RecipeController::class, 'storeImage'])->name('api.recipes.image.store');

@@ -6,6 +6,10 @@
         <x-toast>{{ __('Recipe saved.') }}</x-toast>
     @endif
 
+    @if (session('shopping-added'))
+        <x-toast>{{ trans_choice('{1} :count ingredient is on the shopping list.|[2,*] :count ingredients are on the shopping list.', session('shopping-added')) }} <a href="{{ route('shopping.index') }}#list" class="text-link">{{ __('Open list') }}</a></x-toast>
+    @endif
+
     <article class="flex flex-col gap-6">
         <header>
             <h1 class="text-2xl font-semibold break-words">{{ $recipe->title }}</h1>
@@ -46,14 +50,30 @@
         @if ($recipe->ingredients->isNotEmpty())
             <section class="card" aria-labelledby="ingredients-title">
                 <h2 id="ingredients-title" class="text-lg font-semibold">{{ __('Ingredients') }}</h2>
+                {{-- With a shopping list ($preselected !== null) every line can be ticked and one tap sends them there. --}}
+                @if ($preselected !== null)
+                    <form method="POST" action="{{ route('recipes.shop', $recipe) }}" data-busy="{{ __('Saving…') }}">
+                        @csrf
+                @endif
                 <ul class="mt-2 divide-y divide-line">
                     @foreach ($recipe->ingredients as $ingredient)
-                        <li class="grid grid-cols-[5.5rem_1fr] gap-3 py-2">
-                            <span class="font-medium tabular-nums">{{ $ingredient->quantity() }}</span>
-                            <span class="min-w-0 break-words">{{ $ingredient->name }}@if ($ingredient->note) <span class="text-muted">({{ $ingredient->note }})</span>@endif</span>
+                        <li>
+                            <label class="flex min-h-11 items-center gap-3 py-2">
+                                @if ($preselected !== null)
+                                    <input type="checkbox" name="ingredient_ids[]" value="{{ $ingredient->id }}" class="size-6 shrink-0 accent-brand print:hidden" @checked(in_array($ingredient->id, $preselected, true))>
+                                @endif
+                                <span class="w-20 shrink-0 font-medium tabular-nums">{{ $ingredient->quantity() }}</span>
+                                <span class="min-w-0 break-words">{{ $ingredient->name }}@if ($ingredient->note) <span class="text-muted">({{ $ingredient->note }})</span>@endif</span>
+                            </label>
                         </li>
                     @endforeach
                 </ul>
+                @if ($preselected !== null)
+                        @error('ingredient_ids')<p class="error" role="alert">{{ $message }}</p>@enderror
+                        <button type="submit" class="btn-primary mt-3 print:hidden">{{ __('Add to shopping list') }}</button>
+                        <p class="mt-2 text-sm text-muted print:hidden">{{ __('Untick what you already have at home.') }}</p>
+                    </form>
+                @endif
             </section>
         @endif
 

@@ -51,22 +51,22 @@ it('lists the active modules from the registry and the planned ones as coming so
         ->assertOk()
         ->assertSee('data-module="tasks"', false)
         ->assertSee(app(ModuleRegistry::class)->active()[0]->description())
-        ->assertSee('data-planned-module="shopping"', false)
+        ->assertSee('data-module="shopping"', false)
         ->assertSee('data-module="recipes"', false)
         ->assertSee('data-planned-module="meal-plan"', false);
 });
 
 it('drops a planned module from "coming soon" once it is active', function () {
-    config(['familyos.modules' => ['tasks', 'shopping']]);
+    config(['familyos.modules' => ['tasks', 'meal-plan']]);
     app(ModuleRegistry::class)->register(new class extends TasksModule
     {
         public function key(): string
         {
-            return 'shopping';
+            return 'meal-plan';
         }
     });
 
-    $this->get('/en')->assertOk()->assertDontSee('data-planned-module="shopping"', false)->assertSee('data-module="shopping"', false);
+    $this->get('/en')->assertOk()->assertDontSee('data-planned-module="meal-plan"', false)->assertSee('data-module="meal-plan"', false);
 });
 
 it('invites to register when registration is open', function () {
@@ -221,7 +221,7 @@ it('serves llms.txt in English with the modules', function () {
         ->assertOk()
         ->assertSee('# '.config('app.name'))
         ->assertSee('Tasks: Create tasks')
-        ->assertSee('Shopping list:')
+        ->assertSee('Shopping: One shared shopping list')
         ->assertSee('Price: free of charge')
         ->assertSee('### Can children take part?')
         ->assertHeaderMissing('X-Robots-Tag');

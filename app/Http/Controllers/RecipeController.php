@@ -10,6 +10,7 @@ use App\Services\Recipes\Import\RecipeImportService;
 use App\Services\Recipes\RecipeFilter;
 use App\Services\Recipes\RecipeImageService;
 use App\Services\Recipes\RecipeService;
+use App\Services\Recipes\RecipeShoppingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -69,11 +70,11 @@ class RecipeController extends Controller
         return redirect()->route('recipes.show', $recipe)->with('status', 'recipe-saved');
     }
 
-    public function show(Request $request, Recipe $recipe): View
+    public function show(Request $request, Recipe $recipe, RecipeShoppingService $shopping): View
     {
         $me = $this->recipes->sameFamily($this->user($request), $recipe);
 
-        return view('recipes.show', ['me' => $me, 'recipe' => $recipe, 'mayChange' => RecipeService::canChange($me, $recipe)]);
+        return view('recipes.show', ['me' => $me, 'recipe' => $recipe, 'mayChange' => RecipeService::canChange($me, $recipe), 'preselected' => $shopping->preselected($recipe)]);
     }
 
     public function edit(Request $request, Recipe $recipe): View
@@ -109,6 +110,15 @@ class RecipeController extends Controller
         $this->recipes->rate($this->user($request), $recipe, (int) $data['stars'] ?: null);
 
         return redirect()->route('recipes.show', $recipe);
+    }
+
+    /** Puts the ticked ingredients on the shopping list. */
+    public function shop(Request $request, Recipe $recipe, RecipeShoppingService $shopping): RedirectResponse
+    {
+        $data = $request->validate(RecipeShoppingService::rules(), ['ingredient_ids.required' => __('Tick at least one ingredient.')]);
+        $count = $shopping->add($this->user($request), $recipe, $data['ingredient_ids']);
+
+        return redirect()->route('recipes.show', $recipe)->with('shopping-added', $count);
     }
 
     public function image(Request $request, Recipe $recipe, string $size, RecipeImageService $images): BinaryFileResponse

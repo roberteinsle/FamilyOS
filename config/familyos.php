@@ -8,7 +8,7 @@ return [
     | Family-level module settings come later; for now every family gets all
     | active modules.
     */
-    'modules' => ['tasks', 'recipes'],
+    'modules' => ['tasks', 'recipes', 'shopping'],
 
     /*
     | Photos attached to tasks (#29). Stored on the private disk "task-images",
@@ -86,6 +86,7 @@ return [
         'members' => (int) env('FAMILY_MAX_MEMBERS', 12),
         'open_tasks' => (int) env('FAMILY_MAX_OPEN_TASKS', 500),
         'recipes' => (int) env('FAMILY_MAX_RECIPES', 1000),
+        'shopping_products' => (int) env('FAMILY_MAX_SHOPPING_PRODUCTS', 1000),
     ],
 
     /*

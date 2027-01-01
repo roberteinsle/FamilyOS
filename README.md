@@ -16,7 +16,7 @@
 
 ---
 
-FamilyOS is a small, open source app for families. Share tasks, assign them to one or more members, tick them off and know when something is done: whoever created a task gets a push notification as soon as someone else finishes it. It runs as an installable web app on every phone and computer, including iPhone, and keeps working without signal. The app is built from modules; tasks and a recipe collection are here, a weekly meal plan and a shopping list are next. The interface speaks English, German, French and Spanish.
+FamilyOS is a small, open source app for families. Share tasks, assign them to one or more members, tick them off and know when something is done: whoever created a task gets a push notification as soon as someone else finishes it. It runs as an installable web app on every phone and computer, including iPhone, and keeps working without signal. The app is built from modules; tasks, a recipe collection and a shared shopping list are here, a weekly meal plan is next. The interface speaks English, German, French and Spanish.
 
 ## Installation & quick start
 
@@ -47,12 +47,13 @@ You create your family and become its first parent. Parents add members and invi
 |---|---|
 | [Tasks](https://github.com/roberteinsle/FamilyOS/wiki/Tasks) | Due date, several assignees or "for everyone", notes with links, photos, subtasks, pinning; search, filter by member and sort |
 | [Recipes](https://github.com/roberteinsle/FamilyOS/wiki/Recipes) | The family's recipe collection: photo, ingredients, steps, categories and tags, search by ingredient, star ratings, print, import from a link, photo or text (AI only with the family's own key) |
+| [Shopping](https://github.com/roberteinsle/FamilyOS/wiki/Shopping) | One shared list filled by tapping: suggests what is due again, remembers the shop, sorted by shop and product group, takes ingredients from recipes, works offline |
 | [Push notifications](https://github.com/roberteinsle/FamilyOS/wiki/Tasks#notifications) | The creator hears when a task is done, assignees when they get one; optionally by email through the family's own mail account |
 | [Offline & install](https://github.com/roberteinsle/FamilyOS/wiki/Tasks#offline) | Installable web app (PWA); changes queue on the device and sync later |
 | [Family](https://github.com/roberteinsle/FamilyOS/wiki/Family) | Parents and children, members without an account, invitations by email |
 | [Your data](https://github.com/roberteinsle/FamilyOS/wiki/Family#your-data-export-and-deletion) | Export everything as JSON, delete your account or the whole family |
 | [Sign-in](https://github.com/roberteinsle/FamilyOS/wiki/Sign-in) | Passkeys and one time email links, no passwords; admin area only with a passkey |
-| [Modules](https://github.com/roberteinsle/FamilyOS/wiki/Modules) | Tasks and recipes today; meal plan and shopping list are planned |
+| [Modules](https://github.com/roberteinsle/FamilyOS/wiki/Modules) | Tasks, recipes and shopping today; a meal plan is planned |
 | [API](https://github.com/roberteinsle/FamilyOS/wiki/API) | Every flow of the web app as a JSON API, ready for native apps |
 | [For operators](https://github.com/roberteinsle/FamilyOS/wiki/Operations) | Legal pages from a form in every language, SEO settings, setup check, limits per family |
 
