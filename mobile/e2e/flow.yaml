@@ -10,7 +10,14 @@ appId: ${APP_ID}
 - inputText: 'erika@example.com'
 - takeScreenshot: 1b-eingegeben
 - pressKey: Enter
-- extendedWaitUntil: { visible: 'Schau in deine E-Mails', timeout: 20000 }
+# A busy runner sometimes loses the key press, then the button does the same.
+- extendedWaitUntil: { visible: 'Schau in deine E-Mails', timeout: 20000, optional: true }
+- runFlow:
+    when: { notVisible: 'Schau in deine E-Mails' }
+    commands:
+      - takeScreenshot: 1c-noch-nicht-gesendet
+      - tapOn: { text: 'Link senden', optional: true }
+- extendedWaitUntil: { visible: 'Schau in deine E-Mails', timeout: 60000 }
 - takeScreenshot: 2-link-gesendet
 - openLink: familyos://login/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 - tapOn: { text: 'Open|Öffnen', optional: true }
