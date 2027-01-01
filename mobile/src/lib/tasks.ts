@@ -24,6 +24,11 @@ export function taskLists(tasks: Task[], { query = '', memberId = null, now = ne
   };
 }
 
+/** The list of the whole family starts with what is mine; the order of the server stays within both parts. */
+export function mineFirst(open: Task[], meId: string) {
+  return { mine: open.filter((task) => isFor(task, meId)), others: open.filter((task) => !isFor(task, meId)) };
+}
+
 /** Same rule as TaskService::mayChange; the server checks it again. */
 export const mayChange = (task: Task, me: Member) => me.role === 'parent' || task.created_by_id === me.id;
 

@@ -1,5 +1,5 @@
 import type { Member, Task } from '../api';
-import { daysUntil, mayChange, noteParts, stepChanges, taskLists, toDay } from '../tasks';
+import { daysUntil, mayChange, mineFirst, noteParts, stepChanges, taskLists, toDay } from '../tasks';
 
 const task = (id: string, more: Partial<Task> = {}): Task => ({
   id, title: id, notes: null, due_on: null, assignee_ids: [], pinned_at: null, subtasks: [], images: [], created_by_id: 'erika', completed_at: null, completed_by_id: null, ...more,
@@ -11,6 +11,12 @@ test('shows what a member has to do, including tasks for everyone', () => {
   const tasks = [task('all'), task('max', { assignee_ids: ['max'] }), task('both', { assignee_ids: ['erika', 'max'] }), task('erika', { assignee_ids: ['erika'] })];
   expect(taskLists(tasks, { memberId: 'max', now }).open.map(({ id }) => id)).toEqual(['all', 'max', 'both']);
   expect(taskLists(tasks, { now }).open).toHaveLength(4);
+});
+
+test('shows my tasks before those of the others', () => {
+  const tasks = [task('max', { assignee_ids: ['max'] }), task('all'), task('both', { assignee_ids: ['erika', 'max'] })];
+  const { mine, others } = mineFirst(tasks, 'erika');
+  expect([mine.map(({ id }) => id), others.map(({ id }) => id)]).toEqual([['all', 'both'], ['max']]);
 });
 
 test('searches title, note and steps', () => {

@@ -23,6 +23,15 @@ appId: ${APP_ID}
 - tapOn: { text: 'Open|Öffnen', optional: true }
 - extendedWaitUntil: { visible: '.*Schwimmtasche packen.*fällig.*', timeout: 120000 }
 - takeScreenshot: 3a-aufgaben
+# From everybody to me and on to Max, then back with a tap.
+- swipe: { direction: LEFT }
+- extendedWaitUntil: { visible: 'Zu erledigen für mich', timeout: 20000 }
+- extendedWaitUntil: { notVisible: 'Zu erledigen für die anderen', timeout: 20000 }
+- swipe: { direction: LEFT }
+- extendedWaitUntil: { visible: 'Zu erledigen für Max', timeout: 20000 }
+- takeScreenshot: 3a-max
+- tapOn: 'Alle'
+- extendedWaitUntil: { visible: 'Zu erledigen für die anderen', timeout: 20000 }
 - tapOn: 'Blumen gießen'
 - extendedWaitUntil: { visible: '.*Blumen gießen.*Von dir erledigt.*', timeout: 60000 }
 - tapOn: '.*Schwimmtasche packen, fällig.*'

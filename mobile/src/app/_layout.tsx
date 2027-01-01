@@ -2,6 +2,8 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { t } from '@/i18n';
 import { applyAppearance } from '@/lib/appearance';
@@ -14,12 +16,14 @@ applyAppearance();
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
-      <PushProvider>
-        <StatusBar style="auto" />
-        <Screens />
-      </PushProvider>
-    </SessionProvider>
+    <GestureHandlerRootView style={StyleSheet.absoluteFill}>
+      <SessionProvider>
+        <PushProvider>
+          <StatusBar style="auto" />
+          <Screens />
+        </PushProvider>
+      </SessionProvider>
+    </GestureHandlerRootView>
   );
 }
 

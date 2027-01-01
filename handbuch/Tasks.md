@@ -78,6 +78,8 @@ When someone other than the creator ticks a task off, the creator gets a push no
 
 The first tab shows the tasks with everything the family needs every day: tick off, search, show only one member's tasks, add, edit and delete tasks with date, members, note and steps, and look at photos. Adding or deleting photos and other sort orders are only on the website so far. The app needs a connection; tasks do not keep changes while offline yet.
 
+In the app, swipe the task list to the left or right to move between everybody, you and the other members, or tap a name above the list. "All" starts with what you have to do, followed by the tasks of the others.
+
 Light or dark: the app follows the iPhone. Under "Appearance" in the account tab you can fix it to light or dark on this device.
 
 ## Offline
