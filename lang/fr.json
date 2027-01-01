@@ -667,7 +667,6 @@
     "Has an account": "A un compte",
     "Registration is open (REGISTRATION_MODE=open): everyone can create an account without a request.": "L’inscription est ouverte (REGISTRATION_MODE=open) : tout le monde peut créer un compte sans demande.",
     "Requests are turned off (REGISTRATION_MODE=closed): only families can invite people.": "Les demandes sont désactivées (REGISTRATION_MODE=closed) : seules les familles peuvent inviter des personnes.",
-    "Name in the form": "Nom dans le formulaire",
     "Your name": "Votre nom",
     "The form asks “How do you know …?” with this name. Empty: “How do you know us?”": "Le formulaire demande « D’où connaissez-vous … ? » avec ce nom. Vide : « D’où nous connaissez-vous ? »",
     "No more requests can be sent today. Please try again tomorrow.": "Plus aucune demande ne peut être envoyée aujourd’hui. Veuillez réessayer demain.",
@@ -690,5 +689,12 @@
     "When it is approved, you get an email with your invitation. Please also check your spam folder.": "Une fois la demande acceptée, vous recevez votre invitation par e-mail. Vérifiez aussi vos courriers indésirables.",
     "Back to the home page": "Retour à la page d’accueil",
     "Tell us briefly who you are. The invitation then comes by email.": "Dites-nous brièvement qui vous êtes. L’invitation arrive ensuite par e-mail.",
-    "Send request": "Envoyer la demande"
+    "Send request": "Envoyer la demande",
+    "Form and guide": "Formulaire et guide",
+    "Own guide to setting up a server": "Votre propre guide d’installation d’un serveur",
+    "Optional https:// address. The landing page links it under “Host it yourself”, next to the handbook.": "Facultatif, adresse en https://. La page d’accueil y renvoie sous « L’héberger soi-même », en plus du manuel.",
+    "Language of this guide": "Langue de ce guide",
+    "Only visitors with this language see the link.": "Seuls les visiteurs de cette langue voient le lien.",
+    "All languages": "Toutes les langues",
+    "Settings for :app": "Réglages pour :app"
 }

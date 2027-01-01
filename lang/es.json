@@ -667,7 +667,6 @@
     "Has an account": "Tiene cuenta",
     "Registration is open (REGISTRATION_MODE=open): everyone can create an account without a request.": "El registro está abierto (REGISTRATION_MODE=open): cualquiera puede crear una cuenta sin solicitud.",
     "Requests are turned off (REGISTRATION_MODE=closed): only families can invite people.": "Las solicitudes están desactivadas (REGISTRATION_MODE=closed): solo las familias pueden invitar.",
-    "Name in the form": "Nombre en el formulario",
     "Your name": "Tu nombre",
     "The form asks “How do you know …?” with this name. Empty: “How do you know us?”": "El formulario pregunta «¿De qué conoces a …?» con este nombre. Vacío: «¿De qué nos conoces?»",
     "No more requests can be sent today. Please try again tomorrow.": "Hoy no se pueden enviar más solicitudes. Inténtalo de nuevo mañana.",
@@ -690,5 +689,12 @@
     "When it is approved, you get an email with your invitation. Please also check your spam folder.": "Cuando se apruebe, recibirás un correo con tu invitación. Mira también en la carpeta de spam.",
     "Back to the home page": "Volver a la página de inicio",
     "Tell us briefly who you are. The invitation then comes by email.": "Cuéntanos brevemente quién eres. La invitación llegará después por correo.",
-    "Send request": "Enviar solicitud"
+    "Send request": "Enviar solicitud",
+    "Form and guide": "Formulario y guía",
+    "Own guide to setting up a server": "Guía propia para configurar un servidor",
+    "Optional https:// address. The landing page links it under “Host it yourself”, next to the handbook.": "Opcional, dirección con https://. La página de inicio la enlaza en «Alojarlo tú mismo», junto al manual.",
+    "Language of this guide": "Idioma de esta guía",
+    "Only visitors with this language see the link.": "Solo los visitantes con este idioma ven el enlace.",
+    "All languages": "Todos los idiomas",
+    "Settings for :app": "Ajustes para :app"
 }

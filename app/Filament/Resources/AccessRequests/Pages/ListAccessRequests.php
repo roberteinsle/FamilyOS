@@ -4,9 +4,10 @@ namespace App\Filament\Resources\AccessRequests\Pages;
 
 use App\Filament\Resources\AccessRequests\AccessRequestResource;
 use App\Rules\PlainName;
-use App\Services\Access\InviterName;
+use App\Services\Access\RegistrationSettings;
 use App\Support\Registration;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
@@ -27,22 +28,32 @@ class ListAccessRequests extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('inviterName')
-                ->label(__('Name in the form'))
+            Action::make('settings')
+                ->label(__('Form and guide'))
                 ->color('gray')
-                ->modalHeading(__('Name in the form'))
+                ->modalHeading(__('Form and guide'))
                 ->modalSubmitActionLabel(__('Save'))
-                ->fillForm(fn (): array => ['name' => app(InviterName::class)->get()])
+                ->fillForm(fn (): array => app(RegistrationSettings::class)->values())
                 ->schema([
-                    TextInput::make('name')
+                    TextInput::make('inviter_name')
                         ->label(__('Your name'))
                         ->helperText(__('The form asks “How do you know …?” with this name. Empty: “How do you know us?”'))
-                        ->maxLength(InviterName::MAX)
+                        ->maxLength(RegistrationSettings::NAME_MAX)
                         ->rules([new PlainName]),
+                    TextInput::make('guide_url')
+                        ->label(__('Own guide to setting up a server'))
+                        ->helperText(__('Optional https:// address. The landing page links it under “Host it yourself”, next to the handbook.'))
+                        ->rules(['url:https'])
+                        ->maxLength(RegistrationSettings::URL_MAX),
+                    Select::make('guide_locale')
+                        ->label(__('Language of this guide'))
+                        ->helperText(__('Only visitors with this language see the link.'))
+                        ->options((array) config('familyos.locales'))
+                        ->placeholder(__('All languages')),
                 ])
                 ->action(function (array $data): void {
                     abort_unless(AccessRequestResource::canAccess(), 403);
-                    app(InviterName::class)->set($data['name'] ?? null);
+                    app(RegistrationSettings::class)->update($data);
                     Notification::make()->success()->title(__('Saved.'))->send();
                 }),
         ];

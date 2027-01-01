@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AccessRequestRequest;
 use App\Services\Access\AccessRequestService;
-use App\Services\Access\InviterName;
+use App\Services\Access\RegistrationSettings;
 use App\Services\Mail\SystemMailLimits;
 use App\Support\Registration;
 use Illuminate\Http\RedirectResponse;
@@ -15,11 +15,11 @@ use function Illuminate\Support\defer;
 /** "Request an invitation": only while the instance works with invitations. */
 class AccessRequestController extends Controller
 {
-    public function create(InviterName $inviter): View
+    public function create(RegistrationSettings $settings): View
     {
         abort_unless(Registration::acceptsRequests(), 404);
 
-        return view('auth.request-invitation', ['question' => $inviter->question()]);
+        return view('auth.request-invitation', ['question' => $settings->question()]);
     }
 
     public function store(AccessRequestRequest $request, AccessRequestService $requests, SystemMailLimits $limits): RedirectResponse

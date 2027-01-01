@@ -8,7 +8,6 @@ use App\Mail\MagicLinkMail;
 use App\Models\AccessRequest;
 use App\Models\User;
 use App\Services\Access\AccessRequestService;
-use App\Services\Access\InviterName;
 use App\Services\Family\FamilyDataService;
 use App\Services\Instance\LegalSettings;
 use App\Support\AdminArea;
@@ -261,13 +260,18 @@ it('keeps requests away from everyone who is no admin', function () {
     expect(AccessRequestResource::canAccess())->toBeFalse();
 });
 
-it('asks with the name the admin entered', function () {
+it('uses the name and the guide the admin entered', function () {
+    config(['familyos.source_url' => 'https://github.com/example/familyos']);
     $this->actingAs(accessAdmin())->withSession([AdminArea::PASSKEY_VERIFIED => true]);
-    Livewire::test(ListAccessRequests::class)->callAction('inviterName', ['name' => 'Max'])->assertHasNoActionErrors();
-    expect(app(InviterName::class)->get())->toBe('Max');
+    Livewire::test(ListAccessRequests::class)
+        ->callAction('settings', ['inviter_name' => 'Max', 'guide_url' => 'javascript:alert(1)'])->assertHasActionErrors(['guide_url']);
+    Livewire::test(ListAccessRequests::class)
+        ->callAction('settings', ['inviter_name' => 'Max', 'guide_url' => 'https://example.com/server', 'guide_locale' => 'de'])->assertHasNoActionErrors();
     auth()->logout();
 
     $this->get('/request-invitation')->assertOk()->assertSee('How do you know Max?');
+    $this->get('/de')->assertSee('href="https://example.com/server"', false)->assertSee('href="https://github.com/example/familyos/wiki/Self-hosting"', false);
+    $this->get('/en')->assertDontSee('https://example.com/server', false)->assertSee('href="https://github.com/example/familyos/wiki/Self-hosting"', false);
 });
 
 it('describes the requests in the privacy policy only while there are any', function (string $locale, string $title) {

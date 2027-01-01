@@ -240,12 +240,19 @@
             <div class="card flex flex-col" data-way="self-host">
                 <h3 class="text-lg font-semibold">{{ __('Host it yourself') }}</h3>
                 <p class="mt-2 text-pretty text-muted">{{ __('Run :app with Docker on your own server, a NAS or a Raspberry Pi. It is open source under the AGPL-3.0 licence and free of charge, and your data stays with you.', ['app' => $app]) }}</p>
-                @if ($guideUrl)
-                    <p class="mt-auto pt-5"><a href="{{ $guideUrl }}" class="btn-secondary" rel="noopener">{{ __('Open the guide') }}</a></p>
-                @endif
-                @if ($sourceUrl)
-                    <p @class(['text-center', 'mt-3' => $guideUrl, 'mt-auto pt-5' => ! $guideUrl])><a href="{{ $sourceUrl }}" class="text-link text-sm" rel="noopener">{{ __('View the source code') }}</a></p>
-                @endif
+                {{-- An own server guide (admin area) comes first; the handbook then has the details of this app. --}}
+                @php($mainGuide = $serverGuideUrl ?? $guideUrl)
+                <div class="mt-auto flex flex-col items-center gap-3 pt-5">
+                    @if ($mainGuide)
+                        <a href="{{ $mainGuide }}" class="btn-secondary" rel="noopener">{{ __('Open the guide') }}</a>
+                    @endif
+                    @if ($serverGuideUrl && $guideUrl)
+                        <a href="{{ $guideUrl }}" class="text-link text-sm" rel="noopener">{{ __('Settings for :app', ['app' => $app]) }}</a>
+                    @endif
+                    @if ($sourceUrl)
+                        <a href="{{ $sourceUrl }}" class="text-link text-sm" rel="noopener">{{ __('View the source code') }}</a>
+                    @endif
+                </div>
             </div>
         </div>
     </section>

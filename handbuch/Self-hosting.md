@@ -52,6 +52,18 @@ All settings come from `.env`. Nothing instance-specific is in the code.
 
 After changing `.env`: `docker compose up -d` again.
 
+## On Coolify
+
+With [Coolify](https://coolify.io) on your server, FamilyOS needs these steps:
+
+1. Create a PostgreSQL 18 database as its own resource and start it. Turn on its daily backup.
+2. In the same project add a **Docker Compose Empty** resource and paste `deploy/docker-compose.coolify.yml`.
+3. Give the `app` service your domain with port 8080, for example `https://familyos.example.com:8080`. Visitors still use the address without the port.
+4. Fill in the environment variables: `APP_IMAGE` (same value as `FAMILYOS_IMAGE` above), `APP_NAME`, `APP_URL`, `APP_KEY` (see step 4 of the quick start), `ADMIN_EMAIL`, `REGISTRATION_MODE`, `DB_HOST` (internal host name of the database), `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` and the `MAIL_*` values.
+5. Deploy, open your address and continue with step 8 of the quick start.
+
+Photos are in the volume `app-storage`, not in the database: include it in your backup.
+
 ## Mail
 
 FamilyOS sends sign-in links and invitations through the mailer configured in `.env`. Credentials only ever live there, never in the repository or the database.

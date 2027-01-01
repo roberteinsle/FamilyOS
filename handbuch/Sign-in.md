@@ -19,7 +19,7 @@ With `REGISTRATION_MODE=invite` the landing page and the sign-in page link the f
 
 Invited people create their family and invite its members themselves (see [Family](Family)); those invitations need no approval.
 
-**Name in the form** (button at the top of the page) sets whose name the question uses ("How do you know Erika?"). It is stored in the database of this instance only.
+**Form and guide** (button at the top of the page) sets whose name the question uses ("How do you know Erika?") and, if you have one, the address of your own guide to setting up a server, with its language. The landing page links that guide under "Host it yourself", next to this handbook. Both are stored in the database of this instance only.
 
 Requests are deleted 30 days after the decision, or together with the account. Waiting requests stay until you decide. The form always gives the same answer, so it does not reveal whether an address is known; people who already have an account get a sign-in link instead. Limits: 3 requests per minute and 10 per hour per IP address, and a daily limit for the instance (`MAIL_MAX_ACCESS_REQUESTS_PER_DAY`, default 50).
 
