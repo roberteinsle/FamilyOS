@@ -106,39 +106,52 @@
         </form>
     </dialog>
 
-    <form method="GET" action="{{ route('tasks.index') }}" class="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_auto_auto]" role="search" data-task-filter>
-        <div class="col-span-2 sm:col-span-1">
+    {{-- One tap shows one person's tasks; on a phone the row scrolls sideways. Search and order stay as they are. --}}
+    <nav aria-label="{{ __('Show tasks for') }}" class="person-bar" data-person-bar>
+        <ul class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+            @foreach ([null, $me, ...$members->reject(fn ($member) => $member->is($me)), \App\Services\Tasks\TaskFilter::EVERYONE] as $person)
+                @php($value = $person instanceof \App\Models\Member ? $person->id : $person)
+                <li>
+                    <a href="{{ route('tasks.index', array_filter(['assignee' => $value, 'q' => $filter->search, 'sort' => $filter->sort === 'smart' ? null : $filter->sort])) }}" class="filter-chip gap-2 whitespace-nowrap" @if ($filter->assignee === $value) aria-current="true" @endif>
+                        @if ($person instanceof \App\Models\Member)
+                            <x-avatar :member="$person" class="-ml-2" aria-hidden="true" />
+                            {{ $person->is($me) ? __('Me') : $person->name }}
+                        @else
+                            {{ $person === null ? __('All') : __('Only tasks for everyone') }}
+                        @endif
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </nav>
+
+    <form method="GET" action="{{ route('tasks.index') }}" class="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]" role="search" data-task-filter>
+        @if ($filter->assignee !== null)
+            <input type="hidden" name="assignee" value="{{ $filter->assignee }}">
+        @endif
+        <div>
             <label for="task-search" class="field-label">{{ __('Search tasks') }}</label>
             <input id="task-search" name="q" type="search" maxlength="{{ \App\Services\Tasks\TaskFilter::MAX_SEARCH }}" class="input" placeholder="{{ __('Title, note or subtask') }}" value="{{ $filter->search }}">
-        </div>
-        <div>
-            <label for="task-assignee" class="field-label">{{ __('Show tasks for') }}</label>
-            <select id="task-assignee" name="assignee" class="input pr-1 pl-3">
-                <option value="">{{ __('All members') }}</option>
-                @foreach ($members as $member)
-                    <option value="{{ $member->id }}" @selected($filter->assignee === $member->id)>{{ $member->is($me) ? __('Me') : $member->name }}</option>
-                @endforeach
-                <option value="{{ \App\Services\Tasks\TaskFilter::EVERYONE }}" @selected($filter->assignee === \App\Services\Tasks\TaskFilter::EVERYONE)>{{ __('Only tasks for everyone') }}</option>
-            </select>
         </div>
         <div>
             <label for="task-sort" class="field-label">{{ __('Sort') }}</label>
             <select id="task-sort" name="sort" class="input pr-1 pl-3">
                 @foreach ([
                     'smart' => __('Pinned first'),
-                    'due' => __('By due date'),
-                    'newest' => __('Newest first'),
-                    'oldest' => __('Oldest first'),
+                    'due' => __('Overdue first'),
+                    'due_latest' => __('Latest due date first'),
+                    'newest' => __('Last added first'),
+                    'oldest' => __('First added first'),
                     'title' => __('A to Z'),
                 ] as $value => $label)
                     <option value="{{ $value }}" @selected($filter->sort === $value)>{{ $label }}</option>
                 @endforeach
             </select>
         </div>
-        <div class="col-span-2 flex items-center gap-4 sm:col-span-3" data-filter-actions>
+        <div class="col-span-2 flex items-center gap-4" data-filter-actions>
             {{-- Without JavaScript the list updates with this button; with it, on every change. --}}
             <button type="submit" class="btn-link" data-filter-submit>{{ __('Apply') }}</button>
-            @if ($filter->narrows() || $filter->sort !== 'smart')
+            @if ($filter->search !== null || $filter->sort !== 'smart')
                 <a href="{{ route('tasks.index') }}" class="btn-link">{{ __('Reset') }}</a>
             @endif
         </div>
@@ -146,12 +159,30 @@
 
     <section class="card" aria-labelledby="open-tasks-title">
         <h2 id="open-tasks-title" class="text-lg font-semibold">{{ __('To do') }}</h2>
-        <ul id="open-tasks" class="mt-1 divide-y divide-line">
-            @foreach ($openTasks as $task)
-                @include('tasks.item', ['task' => $task, 'me' => $me])
-            @endforeach
-        </ul>
-        <p id="no-open-tasks" class="mt-2 text-muted" @if ($openTasks->isNotEmpty()) hidden @endif>{{ $filter->narrows() ? __('No open tasks match.') : __('Nothing to do. Enjoy the day!') }}</p>
+        {{-- Without a person chosen: what I have to do first, then the others' tasks. A group without tasks hides itself (app.css). --}}
+        <div class="task-groups" data-me="{{ $me->id }}">
+            <div class="task-group">
+                @if ($filter->assignee === null)
+                    <h3 class="task-group-title">{{ __('My tasks') }}</h3>
+                @endif
+                <ul id="open-tasks" class="mt-1 divide-y divide-line">
+                    @foreach ($openTasks as $task)
+                        @include('tasks.item', ['task' => $task, 'me' => $me])
+                    @endforeach
+                </ul>
+            </div>
+            @if ($filter->assignee === null)
+                <div class="task-group">
+                    <h3 class="task-group-title">{{ __('Tasks of the others') }}</h3>
+                    <ul id="others-tasks" class="mt-1 divide-y divide-line">
+                        @foreach ($othersTasks as $task)
+                            @include('tasks.item', ['task' => $task, 'me' => $me])
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+        </div>
+        <p id="no-open-tasks" class="mt-2 text-muted" @if ($openTasks->isNotEmpty() || $othersTasks->isNotEmpty()) hidden @endif>{{ $filter->narrows() ? __('No open tasks match.') : __('Nothing to do. Enjoy the day!') }}</p>
     </section>
 
     {{-- Done tasks stay folded away until someone wants to see them. --}}

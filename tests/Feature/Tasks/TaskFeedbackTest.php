@@ -18,7 +18,6 @@ it('shows a label above every field of the task page', function () {
     $this->actingAs(parentUser())->get('/tasks')
         ->assertSee('<label for="task-title" class="field-label">', false)
         ->assertSee('<label for="task-search" class="field-label">', false)
-        ->assertSee('<label for="task-assignee" class="field-label">', false)
         ->assertSee('<label for="task-sort" class="field-label">', false);
 });
 
