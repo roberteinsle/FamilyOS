@@ -48,6 +48,10 @@ How a family sets up its key: [AI key](AI).
 - **Back to the recipes** at the top of a recipe returns to the list with the same search, filter and place. On larger screens the path at the top does the same.
 - Opened recipes and the last full list stay readable without a connection. Adding, changing and rating need one.
 
+## To the shopping list
+
+Every ingredient has a box. "Add to shopping list" puts all ticked ones on the [shopping list](Shopping.md) with one tap; untick what you already have at home. Salt, pepper and the like start unticked. Needs a connection.
+
 ## Rating
 
 Every member gives one to five stars; the list and the recipe show the average. Tapping your chosen star again removes your rating.

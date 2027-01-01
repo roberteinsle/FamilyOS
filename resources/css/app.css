@@ -442,6 +442,222 @@
     }
 }
 
+@layer components {
+    /* Shopping page (resources/js/shopping.js): switch, tiles to tap, the list in the shop. */
+    .shop-switch {
+        @apply sticky top-0 z-5 bg-canvas py-3;
+    }
+
+    .shop-switch > div {
+        @apply grid grid-cols-2 gap-1 rounded-2xl bg-brand-soft p-1;
+    }
+
+    .shop-switch button {
+        @apply min-h-11 rounded-xl font-semibold text-brand-strong focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none aria-pressed:bg-brand aria-pressed:text-white;
+    }
+
+    .shop-heading {
+        @apply mt-5 mb-1.5 flex min-h-11 items-center justify-between gap-3;
+    }
+
+    .shop-heading h2 {
+        @apply min-w-0 text-lg font-semibold break-words;
+    }
+
+    .shop-tiles {
+        @apply grid grid-cols-2 gap-2.5 sm:grid-cols-3;
+    }
+
+    #shopping svg {
+        @apply size-6 shrink-0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    #shopping button {
+        touch-action: manipulation;
+    }
+
+    .shop-tile {
+        @apply relative h-28 rounded-2xl border border-line bg-surface shadow-sm;
+    }
+
+    .shop-tile[data-on] {
+        @apply border-brand bg-brand text-white;
+    }
+
+    .shop-tile-add {
+        @apply absolute inset-0 flex w-full flex-col items-start gap-0.5 rounded-2xl pt-3 pr-14 pl-3.5 text-left focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none active:bg-brand/10;
+    }
+
+    .shop-tile-name {
+        @apply line-clamp-2 w-full leading-tight font-semibold hyphens-auto;
+        overflow-wrap: anywhere;
+    }
+
+    .shop-tile-small {
+        @apply w-full truncate text-sm leading-tight text-muted;
+    }
+
+    .shop-tile[data-on] .shop-tile-small {
+        @apply text-brand-soft;
+    }
+
+    .shop-tile-plus {
+        @apply pointer-events-none absolute top-2.5 right-3 text-brand;
+    }
+
+    .shop-tile-count {
+        @apply pointer-events-none absolute top-1.5 right-3 text-2xl font-extrabold tabular-nums;
+    }
+
+    .shop-tile-less {
+        @apply absolute right-1.5 bottom-1.5 inline-flex size-11 items-center justify-center rounded-full bg-white/20 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none;
+    }
+
+    .shop-tile-shop {
+        @apply pointer-events-none absolute bottom-3 left-3.5 flex max-w-[calc(100%-4rem)];
+    }
+
+    button.shop-tile-shop {
+        @apply pointer-events-auto bottom-1.5 left-2.5 min-h-11 items-center px-1 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none;
+    }
+
+    /* Shop sign; white or dark text on every tone has at least 5:1. */
+    .shop-tag {
+        @apply inline-block max-w-full truncate rounded-md px-2 py-0.5 text-sm font-bold;
+        background: var(--tone, #0f6b6b);
+        color: var(--tone-text, #ffffff);
+    }
+
+    .shop-tag[data-tone='1'] {
+        --tone: #7a4a12;
+    }
+
+    .shop-tag[data-tone='2'] {
+        --tone: #35507a;
+    }
+
+    .shop-tag[data-tone='3'] {
+        --tone: #8a2f5c;
+    }
+
+    .shop-tag[data-tone='aldi'],
+    .shop-tag[data-tone='lidl'] {
+        --tone: #0b57a4;
+    }
+
+    .shop-tag[data-tone='edeka'],
+    .shop-tag[data-tone='lidl'] {
+        --tone-text: #ffe14d;
+    }
+
+    .shop-tag[data-tone='edeka'] {
+        --tone: #ffd93b;
+        --tone-text: var(--color-ink);
+    }
+
+    .shop-tag[data-tone='rewe'] {
+        --tone: #b3123a;
+    }
+
+    .shop-tag[data-tone='dm'] {
+        --tone: #6b3fa0;
+    }
+
+    .shop-tile[data-on] .shop-tag {
+        @apply ring-2 ring-white;
+    }
+
+    .shop-tag-empty {
+        @apply rounded-md border border-dashed border-white px-2 py-0.5 text-sm font-semibold;
+    }
+
+    .shop-new {
+        @apply mt-3 flex min-h-14 w-full items-center gap-2.5 rounded-xl bg-brand px-4 py-2 text-left font-semibold text-white focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none;
+    }
+
+    .shop-new b {
+        @apply text-xl;
+    }
+
+    .shop-card {
+        @apply overflow-hidden rounded-2xl border border-line bg-surface shadow-sm;
+    }
+
+    .shop-card h3 {
+        @apply border-t border-line bg-canvas/60 px-4 py-1.5 text-sm font-semibold text-muted first:border-t-0;
+    }
+
+    .shop-row {
+        @apply flex items-center border-t border-line;
+    }
+
+    ul:first-child > .shop-row:first-child {
+        @apply border-t-0;
+    }
+
+    .shop-row-tick {
+        @apply flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 pr-2 pl-4 text-left focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none focus-visible:ring-inset;
+    }
+
+    .shop-row-circle {
+        @apply inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-muted/50 bg-white text-transparent;
+    }
+
+    #shopping .shop-row-circle svg {
+        @apply size-4;
+        stroke-width: 3;
+    }
+
+    .shop-row[data-got] .shop-row-circle {
+        @apply border-done bg-done text-ink;
+    }
+
+    .shop-row-text {
+        @apply flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5;
+    }
+
+    .shop-row-name {
+        @apply min-w-0 text-lg leading-tight font-medium break-words;
+    }
+
+    .shop-row[data-got] .shop-row-name {
+        @apply text-muted line-through;
+    }
+
+    .shop-row-small {
+        @apply w-full text-sm text-muted;
+    }
+
+    .shop-row-count {
+        @apply mr-2.5 min-h-12 min-w-14 shrink-0 rounded-xl border border-line px-2 text-xl font-semibold text-muted tabular-nums focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none;
+    }
+
+    .shop-row-count[data-many] {
+        @apply border-brand bg-brand text-2xl font-extrabold text-white focus-visible:ring-offset-2;
+    }
+
+    .shop-stepper {
+        @apply my-3 flex items-center justify-center gap-6;
+    }
+
+    .shop-stepper button {
+        @apply inline-flex size-14 items-center justify-center rounded-full bg-brand-soft text-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none disabled:opacity-40;
+    }
+
+    .shop-stepper output {
+        @apply min-w-24 text-center text-5xl font-extrabold tabular-nums;
+    }
+
+    .shop-chip {
+        @apply inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-4 font-semibold focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white;
+    }
+}
+
 /* Printing (recipes): only the content, no navigation. */
 @media print {
     body > header,

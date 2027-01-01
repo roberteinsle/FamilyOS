@@ -14,8 +14,6 @@ class PlannedModules
     public static function all(): array
     {
         return [
-            // #21
-            ['key' => 'shopping', 'label' => __('Shopping list'), 'description' => __('Shared lists for the supermarket, quick to fill and to tick off, even without signal.')],
             // #22
             ['key' => 'meal-plan', 'label' => __('Meal plan'), 'description' => __('Plan the week with your family recipes and send the ingredients to the shopping list.')],
         ];

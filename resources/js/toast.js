@@ -24,15 +24,27 @@ export function initToasts() {
     document.querySelectorAll('[data-toast]').forEach(start);
 }
 
-/** Shows a confirmation from a script; the layout holds the template. */
-export function showToast(text) {
+export function hideToast() {
+    document.querySelectorAll('[data-toast]').forEach((toast) => toast.remove());
+}
+
+/** Shows a confirmation from a script; the layout holds the template. undo adds the button "Undo". */
+export function showToast(text, undo = null) {
     const template = document.getElementById('toast-template');
     if (!template || !text) {
         return;
     }
     const toast = template.content.firstElementChild.cloneNode(true);
     toast.querySelector('[data-toast-text]').textContent = text;
-    document.querySelectorAll('[data-toast]').forEach((other) => other.remove());
+    if (undo) {
+        const button = toast.querySelector('[data-toast-undo]');
+        button.hidden = false;
+        button.addEventListener('click', () => {
+            toast.remove();
+            undo();
+        });
+    }
+    hideToast();
     document.body.append(toast);
     start(toast);
 }

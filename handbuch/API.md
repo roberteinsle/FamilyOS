@@ -65,6 +65,11 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | GET | `/api/recipe-imports/{id}/image` | That picture (`image/webp`), only for the member who started the import |
 | GET | `/api/recipe-imports` | Own open imports; `meta.ai_available` tells whether the family has an AI key. Links to pages with recipe data work without one. |
 | DELETE | `/api/recipe-imports/{id}` | Discard, also after saving the recipe |
+| POST | `/api/recipes/{id}/shopping` | Put ingredients on the shopping list: `ingredient_ids` (UUIDs of this recipe's ingredients, others are ignored). Answers `added`. 404 without the shopping module. |
+| GET | `/api/shopping` | The whole list at once. `products`: `name`, `category`, `shop`, `brand`, `quantity` (`null` = not on the list), `note`, `got` (in the trolley), `times_bought`, `days_since` (last purchase), `due` (probably needed again), `starter` (suggestion for new families); common products the family never bought are included. `shops`: own shops first. |
+| PUT | `/api/shopping/items` | Change one product, identified by `name` (upper and lower case count as the same; created when new). Only the fields sent change: `quantity` (0–99, 0 = off the list), `got`, `note`, `shop`, `brand`, `category`, `hidden` (no longer suggest). Every request states the wanted result, so it can be replayed. Answers the product, or `null` when there is nothing to show. |
+| POST | `/api/shopping/trips` | Finish shopping: everything with `got` becomes a purchase. `id` is a UUID chosen by the client; the same `id` again changes nothing. Answers `bought`. |
+| DELETE | `/api/shopping/trips/{id}` | Take a finished trip back (within 24 hours) |
 | GET / PUT / DELETE | `/api/family/ai` | The family's AI key (parents): `provider`, `last4`, `model`, `daily_limit`, `used_today`, `last_verified_at`, or `null`; `meta.providers` lists the providers to choose from (`key`, `name`, `console`). PUT takes `provider` (default `anthropic`) and `api_key` and checks it with the provider. The key is never returned. |
 | POST | `/api/family/ai/test` | Check the saved key (parents) |
 | POST | `/api/push-subscriptions` | Save the browser's push subscription (`endpoint`, `keys.p256dh`, `keys.auth`, optional `content_encoding`). Only endpoints of known push services. |

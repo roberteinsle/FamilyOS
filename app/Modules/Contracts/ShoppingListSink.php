@@ -19,4 +19,7 @@ interface ShoppingListSink
      * @param  list<array{name: string, quantity?: string|null}>  $items
      */
     public function add(Family $family, Member $by, array $items): void;
+
+    /** Something nearly every kitchen has, like salt; not preselected when adding. */
+    public function isStaple(string $name): bool;
 }

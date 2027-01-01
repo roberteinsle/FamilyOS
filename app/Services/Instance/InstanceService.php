@@ -120,6 +120,7 @@ class InstanceService
                 'members' => (int) config('familyos.limits.members') ?: null,
                 'open_tasks' => (int) config('familyos.limits.open_tasks') ?: null,
                 'recipes' => (int) config('familyos.limits.recipes') ?: null,
+                'shopping_products' => (int) config('familyos.limits.shopping_products') ?: null,
             ],
             'push' => [
                 'app_push' => ApnsSender::configured(),

@@ -4,6 +4,7 @@ namespace App\Services\Family;
 
 use App\Models\Member;
 use App\Models\Recipe;
+use App\Models\ShoppingProduct;
 use App\Models\Task;
 use Illuminate\Validation\ValidationException;
 
@@ -40,6 +41,16 @@ class FamilyLimits
         if ($limit > 0 && Recipe::query()->where('family_id', $familyId)->count() >= $limit) {
             throw ValidationException::withMessages([
                 'title' => __('Your family already has :max recipes. Delete one first.', ['max' => $limit]),
+            ]);
+        }
+    }
+
+    public function assertCanAddShoppingProduct(string $familyId): void
+    {
+        $limit = (int) config('familyos.limits.shopping_products');
+        if ($limit > 0 && ShoppingProduct::query()->where('family_id', $familyId)->count() >= $limit) {
+            throw ValidationException::withMessages([
+                'name' => __('Your family already has :max different products.', ['max' => $limit]),
             ]);
         }
     }

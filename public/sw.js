@@ -2,9 +2,9 @@
 // offline. Pages in OFFLINE_PAGES: network first, the last copy as fallback. Built assets and
 // icons: cache first (build files carry a hash, icons a ?v= from App\Support\Brand). The API is never cached;
 // profile pictures are kept with the pages until sign-out; offline changes wait in IndexedDB (resources/js/offline-queue.js).
-const VERSION = 'v9';
+const VERSION = 'v10';
 // Signed-in pages kept for offline use (home and the module pages).
-const OFFLINE_PAGES = ['/', '/tasks', '/recipes'];
+const OFFLINE_PAGES = ['/', '/tasks', '/recipes', '/shopping'];
 // Recipes someone opened stay readable in a kitchen without signal.
 const RECIPE_PAGE = /^\/recipes\/[0-9a-f-]{36}$/;
 const PAGES = `pages-${VERSION}`;
@@ -28,9 +28,11 @@ self.addEventListener('message', (event) => {
     if (event.data === 'clear') {
         event.waitUntil(caches.delete(PAGES));
     }
-    // Sent after changes reached the server: keep the offline copy current.
-    if (event.data === 'refresh') {
-        event.waitUntil(Promise.all(OFFLINE_PAGES.map((path) => offlinePage(new Request(path, { credentials: 'same-origin' })).catch(() => {}))));
+    // Sent after changes reached the server: keep the offline copies current. The shopping
+    // list changes often and only its own page and the home page card show it.
+    if (event.data === 'refresh' || event.data === 'refresh-shopping') {
+        const pages = event.data === 'refresh' ? OFFLINE_PAGES : ['/', '/shopping'];
+        event.waitUntil(Promise.all(pages.map((path) => offlinePage(new Request(path, { credentials: 'same-origin' })).catch(() => {}))));
     }
 });
 

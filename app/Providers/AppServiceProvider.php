@@ -92,6 +92,8 @@ class AppServiceProvider extends ServiceProvider
         // Uploads decode and re-encode photos: stricter than other task writes.
         RateLimiter::for('task-image', fn (Request $request) => Limit::perMinute(20)->by('task-image:'.($request->user()->id ?? $request->ip())));
         RateLimiter::for('member-avatar', fn (Request $request) => Limit::perMinute(10)->by('avatar:'.($request->user()->id ?? $request->ip())));
+        // Filling the list is many quick taps.
+        RateLimiter::for('shopping-write', fn (Request $request) => Limit::perMinute(240)->by('shopping:'.($request->user()->id ?? $request->ip())));
         // Saving a recipe may re-encode a photo in two sizes.
         RateLimiter::for('recipe-write', fn (Request $request) => Limit::perMinute(30)->by('recipe:'.($request->user()->id ?? $request->ip())));
         // Fetches a page and asks the AI; the daily limit per family is in FamilyAiService.
