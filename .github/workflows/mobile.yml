@@ -129,11 +129,12 @@ jobs:
           for _ in 1 2 3; do xcrun simctl openurl "$DEVICE" "$APP_SERVER_URL/video" && break; sleep 10; done
           maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/share.yaml || { stopped; echo SHARED=failed >> "$GITHUB_ENV"; }
           grep push-device server.log || echo 'This simulator got no address from Apple.'
-          # A banner disappears after a few seconds, so it comes again until the test is done.
+          # A banner disappears after about five seconds, and a busy machine needs longer than that to tap it.
+          # So the next one comes before the last is gone, until the test is done.
           echo '{"aps":{"alert":{"title":"Dein Rezept ist bereit zum Prüfen","body":"Linsensuppe"}},"body":{"url":"/recipes/import/00000000-0000-4000-8000-000000000101"}}' > push.json
-          while sleep 8; do xcrun simctl push "$DEVICE" "$APP_BUNDLE_ID" push.json > /dev/null; done &
+          while sleep 3; do xcrun simctl push "$DEVICE" "$APP_BUNDLE_ID" push.json > /dev/null; done &
           pusher=$!
-          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/push.yaml || failed=1
+          maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/push.yaml || stopped
           kill "$pusher"
           exit "${failed:-0}"
 
