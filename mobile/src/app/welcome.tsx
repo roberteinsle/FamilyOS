@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -50,12 +50,15 @@ function Head({ title, intro }: { title: string; intro: string }) {
 
 /** VoiceOver reads the label with the field, so the visible one is left out. */
 function Field({ label, error, ...input }: TextInputProps & { label: string; error?: string }) {
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+
   return (
     <View style={styles.field}>
-      <Txt variant="subheadline" accessible={false}>
+      <Txt variant="subheadline" accessible={false} onPress={() => field.current?.focus()}>
         {label}
       </Txt>
       <TextInput
+        ref={field}
         accessibilityLabel={label}
         style={[styles.input, type.body, { color: colors.label, backgroundColor: colors.cell }]}
         placeholderTextColor={colors.secondary}

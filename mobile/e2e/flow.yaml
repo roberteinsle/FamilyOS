@@ -14,7 +14,11 @@ appId: ${APP_ID}
 - tapOn: 'Code'
 - inputText: 'abcd1234efgh5678'
 - takeScreenshot: 1a-code
+- assertVisible: 'abcd1234efgh5678'
 - pressKey: Enter
+- extendedWaitUntil: { visible: '.*Schwimmtasche packen.*fällig.*', timeout: 60000, optional: true }
+# A busy runner sometimes loses the key press, then the button does the same.
+- tapOn: { text: 'Anmelden', optional: true }
 - extendedWaitUntil: { visible: '.*Schwimmtasche packen.*fällig.*', timeout: 120000 }
 # Everybody else gets a link.
 - launchApp:

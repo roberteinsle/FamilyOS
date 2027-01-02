@@ -32,12 +32,19 @@ appId: ${APP_ID}
 - takeScreenshot: 6-teilen-menue
 # iOS reports positions inside the share sheet without the place of the sheet on the screen,
 # so these taps need points: the second app in the row, and the button at the bottom.
-- tapOn: { point: '39%,74%' }
-- takeScreenshot: 6b-nach-dem-tippen
-# Nothing goes to the AI provider before the person agrees. Two buttons: this is the upper one.
-- extendedWaitUntil: { visible: 'Darf Anthropic das Rezept lesen.*', timeout: 90000 }
+# A tap can get lost while the sheet is still settling, so it is repeated until our own screen is there.
+# Nothing goes to the AI provider before the person agrees, so that screen asks first.
+- repeat:
+    times: 3
+    while: { notVisible: 'Darf Anthropic das Rezept lesen.*' }
+    commands:
+      - tapOn: { point: '39%,74%' }
+      - takeScreenshot: 6b-nach-dem-tippen
+      - extendedWaitUntil: { visible: 'Darf Anthropic das Rezept lesen.*', timeout: 40000, optional: true }
+- extendedWaitUntil: { visible: 'Darf Anthropic das Rezept lesen.*', timeout: 30000 }
 - waitForAnimationToEnd
 - takeScreenshot: 6c-ki-frage
+# Two buttons: this is the upper one.
 - repeat:
     times: 3
     while: { notVisible: 'Gesendet' }

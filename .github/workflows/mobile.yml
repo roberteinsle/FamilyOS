@@ -122,7 +122,7 @@ jobs:
           stopped() {
             failed=1
             echo '--- where the flow stopped'
-            maestro --device "$DEVICE" hierarchy 2> /dev/null | grep -E '"(text|accessibilityText|value)" : "[^"]+"' | sort -u | cut -c1-200 | head -80 || true
+            maestro --device "$DEVICE" hierarchy 2> /dev/null | tr -d '\n' | sed 's/{/\n&/g' | grep -E '"(text|accessibilityText|value)" : "[^"]+"' | sed -E 's/"[A-Za-z]+" : "(|true|false)",?//g' | tr -s ' ' | sort -u | cut -c1-260 | head -80 || true
           }
           maestro --device "$DEVICE" test -e APP_ID="$APP_BUNDLE_ID" --test-output-dir "$PWD/screenshots" e2e/flow.yaml || stopped
           # The first start of Safari can take longer than simctl waits.
