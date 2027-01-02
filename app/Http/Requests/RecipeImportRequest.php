@@ -36,6 +36,8 @@ class RecipeImportRequest extends FormRequest
     {
         return [
             'id' => ['sometimes', 'nullable', 'uuid'],
+            // Sent by apps that can show the question about the AI provider (AiConsentService).
+            'can_ask_ai_consent' => ['sometimes', 'boolean'],
             'url' => ['nullable', 'required_without_all:text,image', 'prohibits:image', 'string', 'max:2048', 'url:http,https'],
             'text' => ['nullable', 'prohibits:image', 'string', 'max:'.self::MAX_TEXT],
             'image' => ['nullable', 'prohibits:url,text', ...array_slice(TaskImageRequest::imageRules(), 1)],

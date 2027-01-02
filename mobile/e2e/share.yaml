@@ -34,6 +34,16 @@ appId: ${APP_ID}
 # so these taps need points: the second app in the row, and the button at the bottom.
 - tapOn: { point: '39%,74%' }
 - takeScreenshot: 6b-nach-dem-tippen
+# Nothing goes to the AI provider before the person agrees. Two buttons: this is the upper one.
+- extendedWaitUntil: { visible: 'Darf Anthropic das Rezept lesen.*', timeout: 90000 }
+- waitForAnimationToEnd
+- takeScreenshot: 6c-ki-frage
+- repeat:
+    times: 3
+    while: { notVisible: 'Gesendet' }
+    commands:
+      - tapOn: { point: '50%,85%' }
+      - extendedWaitUntil: { visible: 'Gesendet', timeout: 30000, optional: true }
 - extendedWaitUntil: { visible: 'Gesendet', timeout: 90000 }
 - takeScreenshot: 7-gesendet
 - assertVisible: 'Fertig'

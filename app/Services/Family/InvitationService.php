@@ -28,6 +28,11 @@ class InvitationService
     {
         $inviter = $this->families->parentOf($actor);
 
+        // Real people must not end up in the sample family of an app review.
+        if ($actor->is_review) {
+            throw ValidationException::withMessages(['email' => __('This test account cannot send invitations.')]);
+        }
+
         if ($inviter->family_id !== $member->family_id) {
             abort(404);
         }

@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Tests\Support\FakeAiProvider;
 use Tests\Support\FakeHostResolver;
 
@@ -525,3 +526,68 @@ it('asks each provider for a picture in its own format', function (ImageAiProvid
         ['candidates' => [['content' => ['parts' => [['thought' => true, 'inlineData' => ['data' => 'eA==']], ['text' => 'Here'], ['inlineData' => ['data' => base64_encode('image-bytes')]]]]]]],
         ['generationConfig' => ['responseModalities' => ['IMAGE'], 'imageConfig' => ['aspectRatio' => '4:3', 'imageSize' => '1K']]]],
 ]);
+
+// The question of the app before anything goes to the AI provider
+
+function fromApp(User $user, array $data = []): TestResponse
+{
+    app('auth')->forgetGuards();
+
+    return test()->withToken($user->createToken('iPhone', ['app'])->plainTextToken)
+        ->postJson('/api/recipe-imports', ['url' => 'https://example.com/soup', 'can_ask_ai_consent' => true, ...$data]);
+}
+
+it('asks each person before shared content goes to the AI provider', function () {
+    fakePage('<p>Soup: peel and simmer.</p>');
+    $erika = withAiKey(parentUser());
+
+    fromApp($erika)->assertConflict()->assertJsonPath('ai_consent.provider', 'anthropic')->assertJsonPath('ai_consent.provider_name', 'Anthropic');
+    expect(RecipeImport::count())->toBe(0)->and($this->ai->requests)->toBe([]);
+
+    $this->putJson('/api/me/ai-consent', ['provider' => 'anthropic', 'allowed' => true])->assertOk()->assertJsonPath('data.ai.consent', true);
+    fromApp($erika)->assertAccepted();
+    expect($this->ai->requests)->toHaveCount(1)->and(RecipeImport::sole()->status)->toBe('ready');
+
+    // Everyone answers for themselves.
+    fromApp(childIn($erika))->assertConflict();
+});
+
+it('reads only pages with recipe data when the person said no', function () {
+    $erika = withAiKey(parentUser());
+    $this->ai->picture = sampleJpeg();
+    $erika->forceFill(['ai_consent' => false, 'ai_consent_provider' => 'anthropic'])->save();
+
+    Http::fakeSequence()->push(recipePageHtml(), 200, ['Content-Type' => 'text/html'])->push('<p>Soup</p>', 200, ['Content-Type' => 'text/html']);
+    fromApp($erika)->assertAccepted();
+    expect(RecipeImport::sole()->status)->toBe('ready');
+
+    fromApp($erika, ['url' => 'https://example.com/other', 'text' => 'Soup: simmer', 'can_ask_ai_consent' => false])->assertAccepted();
+    expect(RecipeImport::where('error', 'declined')->sole()->errorMessage())->toContain('AI');
+    fromApp($erika, ['url' => 'https://www.tiktok.com/@sample/video/1234567890123456789'])->assertAccepted();
+    expect(RecipeImport::where('error', 'declined')->count())->toBe(2);
+    fromApp($erika, ['url' => null, 'text' => 'Soup: simmer'])->assertJsonValidationErrorFor('text');
+
+    expect($this->ai->requests)->toBe([])->and($this->ai->prompts)->toBe([]);
+});
+
+it('asks again for another provider and not at all without one', function () {
+    fakePage(recipePageHtml());
+    $erika = parentUser();
+    fromApp($erika)->assertAccepted();
+    $this->putJson('/api/me/ai-consent', ['provider' => 'anthropic', 'allowed' => true])->assertUnprocessable();
+
+    withAiKey($erika);
+    $erika->forceFill(['ai_consent' => true, 'ai_consent_provider' => 'openai'])->save();
+    fromApp($erika)->assertConflict();
+    $this->getJson('/api/me')->assertJsonPath('data.ai.consent', null);
+});
+
+it('does not stop older apps and browsers', function () {
+    fakePage('<p>Soup: peel and simmer.</p>');
+    $erika = withAiKey(parentUser());
+
+    fromApp($erika, ['can_ask_ai_consent' => false])->assertAccepted();
+    app('auth')->forgetGuards();
+    $this->withoutToken()->actingAs($erika)->postJson('/api/recipe-imports', ['url' => 'https://example.com/x', 'can_ask_ai_consent' => true])->assertAccepted();
+    expect($this->ai->requests)->toHaveCount(2);
+});

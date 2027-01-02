@@ -48,7 +48,8 @@ class MagicLinkService
 
         $user = User::query()->where('email', $email)->first();
 
-        if ($user === null && ! $this->mayRegister($email, $invitation)) {
+        // The sample account for app reviews only opens with its code (ReviewAccess); nobody reads its mail.
+        if ($user?->is_review === true || ($user === null && ! $this->mayRegister($email, $invitation))) {
             return;
         }
 

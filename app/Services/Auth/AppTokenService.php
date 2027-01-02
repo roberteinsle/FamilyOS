@@ -36,9 +36,15 @@ class AppTokenService
         $user = $this->magicLinks->consume($linkToken, $ageConfirmed);
 
         return $user === null ? null : [
-            'token' => $user->createToken($deviceName, [self::ABILITY], $this->expiry())->plainTextToken,
+            'token' => $this->issue($user, $deviceName),
             'user' => $user,
         ];
+    }
+
+    /** A new sign-in of an app; callers have proven who the user is. */
+    public function issue(User $user, string $deviceName): string
+    {
+        return $user->createToken($deviceName, [self::ABILITY], $this->expiry())->plainTextToken;
     }
 
     /** The token of the app making this request; null for a browser session. */

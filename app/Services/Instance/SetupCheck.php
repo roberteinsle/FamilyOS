@@ -2,6 +2,7 @@
 
 namespace App\Services\Instance;
 
+use App\Services\Auth\ReviewAccess;
 use App\Services\Push\ApnsSender;
 use App\Services\Push\WebPushSender;
 use App\Support\Registration;
@@ -76,6 +77,14 @@ class SetupCheck
                 'ok' => ApnsSender::configured(),
                 'required' => false,
                 'hint' => __('Optional. Set APNS_KEY and APNS_KEY_ID to the key from your Apple developer account.'),
+            ]] : []),
+            // Only when the operator has started to set it up.
+            ...(ReviewAccess::configured() ? [[
+                'key' => 'review',
+                'label' => __('Test account for app reviews is ready'),
+                'ok' => ReviewAccess::enabled(),
+                'required' => false,
+                'hint' => __('Set REVIEW_EMAIL to an address nobody uses here and REVIEW_CODE to at least 16 random letters or digits.'),
             ]] : []),
             [
                 'key' => 'legal',

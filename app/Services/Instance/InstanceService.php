@@ -5,6 +5,7 @@ namespace App\Services\Instance;
 use App\Models\LegalPage;
 use App\Modules\Contracts\Module;
 use App\Modules\ModuleRegistry;
+use App\Services\Auth\ReviewAccess;
 use App\Services\Push\ApnsSender;
 use App\Services\Push\WebPushSender;
 use App\Support\Registration;
@@ -109,6 +110,8 @@ class InstanceService
             'contact_email' => filter_var($contact, FILTER_VALIDATE_EMAIL) ? $contact : null,
             'registration_open' => Registration::isOpen(),
             'registration' => Registration::mode(),
+            // Apps offer the sign-in with a code only while it is on (ReviewAccess).
+            'code_login' => ReviewAccess::enabled(),
             'locales' => array_keys((array) config('familyos.locales')),
             'modules' => array_map(fn (Module $module) => [
                 'key' => $module->key(),

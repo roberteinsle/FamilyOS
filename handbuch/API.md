@@ -24,6 +24,7 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | POST | `/api/family/deletion` | Ask to delete the family (parents only, `confirmation` = family name). The family shows `deletion_requested_at` and `deletion_due_at` (30 days later). |
 | DELETE | `/api/family/deletion` | Keep the family (parents only) |
 | DELETE | `/api/me` | Delete the own account right away (`confirmation` = own email address). 422 for the last parent with an account while others still have one. |
+| PUT | `/api/me/ai-consent` | Whether what this person shares from an app may go to the family's AI provider: `provider` (the one shown to them) and `allowed`. 422 when the family uses another one by now. `GET /api/me` returns the state as `ai` (`provider`, `provider_name`, `consent` = `true`, `false` or `null` = not asked yet; `ai` is `null` without an AI key). |
 | GET | `/api/family/mail` | The family's mail account for family notifications (parents only) or `null`: `host`, `port`, `encryption`, `username`, `has_password`, `from_address`, `from_name`, `enabled`, `daily_limit`, `sent_today`, `last_verified_at`, `last_failure_at`. The password is never returned. |
 | PUT | `/api/family/mail` | Save it (parents only): `host`, `port` (587 or 465), `username`, `password` (required the first time, empty keeps it), `from_address`, optional `from_name`, `enabled`, `daily_limit` (1–500). Hosts in private networks are refused. |
 | DELETE | `/api/family/mail` | Remove it (parents only) |
@@ -60,8 +61,8 @@ The PWA uses the JSON API under `/api` with its session cookie (Laravel Sanctum)
 | PUT / DELETE | `/api/recipes/{id}/rating` | Set (`stars` 1–5) or remove the own rating (any family member) |
 | POST / DELETE | `/api/recipes/{id}/image` | Set or replace (multipart `image`, JPEG, PNG or WebP up to 10 MB) or remove the photo (creator or parent) |
 | GET | `/api/recipes/{id}/image/{size}` | The photo (`full` or `thumb`, `image/webp`), only for members of the family |
-| POST | `/api/recipe-imports` | Read a recipe from `url` (web page or public TikTok, Instagram or Facebook video; text around the link is dropped; optional `text` shared with it), or from `text` (up to 20,000 characters), or from `image` (multipart). Optional `id` as UUID; the same `id` returns the same import. Answers 202 at once, reading continues afterwards. At most 3 at a time per member. |
-| GET | `/api/recipe-imports/{id}` | Status for the member who started it: `status` (`reading`, `ready`, `failed`), `kind`, `source_url`, `error` (`needs_key`, `unreachable`, `no_recipe`, `invalid_key`, `quota`, `daily_limit`, `failed`), `error_message` (translated), `draft` (the fields of `POST /api/recipes`; nothing is saved yet), `image_url` (picture of the video or page, else one created by AI, or `null`), `image_generated` |
+| POST | `/api/recipe-imports` | Read a recipe from `url` (web page or public TikTok, Instagram or Facebook video; text around the link is dropped; optional `text` shared with it), or from `text` (up to 20,000 characters), or from `image` (multipart). Optional `id` as UUID; the same `id` returns the same import. Answers 202 at once, reading continues afterwards. At most 3 at a time per member. Apps send `can_ask_ai_consent: true`: while the person has not answered, the request reads nothing and returns 409 with `ai_consent` (`provider`, `provider_name`, `privacy_url`); ask, save the answer with `PUT /api/me/ai-consent` and send the request again. |
+| GET | `/api/recipe-imports/{id}` | Status for the member who started it: `status` (`reading`, `ready`, `failed`), `kind`, `source_url`, `error` (`needs_key`, `declined` = the person did not allow AI, `unreachable`, `no_recipe`, `invalid_key`, `quota`, `daily_limit`, `failed`), `error_message` (translated), `draft` (the fields of `POST /api/recipes`; nothing is saved yet), `image_url` (picture of the video or page, else one created by AI, or `null`), `image_generated` |
 | GET | `/api/recipe-imports/{id}/image` | That picture (`image/webp`), only for the member who started the import |
 | GET | `/api/recipe-imports` | Own open imports; `meta.ai_available` tells whether the family has an AI key. Links to pages with recipe data work without one. |
 | DELETE | `/api/recipe-imports/{id}` | Discard, also after saving the recipe |
@@ -95,5 +96,7 @@ Native apps must be able to do everything the browser can. `tests/Feature/ApiPar
 2. The mail contains a link to `/app/login/{token}`. iOS opens it in the app (Universal Link, needs `IOS_APP_ID`). Otherwise the page shows a button that opens `familyos://login/{token}`, and one to sign in to the browser instead.
 3. The app sends the token from the link and its `code_verifier` to `POST /api/auth/token` and stores the returned token in the Keychain. Another app that catches the link cannot use it.
 4. Every request carries `Authorization: Bearer <token>`. A token expires after 90 days without use.
+
+**Test account with a code:** if `code_login` in `GET /api/instance` is `true`, `POST /api/auth/code` (`email`, `code`, `device_name`) returns a token for the sample account of [app reviews](Operations#app-review) and for no other. 5 tries per minute and 20 per hour per IP address.
 
 Links have the same rules and limits as in the browser: 15 minutes, once, only the newest one works.

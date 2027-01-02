@@ -31,6 +31,7 @@ A smaller model is cheaper and may read handwriting less well. An OpenRouter mod
 
 ## Security and privacy
 
+- **The iPhone app asks first.** The first time someone shares something to FamilyOS, the share sheet names the family's provider, says what is sent and asks for permission. Everyone answers for themselves and can change the answer under **Account**. Without permission only pages with recipe data are read. If the family switches to another provider, the app asks again. In the browser the notice stands next to the button that starts the reading.
 - The key is stored encrypted. Pages, API answers, logs and the export never contain it; parents see its last four characters.
 - Only the text, photo or page to be read is sent, and for a picture the title and ingredients of the recipe, never names or other family data.
 - OpenRouter passes requests on to the operator of the model. FamilyOS only allows operators that do not collect the data.

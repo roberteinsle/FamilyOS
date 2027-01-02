@@ -823,5 +823,13 @@
     "Add to shopping list": "Añadir a la lista de la compra",
     "Undo": "Deshacer",
     "{1} :count ingredient is on the shopping list.|[2,*] :count ingredients are on the shopping list.": "{1} :count ingrediente está en la lista de la compra.|[2,*] :count ingredientes están en la lista de la compra.",
-    "Untick what you already have at home.": "Desmarca lo que ya tenéis en casa."
+    "Untick what you already have at home.": "Desmarca lo que ya tenéis en casa.",
+    "Email and code do not match. Only test accounts have a code; everyone else signs in with a link.": "El correo y el código no coinciden. Solo las cuentas de prueba tienen un código; las demás personas entran con un enlace.",
+    "This test account cannot send invitations.": "Esta cuenta de prueba no puede enviar invitaciones.",
+    "Test account for app reviews is ready": "La cuenta de prueba para la revisión de la app está lista",
+    "Set REVIEW_EMAIL to an address nobody uses here and REVIEW_CODE to at least 16 random letters or digits.": "Pon en REVIEW_EMAIL una dirección que nadie use aquí y en REVIEW_CODE al menos 16 letras o cifras aleatorias.",
+    "May :provider read what you share? Please answer first.": "¿Puede :provider leer lo que compartes? Responde primero.",
+    "Your family uses a different AI provider now. Please look at the question again.": "Tu familia usa ahora otro proveedor de IA. Mira la pregunta otra vez.",
+    "This page has no recipe the app can read on its own, and you did not allow reading with AI. You can change that in the app under Account.": "Esta página no tiene ninguna receta que la app pueda leer por sí sola, y no has permitido la lectura con IA. Puedes cambiarlo en la app, en «Cuenta».",
+    "This needs AI, and you did not allow reading with AI. You can change that in the app under Account.": "Para esto hace falta IA, y no has permitido la lectura con IA. Puedes cambiarlo en la app, en «Cuenta»."
 }

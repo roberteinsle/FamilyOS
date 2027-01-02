@@ -13,7 +13,7 @@ export type Credentials = { serverUrl: string; token: string };
 
 export type LegalType = 'imprint' | 'privacy' | 'terms';
 
-export type Instance = { name: string; api_version?: number; legal: Partial<Record<LegalType, string>>; push?: { app_push?: boolean } };
+export type Instance = { name: string; api_version?: number; legal: Partial<Record<LegalType, string>>; push?: { app_push?: boolean }; code_login?: boolean };
 
 export type Member = { id: string; name: string; role: 'parent' | 'child'; is_me: boolean };
 
@@ -40,7 +40,11 @@ export type Task = {
 /** The fields a person fills in; steps are only sent with a new task. */
 export type TaskInput = Pick<Task, 'title' | 'notes' | 'due_on' | 'repeat_days' | 'assignee_ids'> & { pinned: boolean };
 
-export type Me = { email: string; member: Member | null; family: { id: string; name: string } | null };
+/** consent: null while the person has not been asked about this provider. */
+export type AiUse = { provider: string; provider_name: string; consent: boolean | null };
+
+/** `ai` is null when the family has no AI key and missing on older servers. */
+export type Me = { email: string; member: Member | null; family: { id: string; name: string } | null; ai?: AiUse | null };
 
 /** `amount_max` is the upper end of a range such as "1–2 slices"; older servers leave it out. */
 export type Ingredient = { id?: string; amount: number | null; amount_max?: number | null; unit: string | null; name: string; note: string | null };
@@ -137,6 +141,15 @@ export const exchangeLink = async (serverUrl: string, token: string, verifier: s
       body: { token, code_verifier: verifier, device_name: deviceName, ...(ageConfirmed ? { age_confirmed: true } : {}) },
     })
   ).token;
+
+/** Only for the test account of app reviews. */
+export const signInWithCode = async (serverUrl: string, email: string, code: string, deviceName: string): Promise<Credentials> => ({
+  serverUrl,
+  token: (await request<{ token: string }>(serverUrl, 'POST', '/auth/code', { body: { email, code, device_name: deviceName } })).token,
+});
+
+export const answerAiConsent = ({ serverUrl, token }: Credentials, provider: string, allowed: boolean) =>
+  request<Me>(serverUrl, 'PUT', '/me/ai-consent', { token, body: { provider, allowed } });
 
 export const signOut = ({ serverUrl, token }: Credentials) => request<void>(serverUrl, 'DELETE', '/auth/token', { token });
 

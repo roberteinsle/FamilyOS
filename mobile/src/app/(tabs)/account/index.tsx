@@ -1,15 +1,16 @@
 import Constants from 'expo-constants';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, View } from 'react-native';
+import { ActivityIndicator, Alert, Switch, View } from 'react-native';
 
 import { t } from '@/i18n';
-import { ApiError, type Credentials, deleteAccount, fetchInstance, fetchMe } from '@/lib/api';
+import { type AiUse, answerAiConsent, ApiError, type Credentials, deleteAccount, fetchInstance, fetchMe } from '@/lib/api';
 import { APPEARANCES, loadAppearance, saveAppearance } from '@/lib/appearance';
 import { usePush } from '@/lib/push';
 import { useCredentials, useLoad, useSession } from '@/lib/session';
-import { errorText, LoadError, Page, Row, Section, styles as kit, Txt } from '@/ui/kit';
+import { errorText, LoadError, Page, refusalText, Row, Section, styles as kit, Txt } from '@/ui/kit';
 import { Segments } from '@/ui/segments';
+import { colors } from '@/ui/theme';
 
 const LEGAL = ['imprint', 'privacy', 'terms'] as const;
 
@@ -89,6 +90,7 @@ export default function Account() {
           )}
         </Section>
       )}
+      {data?.me.ai !== undefined && <AiSection ai={data.me.ai} onChange={run} />}
       <View>
         <Txt variant="headline" accessibilityRole="header" style={kit.sectionText}>
           {t('appearance.title')}
@@ -121,3 +123,51 @@ export default function Account() {
     </Page>
   );
 }
+
+/** What goes to whom, and the permission for it; the share sheet asks the same question before the first time. */
+function AiSection({ ai, onChange }: { ai: AiUse | null; onChange: () => Promise<void> }) {
+  const credentials = useCredentials();
+  // The switch moves at once; the server's answer follows with the reload.
+  const [wanted, setWanted] = useState<boolean | null>(null);
+
+  if (ai === null) {
+    return (
+      <Section header={t('ai.title')} footer={<Hint text={t('ai.noneHint')} />}>
+        <Row label={t('ai.provider')} value={t('ai.none')} />
+      </Section>
+    );
+  }
+
+  const label = t('ai.allow', { provider: ai.provider_name });
+  const change = async (allowed: boolean) => {
+    setWanted(allowed);
+    try {
+      await answerAiConsent(credentials, ai.provider, allowed);
+    } catch (caught) {
+      Alert.alert(t('ai.title'), refusalText(caught));
+    }
+    await onChange();
+    setWanted(null);
+  };
+
+  return (
+    <Section header={t('ai.title')} footer={<Hint text={t('ai.hint', { provider: ai.provider_name })} />}>
+      <View style={kit.row}>
+        <Txt style={kit.grow}>{label}</Txt>
+        <Switch
+          accessibilityLabel={label}
+          value={wanted ?? ai.consent === true}
+          disabled={wanted !== null}
+          onValueChange={(allowed) => void change(allowed)}
+          trackColor={{ true: colors.tint }}
+        />
+      </View>
+    </Section>
+  );
+}
+
+const Hint = ({ text }: { text: string }) => (
+  <Txt variant="footnote" tone="secondary">
+    {text}
+  </Txt>
+);

@@ -58,6 +58,7 @@ class RecipeImport extends Model
         return match ($this->error) {
             null => null,
             'needs_key' => __('This page has no recipe the app can read on its own. With an AI key, which a parent can add on the family page, it could.'),
+            'declined' => __('This page has no recipe the app can read on its own, and you did not allow reading with AI. You can change that in the app under Account.'),
             'unreachable' => __('This page could not be opened. It may be private or need a sign-in. Copy the text of the post and paste it here.'),
             'no_recipe' => __('No recipe was found there. Copy the text of the post and paste it here, or take a photo.'),
             'invalid_key' => __('The AI provider does not accept the key of your family. A parent can check it on the family page.'),

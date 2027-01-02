@@ -90,6 +90,11 @@ const shopRecipe = (path, body) => {
   return chosen && { added: chosen.length };
 };
 
+// Asked before the first import, like a server of a family with an AI key.
+const ai = { provider: 'anthropic', provider_name: 'Anthropic', consent: null };
+const me = () => ({ email: 'erika@example.com', locale: 'de', member: members[0], family: { id: '1', name: 'Familie Mustermann' }, ai });
+const aiQuestion = { message: '', ai_consent: { ...ai, privacy_url: 'https://example.com/privacy' } };
+
 // Whatever is shared turns into this draft at once.
 const imports = [];
 const startImport = (body) => {
@@ -110,11 +115,16 @@ const video = `<!doctype html><meta charset="utf-8"><meta name="viewport" conten
 const routes = {
   'GET /api/recipe-imports': () => imports,
   'POST /api/recipe-imports': startImport,
-  'GET /api/instance': () => ({ name: 'FamilyOS', api_version: 1, legal: { imprint: 'https://example.com/imprint', privacy: 'https://example.com/privacy' }, push: { app_push: true } }),
+  'GET /api/instance': () => ({ name: 'FamilyOS', api_version: 1, legal: { imprint: 'https://example.com/imprint', privacy: 'https://example.com/privacy' }, push: { app_push: true }, code_login: true }),
+  'POST /api/auth/code': () => ({ token: '2|sample' }),
+  'PUT /api/me/ai-consent': (body) => {
+    ai.consent = JSON.parse(body).allowed;
+    return me();
+  },
   'PUT /api/push-device': () => null,
   'POST /api/auth/magic-link': () => ({ expires_in_minutes: 15 }),
   'POST /api/auth/token': () => ({ token: '1|sample' }),
-  'GET /api/me': () => ({ email: 'erika@example.com', locale: 'de', member: members[0], family: { id: '1', name: 'Familie Mustermann' } }),
+  'GET /api/me': me,
   'GET /api/recipes': () => recipes,
   'GET /api/members': () => members,
   'GET /api/tasks': () => tasks,
@@ -133,6 +143,12 @@ createServer(async (request, response) => {
   }
   if (path === '/video') {
     response.writeHead(200, { 'Content-Type': 'text/html' }).end(video);
+    return;
+  }
+
+  if (request.method === 'POST' && path === '/api/recipe-imports' && ai.consent === null) {
+    console.log(request.method, path, 409);
+    response.writeHead(409, { 'Content-Type': 'application/json' }).end(JSON.stringify(aiQuestion));
     return;
   }
 
