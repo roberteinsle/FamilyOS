@@ -61,9 +61,9 @@
             <ul class="mt-4 flex flex-wrap gap-4">
                 @foreach ($task->images as $image)
                     <li class="relative">
-                        <a href="{{ route('tasks.images.show', [$task, $image]) }}" target="_blank" rel="noopener">
+                        <a href="{{ route('tasks.images.show', [$task, $image]) }}" target="_blank" rel="noopener" class="photo-frame rounded-lg border border-line">
                             <img src="{{ route('tasks.images.show', [$task, $image]) }}" alt="{{ __('Photo :number of :title', ['number' => $loop->iteration, 'title' => $task->title]) }}"
-                                 width="{{ $image->width }}" height="{{ $image->height }}" loading="lazy" class="size-20 rounded-lg border border-line object-cover">
+                                 width="{{ $image->width }}" height="{{ $image->height }}" loading="lazy" class="size-20 object-cover">
                         </a>
                         @if ($mayChange)
                             <form method="POST" action="{{ route('tasks.images.destroy', [$task, $image]) }}" class="absolute -top-1.5 -right-1.5" data-task-action="image-delete"

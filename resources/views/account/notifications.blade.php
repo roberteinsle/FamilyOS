@@ -14,7 +14,7 @@
         <p class="text-sm text-muted">{{ __('Email is only available once a parent has set up a mail account on the family page. Until then, email choices fall back to push.') }}</p>
     @endunless
 
-    <form method="POST" action="{{ route('account.notifications.update') }}" class="card space-y-5">
+    <form method="POST" action="{{ route('account.notifications.update') }}" class="card space-y-5" data-busy="{{ __('Saving…') }}">
         @csrf
         @method('PUT')
         @foreach ($types as $type => $label)

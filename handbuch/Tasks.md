@@ -68,6 +68,7 @@ When someone other than the creator ticks a task off, the creator gets a push no
 
 - Turn on: the card "Notifications" on the home page, once per device. It disappears once notifications are on, and does not come back if you turned them off on purpose.
 - Turn off or on again later: profile menu → **Notifications** → "This device".
+- If turning notifications on or off fails, the card says so and offers "Try again now".
 - If the browser does not ask for permission, it was already granted for this site. The browser keeps it even when you turn notifications off in the app.
 - **iPhone/iPad:** only in the installed app (iOS 16.4 or later). Install it first (Share → "Add to Home Screen"), open it from the home screen, then turn on notifications there.
 - **iPhone app from TestFlight or the App Store:** turn them on in its account tab, off in the iPhone settings. Tapping a notification about a task opens that task in the app. If you use both the app and the website on your home screen, turn them on in only one of them, otherwise everything arrives twice.
