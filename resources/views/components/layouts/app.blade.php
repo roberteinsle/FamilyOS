@@ -27,6 +27,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-dvh">
+    {{-- Shown by resources/js/page-loading.js while the next page takes its time. --}}
+    <div id="page-loading" class="page-loading" role="progressbar" aria-label="{{ __('One moment…') }}" hidden></div>
     @auth
         @php
             // Navigation built from the module registry (App\Modules\ModuleRegistry): home and the active modules. Family lives in the profile menu.

@@ -1,4 +1,5 @@
 import { api } from './api';
+import { lock, unlock } from './busy';
 
 // Card <x-push-card>: the home page only asks to turn notifications on, the
 // account page (data-push-settings) always shows the state and the switch.
@@ -116,29 +117,38 @@ export async function initPush() {
         return;
     }
 
-    card.querySelector('[data-push-action="on"]')?.addEventListener('click', () => subscribe(card).catch(() => show(card, 'error')));
-    card.querySelector('[data-push-action="off"]')?.addEventListener('click', () => unsubscribe(card).catch(() => show(card, 'error')));
+    let last = subscribe;
+    const run = async (button, action) => {
+        last = action;
+        lock(button);
+        await action(card).catch(() => show(card, 'error'));
+        unlock(button);
+    };
+    const on = (name, action) => card.querySelector(`[data-push-action="${name}"]`)?.addEventListener('click', (event) => run(event.currentTarget, action()));
+    on('on', () => subscribe);
+    on('off', () => unsubscribe);
+    on('retry', () => last);
 
     const settings = 'pushSettings' in card.dataset;
     const choice = rememberedChoice(card);
     const granted = Notification.permission === 'granted';
     const subscription = await currentSubscription();
-    let on = Boolean(subscription) && granted && choice !== 'off';
+    let active = Boolean(subscription) && granted && choice !== 'off';
     if (subscription && choice === 'off') {
         // Left over from another account whose session ended without signing out.
         await subscription.unsubscribe().catch(() => {});
-    } else if (on) {
+    } else if (active) {
         // Keep the server's copy current (keys can rotate, or the account changed).
         save(subscription).catch(() => {});
         rememberChoice(card, 'on');
     } else if (granted && choice === 'on') {
         // Signed out in between: turn them on again without asking.
-        on = await register().catch(() => false);
+        active = await register().catch(() => false);
     }
 
     if (settings) {
-        show(card, on ? 'on' : 'off');
-    } else if (!on && choice !== 'off') {
+        show(card, active ? 'on' : 'off');
+    } else if (!active && choice !== 'off') {
         show(card, 'off'); // Already on or turned off on purpose: the card stays out of the way.
     }
 }

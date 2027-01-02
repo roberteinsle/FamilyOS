@@ -15,5 +15,8 @@
     </div>
     <p data-push-state="install" class="mt-1 text-muted" hidden>{{ __('On iPhone and iPad, notifications only work in the installed app: tap Share, then "Add to Home Screen", and open :app from there.', ['app' => config('app.name')]) }}</p>
     <p data-push-state="denied" class="mt-1 text-muted" hidden>{{ __('Notifications are blocked for this site. You can allow them in your browser or system settings.') }}</p>
-    <p data-push-state="error" class="error" hidden>{{ __('That did not work. Please try again later.') }}</p>
+    <div data-push-state="error" hidden>
+        <p class="error" role="alert">{{ __('That did not work. Please try again later.') }}</p>
+        <button type="button" class="btn-secondary mt-3" data-push-action="retry">{{ __('Try again now') }}</button>
+    </div>
 </section>

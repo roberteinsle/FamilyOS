@@ -31,14 +31,14 @@
         <section class="card">
             <h2 class="text-lg font-semibold">{{ __('Export') }}</h2>
             <p class="mt-1 text-sm text-muted">{{ __('Download everything your family stored as a JSON file: members, invitations and the data of every module.') }}</p>
-            <a href="{{ route('account.export') }}" class="btn-secondary mt-4">{{ __('Download export') }}</a>
+            <a href="{{ route('account.export') }}" data-download class="btn-secondary mt-4">{{ __('Download export') }}</a>
         </section>
 
         @unless ($family->deletion_requested_at)
             <section class="card">
                 <h2 class="text-lg font-semibold">{{ __('Delete family') }}</h2>
                 <p class="mt-1 text-sm text-muted">{{ __('Deletes the family, all members and everything stored in it after :days days. Until then, any parent can undo it. Accounts stay; everyone can delete their own.', ['days' => \App\Models\Family::DELETION_GRACE_DAYS]) }}</p>
-                <form method="POST" action="{{ route('family.deletion.store') }}" class="mt-4 space-y-4">
+                <form method="POST" action="{{ route('family.deletion.store') }}" class="mt-4 space-y-4" data-busy="{{ __('One moment…') }}">
                     @csrf
                     <div>
                         <label for="family-confirmation" class="field-label">{{ __('Type the family name to confirm: :name', ['name' => $family->name]) }}</label>
@@ -56,7 +56,7 @@
         <h2 class="text-lg font-semibold">{{ __('Delete account') }}</h2>
         <p class="mt-1 text-sm text-muted">{{ __('Deletes your account, profile picture, passkeys and notification settings right away. Your name stays in the family as a member without an account. If nobody else in your family has an account, the family is deleted too.') }}</p>
         @error('account')<p class="error" role="alert">{{ $message }}</p>@enderror
-        <form method="POST" action="{{ route('account.destroy') }}" class="mt-4 space-y-4" data-logout>
+        <form method="POST" action="{{ route('account.destroy') }}" class="mt-4 space-y-4" data-logout data-busy="{{ __('One moment…') }}">
             @csrf
             @method('DELETE')
             <div>

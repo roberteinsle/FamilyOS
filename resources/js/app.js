@@ -1,7 +1,9 @@
 import './passkeys';
 import { initAvatar } from './avatar';
-import { initBusy } from './busy';
+import { initBusy, lock } from './busy';
 import { initConfirm } from './confirm';
+import { initPageLoading } from './page-loading';
+import { initPhotos } from './photos';
 import { forgetPushSubscription, initPush } from './push';
 import { initRecipes } from './recipes';
 import { initShopping } from './shopping';
@@ -16,6 +18,8 @@ initConfirm();
 initToasts();
 initAvatar();
 initBusy();
+initPageLoading();
+initPhotos();
 initTasks();
 initRecipes();
 initShopping().catch(() => {});
@@ -28,6 +32,7 @@ document.querySelectorAll('form[data-logout]').forEach((form) => {
             return;
         }
         event.preventDefault();
+        lock(form.querySelector('button[type="submit"]'), form.dataset.busy);
         const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
         await Promise.race([Promise.all([forgetPushSubscription(), forgetLocalData()]), timeout]).catch(() => {});
         form.dataset.cleaned = '1';

@@ -1,5 +1,6 @@
 import { forgetRecipeList } from './recipes';
 import { api, upload } from './api';
+import { lock, unlock } from './busy';
 import { queue } from './offline-queue';
 import { showToast } from './toast';
 import { clearReport, fill, report, sync as status } from './sync-status';
@@ -509,9 +510,7 @@ async function createTask(form, body, files) {
         return;
     }
 
-    const label = button.textContent;
-    button.disabled = true;
-    button.textContent = form.dataset.saving;
+    lock(button, form.dataset.saving);
 
     const answer = new Promise((resolve) => openForms.set(body.id, resolve));
     let result = { reason: form.dataset.notStored };
@@ -521,8 +520,7 @@ async function createTask(form, body, files) {
         result = await Promise.race([answer, sent, waiting]);
     }
     openForms.delete(body.id);
-    button.disabled = false;
-    button.textContent = label;
+    unlock(button);
 
     if (result.reason) {
         showFormError(form, result.reason);

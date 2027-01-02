@@ -30,8 +30,8 @@
         </header>
 
         @if ($recipe->image_id)
-            <a href="{{ route('recipes.image', ['recipe' => $recipe, 'size' => 'full', 'v' => $recipe->image_id]) }}" target="_blank" rel="noopener" class="block overflow-hidden rounded-2xl border border-line">
-                <img src="{{ route('recipes.image', ['recipe' => $recipe, 'size' => 'full', 'v' => $recipe->image_id]) }}" alt="{{ __('Photo of :title', ['title' => $recipe->title]) }}" class="max-h-96 w-full object-cover">
+            <a href="{{ route('recipes.image', ['recipe' => $recipe, 'size' => 'full', 'v' => $recipe->image_id]) }}" target="_blank" rel="noopener" class="photo-frame rounded-2xl border border-line">
+                <img src="{{ route('recipes.image', ['recipe' => $recipe, 'size' => 'full', 'v' => $recipe->image_id]) }}" alt="{{ __('Photo of :title', ['title' => $recipe->title]) }}" class="max-h-96 min-h-48 w-full object-cover">
             </a>
             @if ($recipe->image_generated)<p class="text-sm text-muted">{{ __('Picture created by AI') }}</p>@endif
         @endif

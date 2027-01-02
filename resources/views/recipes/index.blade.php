@@ -72,7 +72,7 @@
                     <li>
                         <a href="{{ route('recipes.show', $recipe) }}" class="recipe-card">
                             @if ($recipe->image_id)
-                                <img src="{{ route('recipes.image', ['recipe' => $recipe, 'size' => 'thumb', 'v' => $recipe->image_id]) }}" alt="" loading="lazy" class="aspect-4/3 w-full object-cover">
+                                <span class="photo-frame"><img src="{{ route('recipes.image', ['recipe' => $recipe, 'size' => 'thumb', 'v' => $recipe->image_id]) }}" alt="" loading="lazy" class="aspect-4/3 w-full object-cover"></span>
                             @else
                                 <span class="flex aspect-4/3 w-full items-center justify-center bg-brand-soft text-brand" aria-hidden="true">@include('modules.recipes.icon')</span>
                             @endif

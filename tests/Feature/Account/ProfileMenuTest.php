@@ -71,3 +71,9 @@ it('keeps the passkeys page and API for signed-in users', function () {
     $this->get('/account/passkeys')->assertRedirect(route('login'));
     $this->getJson('/api/passkeys')->assertUnauthorized();
 });
+
+it('has the loading bar on every page and never starts it for the download', function () {
+    $this->actingAs(parentUser())->get('/account/data')->assertOk()
+        ->assertSee('id="page-loading"', false)
+        ->assertSee('/account/data/export" data-download', false);
+});

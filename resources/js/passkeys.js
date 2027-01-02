@@ -1,4 +1,5 @@
 import { Passkeys, UserCancelledError, PasskeyExistsError, UnexpectedResponseError } from '@laravel/passkeys';
+import { lock, unlock } from './busy';
 
 // Progressive enhancement: elements with data-passkey-* are wired up here.
 // Without WebAuthn support they stay hidden and the magic link remains.
@@ -22,17 +23,18 @@ function go(url, fallback) {
 }
 
 async function run(button, scope, action) {
-    button.disabled = true;
+    const box = scope.querySelector('[data-passkey-error]');
+    if (box) box.hidden = true;
+    lock(button);
     try {
-        await action();
+        await action(); // Ends with the next page: the button stays locked until it is there.
     } catch (error) {
         if (error instanceof UnexpectedResponseError && error.redirected) {
             go(error.url);
             return;
         }
+        unlock(button);
         showError(scope, error);
-    } finally {
-        button.disabled = false;
     }
 }
 
