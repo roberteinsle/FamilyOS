@@ -166,6 +166,16 @@ return [
     ],
 
     /*
+    | Sign-in with a fixed code for people who review the app for a store. It
+    | opens one sample account with invented data and nothing else. Off unless
+    | both are set; the code needs at least 16 letters or digits.
+    */
+    'review' => [
+        'email' => env('REVIEW_EMAIL'),
+        'code' => env('REVIEW_CODE'),
+    ],
+
+    /*
     | Age a person confirms before creating an account on their own (GDPR,
     | Art. 8). Younger children get an account when a parent invites them.
     */

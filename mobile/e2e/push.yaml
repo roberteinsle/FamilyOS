@@ -8,11 +8,11 @@ appId: ${APP_ID}
 - takeScreenshot: 10-mitteilung
 # The banner leaves after a few seconds, so a tap can come too late; the next notification brings a new one.
 - repeat:
-    times: 3
+    times: 8
     while: { notVisible: '300 g Tellerlinsen' }
     commands:
       - extendedWaitUntil: { visible: '.*Dein Rezept ist bereit zum Prüfen.*', timeout: 30000, optional: true }
-      - tapOn: { text: '.*Dein Rezept ist bereit zum Prüfen.*', optional: true }
+      - tapOn: { text: '.*Dein Rezept ist bereit zum Prüfen.*', waitToSettleTimeoutMs: 500, optional: true }
       - extendedWaitUntil: { visible: '300 g Tellerlinsen', timeout: 30000, optional: true }
 - assertVisible: '300 g Tellerlinsen'
 - takeScreenshot: 11-aus-mitteilung

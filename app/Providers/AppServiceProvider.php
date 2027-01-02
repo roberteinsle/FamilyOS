@@ -87,6 +87,12 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('magic-link-consume', fn (Request $request) => Limit::perMinute(10)->by('ml-use:'.$request->ip()));
 
+        // The fixed code of the review account: few tries, it is copied from a note.
+        RateLimiter::for('code-login', fn (Request $request) => [
+            Limit::perMinute(5)->by('code-login:'.$request->ip()),
+            Limit::perHour(20)->by('code-login-h:'.$request->ip()),
+        ]);
+
         // Generous: an offline client replays its whole queue at once.
         RateLimiter::for('task-write', fn (Request $request) => Limit::perMinute(60)->by('task:'.($request->user()->id ?? $request->ip())));
         // Uploads decode and re-encode photos: stricter than other task writes.

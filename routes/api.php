@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AccessRequestController;
 use App\Http\Controllers\Api\AppPushDeviceController;
 use App\Http\Controllers\Api\Auth\MagicLinkController;
+use App\Http\Controllers\Api\Auth\ReviewLoginController;
 use App\Http\Controllers\Api\Auth\TokenController;
 use App\Http\Controllers\Api\DataController;
 use App\Http\Controllers\Api\FamilyAiController;
@@ -43,10 +44,13 @@ Route::middleware('throttle:magic-link-request')->group(function () {
 });
 Route::post('/auth/token', [TokenController::class, 'store'])->middleware('throttle:magic-link-consume')->name('api.auth.token.store');
 
+Route::post('/auth/code', [ReviewLoginController::class, 'store'])->middleware('throttle:code-login')->name('api.auth.code.store');
+
 // JSON API for the PWA (session cookie via Sanctum) and later native apps (tokens).
 Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('/me', [MeController::class, 'show'])->name('api.me');
     Route::patch('/me', [MeController::class, 'update'])->middleware('throttle:family-write')->name('api.me.update');
+    Route::put('/me/ai-consent', [MeController::class, 'aiConsent'])->middleware('throttle:family-write')->name('api.me.ai-consent');
     Route::delete('/auth/token', [TokenController::class, 'destroyCurrent'])->name('api.auth.token.destroy');
     Route::get('/auth/tokens', [TokenController::class, 'index'])->name('api.auth.tokens.index');
     Route::delete('/auth/tokens/{appToken}', [TokenController::class, 'destroy'])->name('api.auth.tokens.destroy');

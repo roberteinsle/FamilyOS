@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Services\Access\AccessRequestService;
 use App\Services\Auth\AppTokenService;
 use App\Services\Auth\MagicLinkService;
+use App\Services\Auth\ReviewAccess;
 use App\Services\Family\FamilyDataService;
 use App\Services\Family\InvitationService;
 use App\Services\Recipes\Import\RecipeImportService;
@@ -19,7 +20,8 @@ use Throwable;
  * Lazy cleanup without a scheduler container: at most once an hour, after a
  * response has been sent, families whose deletion grace period is over,
  * expired sign-in links and app sign-ins, invitations nobody accepted,
- * decided requests for an invitation and old recipe drafts are deleted.
+ * decided requests for an invitation, old recipe drafts and a review account
+ * that was switched off are deleted.
  * `php artisan families:purge` does the same from a cron job.
  */
 class RunHousekeeping
@@ -45,6 +47,7 @@ class RunHousekeeping
             fn () => app(AccessRequestService::class)->purgeExpired(),
             fn () => app(AppTokenService::class)->purgeExpired(),
             fn () => app(RecipeImportService::class)->purgeExpired(),
+            fn () => app(ReviewAccess::class)->retire(),
         ] as $step) {
             try {
                 $step();

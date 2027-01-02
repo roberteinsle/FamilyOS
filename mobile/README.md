@@ -16,7 +16,7 @@ Without a Mac: the workflow `Mobile app` builds the app in the iPhone simulator 
 
 ## Share extension
 
-`share-extension/` is the small native part that opens from the share sheet. `plugins/with-share-extension.js` adds it to the generated Xcode project. It sends the link to `POST /api/recipe-imports` with the sign-in of the app (shared Keychain group) and stays in the app the person came from. Its texts are the `share.*` keys in `src/i18n/`.
+`share-extension/` is the small native part that opens from the share sheet. `plugins/with-share-extension.js` adds it to the generated Xcode project. It sends the link to `POST /api/recipe-imports` with the sign-in of the app (shared Keychain group) and stays in the app the person came from. When the family has an AI key, the server first wants to know whether this person agrees (409 with the provider); the extension asks, saves the answer with `PUT /api/me/ai-consent` and sends the link again. The same permission is a switch in the account tab. Its texts are the `share.*` keys in `src/i18n/`.
 
 ## Shopping list without signal
 
@@ -29,6 +29,10 @@ The app follows the iPhone. The account tab can fix it to light or dark for this
 ## Notifications
 
 The server pushes to Apple directly, without Expo's push service. The app asks for permission only after a tap, sends its device token to `PUT /api/push-device` on every start and opens the task (`app_path` in the message) or the draft of a recipe, and the website for everything else (`src/lib/push.tsx`). A server without an Apple key (`push.app_push` in `GET /api/instance`) hides the switch.
+
+## Sign in with a code
+
+A server with a test account for app reviews reports `code_login` in `GET /api/instance`. Only then the first screen offers "Sign in with a code", see [Operations](../handbuch/Operations.md#app-review).
 
 ## Build your own app
 

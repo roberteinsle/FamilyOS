@@ -29,6 +29,7 @@ Running your own instance outside Coolify: see [Self-hosting](Self-hosting).
 | `IOS_APP_ID` | iPhone app that opens sign-in and invitation links by itself: `<Apple team ID>.<bundle ID>`. Empty: the links open a page with a button for the app. |
 | `APNS_KEY`, `APNS_KEY_ID` | Push notifications for that iPhone app: the key for the Apple Push Notification service from your Apple developer account (`.p8` file, base64 encoded in one line) and its ID. One key works for all apps of a team. Team and bundle ID come from `IOS_APP_ID`. Without them the app works without push. |
 | `APNS_PRODUCTION` | `true` (default) for TestFlight and the App Store, `false` only for development builds from Xcode. |
+| `REVIEW_EMAIL`, `REVIEW_CODE` | Sample account for [app reviews](#app-review). Empty (default): off. |
 
 The admin area (`/verwaltung`, or `ADMIN_PATH`) should additionally sit behind Cloudflare Access. Protect `/admin` too, since it only redirects.
 
@@ -108,3 +109,14 @@ What users notice:
 - **Push notifications** and the service worker are bound to the domain: turn notifications on again on the new domain.
 - **Installed home screen apps** keep pointing to the old domain: remove them and install the app again from the new domain.
 - Magic links and invitations sent before the move point to the old domain. Request a new link if one fails.
+
+## App review
+
+Only for operators who publish their own build of the iPhone app. The people who check an app for the App Store or for external testers in TestFlight cannot open a link that is mailed to someone else, so they get a sample account with a fixed code:
+
+1. Set `REVIEW_EMAIL` to an address nobody uses on this instance (it gets no mail) and `REVIEW_CODE` to at least 16 random letters or digits. Restart the app. The admin dashboard shows whether the account is ready.
+2. The sign-in of the app now offers **Sign in with a code**. Enter address and code in App Store Connect as the sign-in information for the review.
+
+The account belongs to an invented family with tasks, recipes and a shopping list, in English or German. It never sees real data, cannot send invitations or open the admin area, and the code opens no other account. A sign-in more than 24 hours after the last fresh start rebuilds the sample data. Deleting the account in the app works as for everyone; the next sign-in creates it again. The sample family has no AI key, so nothing goes to an AI provider.
+
+Remove both variables to switch it off: the code stops working at once, and the account with its family and sign-ins is deleted within about an hour while the app is in use (or with `php artisan families:purge`).

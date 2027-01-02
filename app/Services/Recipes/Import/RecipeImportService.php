@@ -72,10 +72,11 @@ class RecipeImportService
      * A url (with the text shared next to it, if any), a text or a photo. The same client UUID again
      * returns the same import (repeated request). With $notify the member hears when it is done:
      * for apps, where a link is shared and the phone put away, not for browsers, which wait on the page.
+     * Without $useAi (the person did not agree) only pages with recipe data can be read.
      *
      * @param  array{id?: string|null, url?: string|null, text?: string|null}  $data
      */
-    public function start(User $actor, array $data, ?UploadedFile $photo = null, bool $notify = false): RecipeImport
+    public function start(User $actor, array $data, ?UploadedFile $photo = null, bool $notify = false, bool $useAi = true): RecipeImport
     {
         $me = $this->families->memberOf($actor);
 
@@ -87,6 +88,10 @@ class RecipeImportService
         $text = $data['text'] ?? null;
         if ($url === null && ! $this->ai->availableFor($me->family_id)) {
             throw ValidationException::withMessages([$photo === null ? 'text' : 'image' => __('This needs an AI key. A parent can add it on the family page.')]);
+        }
+
+        if ($url === null && ! $useAi) {
+            throw ValidationException::withMessages([$photo === null ? 'text' : 'image' => __('This needs AI, and you did not allow reading with AI. You can change that in the app under Account.')]);
         }
 
         $this->failStale($me);
@@ -105,8 +110,8 @@ class RecipeImportService
         ])->save();
 
         $locale = app()->getLocale();
-        defer(function () use ($actor, $import, $text, $image, $locale, $notify) {
-            if ($this->read($import, $text, $image, $locale) && $notify) {
+        defer(function () use ($actor, $import, $text, $image, $locale, $notify, $useAi) {
+            if ($this->read($import, $text, $image, $locale, $useAi) && $notify) {
                 $actor->notify(new RecipeImportFinishedNotification($import, $locale));
             }
         });
@@ -195,7 +200,7 @@ class RecipeImportService
     }
 
     /** False when the import was discarded in the meantime. */
-    private function read(RecipeImport $import, ?string $text, ?string $image, string $locale): bool
+    private function read(RecipeImport $import, ?string $text, ?string $image, string $locale, bool $useAi): bool
     {
         // Slow page plus slow AI answer; PHP's own limit would leave the import hanging.
         set_time_limit(240);
@@ -205,20 +210,23 @@ class RecipeImportService
             $images = [];
             if ($import->source_url !== null) {
                 try {
-                    [$draft, $found, $images] = $this->readLink($import, $locale);
+                    [$draft, $found, $images] = $this->readLink($import, $locale, $useAi);
                     $text = trim($text."\n\n".$found);
                 } catch (PageUnreachable $e) {
                     // Apps often share the description with the link; that may be enough.
-                    if ($text === null || ! $this->ai->availableFor($import->family_id)) {
+                    if ($text === null || ! $useAi || ! $this->ai->availableFor($import->family_id)) {
                         throw $e;
                     }
                 }
             }
             // Pages that build themselves in the browser arrive empty: nothing to pay an AI for.
             if ($draft === null && ($image !== null || trim((string) $text) !== '')) {
+                if (! $useAi) {
+                    throw new AiException('declined');
+                }
                 $draft = $this->extraction->read($import->family_id, $text, $image, $locale);
             }
-            $result = $draft === null ? ['status' => RecipeImport::FAILED, 'error' => 'no_recipe'] : ['status' => RecipeImport::READY, 'draft' => $draft, ...$this->findImage($import->family_id, $draft, $images)];
+            $result = $draft === null ? ['status' => RecipeImport::FAILED, 'error' => 'no_recipe'] : ['status' => RecipeImport::READY, 'draft' => $draft, ...$this->findImage($import->family_id, $draft, $images, $useAi)];
         } catch (AiException $e) {
             $result = ['status' => RecipeImport::FAILED, 'error' => $e->reason];
         } catch (PageUnreachable) {
@@ -240,7 +248,7 @@ class RecipeImportService
      *
      * @throws AiException|PageUnreachable
      */
-    private function readLink(RecipeImport $import, string $locale): array
+    private function readLink(RecipeImport $import, string $locale, bool $useAi): array
     {
         $post = $this->videos->find((string) $import->source_url);
         if ($post === null) {
@@ -252,6 +260,9 @@ class RecipeImportService
         }
         if (! $this->ai->availableFor($import->family_id)) {
             throw new AiException('needs_key');
+        }
+        if (! $useAi) {
+            throw new AiException('declined');
         }
 
         $found = $this->videos->read($post, $locale);
@@ -267,7 +278,7 @@ class RecipeImportService
      * @param  list<string>  $urls
      * @return array{image?: string, image_generated?: bool}
      */
-    private function findImage(string $familyId, array $draft, array $urls): array
+    private function findImage(string $familyId, array $draft, array $urls, bool $useAi): array
     {
         foreach (array_slice($urls, 0, self::MAX_IMAGE_TRIES) as $url) {
             try {
@@ -278,7 +289,7 @@ class RecipeImportService
         }
 
         try {
-            return $this->pictures->available($familyId)
+            return $useAi && $this->pictures->available($familyId)
                 ? ['image' => $this->encode($this->pictures->draw($familyId, $draft)), 'image_generated' => true]
                 : [];
         } catch (Throwable $e) {

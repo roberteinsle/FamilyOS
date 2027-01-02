@@ -5,6 +5,26 @@ appId: ${APP_ID}
     clearKeychain: true
 - extendedWaitUntil: { visible: 'Willkommen', timeout: 60000 }
 - takeScreenshot: 1-anmelden
+# The test account of app reviews signs in with a code.
+- extendedWaitUntil: { visible: 'Mit Code anmelden', timeout: 60000 }
+- tapOn: 'Mit Code anmelden'
+- extendedWaitUntil: { visible: 'Mit Link anmelden', timeout: 60000 }
+- tapOn: 'name@example.com'
+- inputText: 'review@example.com'
+- tapOn: 'Code'
+- inputText: 'abcd1234efgh5678'
+- takeScreenshot: 1a-code
+- assertVisible: 'abcd1234efgh5678'
+- pressKey: Enter
+- extendedWaitUntil: { visible: '.*Schwimmtasche packen.*fällig.*', timeout: 60000, optional: true }
+# A busy runner sometimes loses the key press, then the button does the same.
+- tapOn: { text: 'Anmelden', optional: true }
+- extendedWaitUntil: { visible: '.*Schwimmtasche packen.*fällig.*', timeout: 120000 }
+# Everybody else gets a link.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil: { visible: 'Willkommen', timeout: 60000 }
 # By its example: the label above the field has the same name.
 - tapOn: 'name@example.com'
 - inputText: 'erika@example.com'

@@ -823,5 +823,13 @@
     "Add to shopping list": "Ajouter à la liste de courses",
     "Undo": "Annuler",
     "{1} :count ingredient is on the shopping list.|[2,*] :count ingredients are on the shopping list.": "{1} :count ingrédient est sur la liste de courses.|[2,*] :count ingrédients sont sur la liste de courses.",
-    "Untick what you already have at home.": "Décoche ce que vous avez déjà à la maison."
+    "Untick what you already have at home.": "Décoche ce que vous avez déjà à la maison.",
+    "Email and code do not match. Only test accounts have a code; everyone else signs in with a link.": "L’adresse e-mail et le code ne correspondent pas. Seuls les comptes de test ont un code ; les autres se connectent avec un lien.",
+    "This test account cannot send invitations.": "Ce compte de test ne peut pas envoyer d’invitations.",
+    "Test account for app reviews is ready": "Le compte de test pour l’examen de l’app est prêt",
+    "Set REVIEW_EMAIL to an address nobody uses here and REVIEW_CODE to at least 16 random letters or digits.": "Définissez REVIEW_EMAIL avec une adresse que personne n’utilise ici et REVIEW_CODE avec au moins 16 lettres ou chiffres aléatoires.",
+    "May :provider read what you share? Please answer first.": ":provider peut-il lire ce que vous partagez ? Répondez d’abord.",
+    "Your family uses a different AI provider now. Please look at the question again.": "Votre famille utilise maintenant un autre fournisseur d’IA. Regardez la question encore une fois.",
+    "This page has no recipe the app can read on its own, and you did not allow reading with AI. You can change that in the app under Account.": "Cette page ne contient pas de recette que l’app peut lire seule, et vous n’avez pas autorisé la lecture par IA. Vous pouvez changer cela dans l’app sous « Compte ».",
+    "This needs AI, and you did not allow reading with AI. You can change that in the app under Account.": "Cela nécessite l’IA, et vous n’avez pas autorisé la lecture par IA. Vous pouvez changer cela dans l’app sous « Compte »."
 }

@@ -20,7 +20,7 @@ use Laravel\Passkeys\PasskeyAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
- * Internal fields (is_admin, last_login_at, age_confirmed_at, passkey_prompt_dismissed_at)
+ * Internal fields (is_admin, is_review, ai_consent*, last_login_at, age_confirmed_at, passkey_prompt_dismissed_at)
  * are not fillable; services set them with forceFill.
  *
  * @property int $id
@@ -28,6 +28,9 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $email
  * @property string|null $locale
  * @property bool $is_admin
+ * @property bool $is_review sample account for app reviews (ReviewAccess)
+ * @property bool|null $ai_consent answer for ai_consent_provider (AiConsentService)
+ * @property string|null $ai_consent_provider
  * @property Carbon|null $last_login_at
  * @property Carbon|null $age_confirmed_at
  * @property Carbon|null $passkey_prompt_dismissed_at
@@ -51,6 +54,9 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName, 
             'age_confirmed_at' => 'datetime',
             'passkey_prompt_dismissed_at' => 'datetime',
             'is_admin' => 'boolean',
+            'is_review' => 'boolean',
+            'ai_consent' => 'boolean',
+            'ai_consent_at' => 'datetime',
         ];
     }
 

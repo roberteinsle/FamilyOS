@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RecipeImportRequest;
 use App\Http\Resources\RecipeImportResource;
 use App\Models\User;
+use App\Services\Ai\AiConsentService;
 use App\Services\Auth\AppTokenService;
 use App\Services\Recipes\Import\RecipeImportService;
 use Illuminate\Http\JsonResponse;
@@ -26,10 +27,13 @@ class RecipeImportController extends Controller
             ->additional(['meta' => ['ai_available' => $this->imports->aiAvailable($user)]]);
     }
 
-    public function store(RecipeImportRequest $request, AppTokenService $tokens): JsonResponse
+    public function store(RecipeImportRequest $request, AppTokenService $tokens, AiConsentService $consent): JsonResponse
     {
         $user = $this->user($request);
-        $import = $this->imports->start($user, $request->importData(), $request->photo(), notify: $tokens->current($user) !== null);
+        // In the browser the notice stands next to the button; apps ask once per person and provider.
+        $isApp = $tokens->current($user) !== null;
+        $useAi = ! $isApp || $consent->allowsImport($user, $request->boolean('can_ask_ai_consent'));
+        $import = $this->imports->start($user, $request->importData(), $request->photo(), notify: $isApp, useAi: $useAi);
 
         return (new RecipeImportResource($import))->response()->setStatusCode(202);
     }

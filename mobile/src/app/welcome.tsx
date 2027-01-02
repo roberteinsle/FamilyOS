@@ -1,32 +1,133 @@
+import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
-import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { t } from '@/i18n';
-import { API_VERSION, ApiError, fetchInstance } from '@/lib/api';
+import { API_VERSION, ApiError, fetchInstance, signInWithCode } from '@/lib/api';
 import { defaultServerUrl } from '@/lib/config';
 import { normalizeEmail, normalizeServerUrl } from '@/lib/links';
+import { useSession } from '@/lib/session';
 import { requestLink } from '@/lib/sign-in';
-import { Button, ErrorText, errorText, Message, Page, Txt } from '@/ui/kit';
+import { Button, ErrorText, errorText, Message, Page, refusalText, Txt } from '@/ui/kit';
 import { colors, type } from '@/ui/theme';
 
 export default function Welcome() {
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [withCode, setWithCode] = useState(false);
 
   return (
     <SafeAreaView style={styles.fill}>
-      <Page>{sentTo === null ? <EmailForm onSent={setSentTo} /> : <LinkSent email={sentTo} onOther={() => setSentTo(null)} />}</Page>
+      <Page key={String(withCode)}>
+        {withCode ? (
+          <CodeForm onBack={() => setWithCode(false)} />
+        ) : sentTo === null ? (
+          <EmailForm onSent={setSentTo} onCode={() => setWithCode(true)} />
+        ) : (
+          <LinkSent email={sentTo} onOther={() => setSentTo(null)} />
+        )}
+      </Page>
     </SafeAreaView>
   );
 }
 
-function EmailForm({ onSent }: { onSent: (email: string) => void }) {
+function Head({ title, intro }: { title: string; intro: string }) {
+  return (
+    <View style={styles.head}>
+      <Image source={require('../../assets/splash.png')} style={styles.logo} accessibilityElementsHidden />
+      <Txt variant="title" accessibilityRole="header" style={styles.centered}>
+        {title}
+      </Txt>
+      <Txt tone="secondary" style={styles.centered}>
+        {intro}
+      </Txt>
+    </View>
+  );
+}
+
+/** VoiceOver reads the label with the field, so the visible one is left out. */
+function Field({ label, error, ...input }: TextInputProps & { label: string; error?: string }) {
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+
+  return (
+    <View style={styles.field}>
+      <Txt variant="subheadline" accessible={false} onPress={() => field.current?.focus()}>
+        {label}
+      </Txt>
+      <TextInput
+        ref={field}
+        accessibilityLabel={label}
+        style={[styles.input, type.body, { color: colors.label, backgroundColor: colors.cell }]}
+        placeholderTextColor={colors.secondary}
+        autoCapitalize="none"
+        autoCorrect={false}
+        {...input}
+      />
+      {error !== undefined && <ErrorText>{error}</ErrorText>}
+    </View>
+  );
+}
+
+const EMAIL: TextInputProps = { keyboardType: 'email-address', textContentType: 'emailAddress', autoComplete: 'email', maxLength: 255 };
+
+/** For the people who review the app for the App Store: they cannot open a link that is mailed to someone else. */
+function CodeForm({ onBack }: { onBack: () => void }) {
+  const { signIn } = useSession();
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<{ field: 'email' | 'code'; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function send() {
+    const address = normalizeEmail(email);
+    if (address === null) {
+      return setError({ field: 'email', text: t('signIn.emailInvalid') });
+    }
+    if (code.trim() === '') {
+      return setError({ field: 'code', text: t('signIn.codeMissing') });
+    }
+
+    setError(null);
+    setBusy(true);
+    try {
+      await signIn(await signInWithCode(defaultServerUrl, address, code.trim(), Constants.deviceName ?? 'iPhone'));
+      router.replace('/tasks');
+    } catch (caught) {
+      setError({ field: 'code', text: refusalText(caught) });
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Head title={t('signIn.codeTitle')} intro={t('signIn.codeIntro')} />
+      <Field {...EMAIL} label={t('signIn.email')} placeholder={t('signIn.emailHint')} value={email} onChangeText={setEmail} error={error?.field === 'email' ? error.text : undefined} />
+      <Field label={t('signIn.code')} value={code} onChangeText={setCode} onSubmitEditing={send} returnKeyType="go" maxLength={100} error={error?.field === 'code' ? error.text : undefined} />
+      <View style={styles.actions}>
+        <Button title={busy ? t('signIn.codeSending') : t('signIn.codeSend')} busy={busy} onPress={send} />
+        <Button kind="plain" title={t('signIn.withLink')} onPress={onBack} />
+      </View>
+    </>
+  );
+}
+
+function EmailForm({ onSent, onCode }: { onSent: (email: string) => void; onCode: () => void }) {
   const [email, setEmail] = useState('');
   const [server, setServer] = useState<string | null>(null);
   const [error, setError] = useState<{ field: 'email' | 'server' | 'form'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [codeLogin, setCodeLogin] = useState(false);
+
+  useEffect(() => {
+    // Only servers whose app is being reviewed offer it; without an answer the link is the way in.
+    fetchInstance(defaultServerUrl).then(
+      (instance) => setCodeLogin(instance.code_login === true),
+      () => undefined,
+    );
+  }, []);
 
   async function send() {
     const address = normalizeEmail(email);
@@ -58,61 +159,34 @@ function EmailForm({ onSent }: { onSent: (email: string) => void }) {
 
   return (
     <>
-      <View style={styles.head}>
-        <Image source={require('../../assets/splash.png')} style={styles.logo} accessibilityElementsHidden />
-        <Txt variant="title" accessibilityRole="header" style={styles.centered}>
-          {t('signIn.title')}
-        </Txt>
-        <Txt tone="secondary" style={styles.centered}>
-          {t('signIn.intro')}
-        </Txt>
-      </View>
-
-      {/* VoiceOver reads the label with the field, so the visible one is left out. */}
-      <View style={styles.field}>
-        <Txt variant="subheadline" accessible={false}>{t('signIn.email')}</Txt>
-        <TextInput
-          accessibilityLabel={t('signIn.email')}
-          style={[styles.input, type.body, { color: colors.label, backgroundColor: colors.cell }]}
-          placeholder={t('signIn.emailHint')}
-          placeholderTextColor={colors.secondary}
-          value={email}
-          onChangeText={setEmail}
-          onSubmitEditing={send}
-          keyboardType="email-address"
-          textContentType="emailAddress"
-          autoComplete="email"
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="send"
-          maxLength={255}
-        />
-        {error?.field === 'email' && <ErrorText>{error.text}</ErrorText>}
-      </View>
-
+      <Head title={t('signIn.title')} intro={t('signIn.intro')} />
+      <Field
+        {...EMAIL}
+        label={t('signIn.email')}
+        placeholder={t('signIn.emailHint')}
+        value={email}
+        onChangeText={setEmail}
+        onSubmitEditing={send}
+        returnKeyType="send"
+        error={error?.field === 'email' ? error.text : undefined}
+      />
       {server !== null && (
-        <View style={styles.field}>
-          <Txt variant="subheadline" accessible={false}>{t('signIn.server')}</Txt>
-          <TextInput
-            accessibilityLabel={t('signIn.server')}
-            style={[styles.input, type.body, { color: colors.label, backgroundColor: colors.cell }]}
-            placeholder="familyos.example.com"
-            placeholderTextColor={colors.secondary}
-            value={server}
-            onChangeText={setServer}
-            keyboardType="url"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoFocus
-          />
-          {error?.field === 'server' && <ErrorText>{error.text}</ErrorText>}
-        </View>
+        <Field
+          label={t('signIn.server')}
+          placeholder="familyos.example.com"
+          value={server}
+          onChangeText={setServer}
+          keyboardType="url"
+          autoFocus
+          error={error?.field === 'server' ? error.text : undefined}
+        />
       )}
 
       {error?.field === 'form' && <ErrorText>{error.text}</ErrorText>}
       <View style={styles.actions}>
         <Button title={busy ? t('signIn.sending') : t('signIn.send')} busy={busy} onPress={send} />
         {server === null && <Button kind="plain" title={t('signIn.changeServer')} onPress={() => setServer('')} />}
+        {codeLogin && server === null && <Button kind="plain" title={t('signIn.withCode')} onPress={onCode} />}
       </View>
     </>
   );
